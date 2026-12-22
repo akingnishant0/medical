@@ -160,7 +160,7 @@ export const healthConfig: CategoryConfig = {
     bedsGeneralFree: z.coerce.number().int().min(0).max(2000).optional(),
     bedsIcuFree: z.coerce.number().int().min(0).max(500).optional(),
   }),
-  privateFields: ["patientRecords", "internalNotes"],
+  privateFields: ["patientRecords", "internalNotes", "opdQueue"],
   compliance: {
     docTypes: ["establishment_reg", "doctor_reg", "empanelment_doc", "cmo_registration"],
     verifiedBadges: ["establishment_reg", "doctor_reg", "empanelment_doc"],

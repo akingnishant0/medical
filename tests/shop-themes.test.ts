@@ -39,3 +39,24 @@ test("old Dukaan Yaar theme ids still open a valid template", () => {
   assert.equal(normalizeTemplateId("nonsense", "medical"), "care");
   assert.equal(getShopTheme(null, "ambulance").id, "night");
 });
+
+test("public profile never carries the OPD queue or other patient data", async () => {
+  const { sanitizePublicProfile, stripPrivateFields } = await import("../src/config/categories");
+  const raw = {
+    facilityType: "clinic",
+    opdQueue: [{ patientName: "राम", phone: "919999999999", bp: "120/80", medicines: "PCM" }],
+    patientRecords: [{ id: 1 }],
+    prescriptions: [{ id: 2 }],
+    h1Register: [{ id: 3 }],
+    beds: 10,
+  };
+  for (const cat of ["health", "medical", "ambulance", "other"]) {
+    const pub = sanitizePublicProfile(cat, raw, [], {});
+    assert.equal("opdQueue" in pub, false, cat);
+    assert.equal("patientRecords" in pub, false, cat);
+    assert.equal("prescriptions" in pub, false, cat);
+    assert.equal("h1Register" in pub, false, cat);
+    assert.equal(pub.beds, 10);
+    assert.equal("opdQueue" in stripPrivateFields(cat, raw), false, cat);
+  }
+});
