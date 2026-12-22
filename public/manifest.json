@@ -1,0 +1,17 @@
+{
+  "name": "मेडिकल — Medical",
+  "short_name": "मेडिकल",
+  "description": "पास के मेडिकल स्टोर, क्लिनिक, अस्पताल और एम्बुलेंस खोजें।",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFBF5",
+  "theme_color": "#EA580C",
+  "lang": "hi",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

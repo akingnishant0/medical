@@ -1,0 +1,209 @@
+import { eq } from "drizzle-orm";
+import { getDataBackend, getDb } from "@/db";
+import { catalogItem, catalogSubmission } from "@/db/schema";
+import { getStore, saveStore, makeId } from "@/lib/store";
+import type { CatalogItem, CatalogSubmission } from "@/lib/types";
+
+export async function listCatalogItems(): Promise<CatalogItem[]> {
+  if (getDataBackend() === "supabase") {
+    const db = getDb();
+    const rows = await db.select().from(catalogItem);
+    return rows.map((r) => ({
+      id: r.id,
+      barcode: r.barcode,
+      brand: r.brand,
+      nameHi: r.nameHi,
+      nameEn: r.nameEn,
+      category: r.category,
+      sizeValue: Number(r.sizeValue),
+      sizeUnit: r.sizeUnit as CatalogItem["sizeUnit"],
+      mrp: r.mrp !== null ? Number(r.mrp) : null,
+      imageUrl: r.imageUrl,
+      imageSource: r.imageSource,
+      imageLicense: r.imageLicense,
+      isLoose: r.isLoose,
+      aliases: r.aliases,
+      createdAt: r.createdAt.toISOString(),
+      updatedAt: r.updatedAt.toISOString(),
+    }));
+  }
+  return getStore().catalogItems;
+}
+
+export async function createCatalogSubmission(
+  input: Omit<CatalogSubmission, "id" | "status" | "createdAt">
+): Promise<CatalogSubmission> {
+  if (getDataBackend() === "supabase") {
+    const db = getDb();
+    const [row] = await db
+      .insert(catalogSubmission)
+      .values({
+        shopId: input.shopId,
+        nameHi: input.nameHi,
+        nameEn: input.nameEn,
+        brand: input.brand,
+        category: input.category,
+        sizeValue: String(input.sizeValue),
+        sizeUnit: input.sizeUnit,
+        mrp: input.mrp !== null ? String(input.mrp) : null,
+        barcode: input.barcode,
+        status: "pending",
+      })
+      .returning();
+    return {
+      id: row.id,
+      shopId: row.shopId,
+      nameHi: row.nameHi,
+      nameEn: row.nameEn,
+      brand: row.brand,
+      category: row.category,
+      sizeValue: Number(row.sizeValue),
+      sizeUnit: row.sizeUnit as CatalogItem["sizeUnit"],
+      mrp: row.mrp !== null ? Number(row.mrp) : null,
+      barcode: row.barcode,
+      status: row.status as CatalogSubmission["status"],
+      reviewedBy: null,
+      reviewedAt: null,
+      createdAt: row.createdAt.toISOString(),
+    };
+  }
+
+  const state = getStore();
+  if (!state.catalogSubmissions) state.catalogSubmissions = [];
+  const sub: CatalogSubmission = {
+    ...input,
+    id: makeId("catsub"),
+    status: "pending",
+    createdAt: new Date().toISOString(),
+  };
+  state.catalogSubmissions.push(sub);
+  saveStore(state);
+  return sub;
+}
+
+export interface CatalogCsvRowInput {
+  barcode: string | null;
+  brand: string;
+  nameHi: string;
+  nameEn: string;
+  category: string;
+  sizeValue: number;
+  sizeUnit: CatalogItem["sizeUnit"];
+  mrp: number | null;
+  imageUrl: string | null;
+  imageSource: string | null;
+  imageLicense: string | null;
+  isLoose: boolean;
+  aliases: string[];
+}
+
+/** Upserts parsed CSV catalog rows into Supabase or JSON store. */
+export async function importCatalogItemsRepo(
+  items: CatalogCsvRowInput[]
+): Promise<{ added: number; updated: number; total: number }> {
+  const now = new Date();
+  const nowIso = now.toISOString();
+  let added = 0;
+  let updated = 0;
+
+  if (getDataBackend() === "supabase") {
+    const db = getDb();
+    const existingRows = await db.select().from(catalogItem);
+    for (const row of items) {
+      const existing = existingRows.find(
+        (c) =>
+          (row.barcode && c.barcode === row.barcode) ||
+          (c.nameEn.toLowerCase() === row.nameEn.toLowerCase() &&
+            Number(c.sizeValue) === row.sizeValue &&
+            c.sizeUnit === row.sizeUnit)
+      );
+      if (existing) {
+        const mergedAliases = Array.from(new Set([...existing.aliases, ...row.aliases]));
+        await db
+          .update(catalogItem)
+          .set({
+            brand: row.brand || existing.brand,
+            nameHi: row.nameHi,
+            sizeValue: String(row.sizeValue),
+            sizeUnit: row.sizeUnit,
+            mrp: row.mrp !== null ? String(row.mrp) : null,
+            imageUrl: row.imageUrl || existing.imageUrl,
+            imageSource: row.imageSource || existing.imageSource,
+            imageLicense: row.imageLicense || existing.imageLicense,
+            category: row.category,
+            isLoose: row.isLoose,
+            aliases: mergedAliases,
+            updatedAt: now,
+          })
+          .where(eq(catalogItem.id, existing.id));
+        updated++;
+      } else {
+        await db.insert(catalogItem).values({
+          barcode: row.barcode,
+          brand: row.brand,
+          nameHi: row.nameHi,
+          nameEn: row.nameEn,
+          category: row.category,
+          sizeValue: String(row.sizeValue),
+          sizeUnit: row.sizeUnit,
+          mrp: row.mrp !== null ? String(row.mrp) : null,
+          imageUrl: row.imageUrl,
+          imageSource: row.imageSource,
+          imageLicense: row.imageLicense,
+          isLoose: row.isLoose,
+          aliases: row.aliases,
+        });
+        added++;
+      }
+    }
+    return { added, updated, total: existingRows.length + added };
+  }
+
+  const state = getStore();
+  for (const row of items) {
+    const existing = state.catalogItems.find(
+      (c) =>
+        (row.barcode && c.barcode === row.barcode) ||
+        (c.nameEn.toLowerCase() === row.nameEn.toLowerCase() &&
+          c.sizeValue === row.sizeValue &&
+          c.sizeUnit === row.sizeUnit)
+    );
+    if (existing) {
+      existing.brand = row.brand || existing.brand;
+      existing.nameHi = row.nameHi;
+      existing.sizeValue = row.sizeValue;
+      existing.sizeUnit = row.sizeUnit;
+      existing.mrp = row.mrp;
+      existing.imageUrl = row.imageUrl || existing.imageUrl;
+      existing.imageSource = row.imageSource || existing.imageSource;
+      existing.imageLicense = row.imageLicense || existing.imageLicense;
+      existing.category = row.category;
+      existing.isLoose = row.isLoose;
+      existing.aliases = Array.from(new Set([...existing.aliases, ...row.aliases]));
+      existing.updatedAt = nowIso;
+      updated++;
+    } else {
+      state.catalogItems.push({
+        id: makeId("cat"),
+        barcode: row.barcode,
+        brand: row.brand,
+        nameHi: row.nameHi,
+        nameEn: row.nameEn,
+        category: row.category,
+        sizeValue: row.sizeValue,
+        sizeUnit: row.sizeUnit,
+        mrp: row.mrp,
+        imageUrl: row.imageUrl,
+        imageSource: row.imageSource,
+        imageLicense: row.imageLicense,
+        isLoose: row.isLoose,
+        aliases: row.aliases,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      });
+      added++;
+    }
+  }
+  saveStore(state);
+  return { added, updated, total: state.catalogItems.length };
+}

@@ -1,0 +1,193 @@
+import crypto from "node:crypto";
+import type { AdminRole } from "./types";
+
+let devEphemeralSecret: string | null = null;
+
+/**
+ * Resolve the session signing secret strictly from ADMIN_SESSION_SECRET.
+ * In production, fail closed (throw) if missing or too short.
+ * In local dev/test, use an ephemeral random per-process secret (never a hardcoded string).
+ */
+export function getSessionSecret(): string {
+  const configured = process.env.ADMIN_SESSION_SECRET?.trim();
+  if (configured && configured.length >= 16) {
+    return configured;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "ADMIN_SESSION_SECRET environment variable must be set (min 16 characters) in production."
+    );
+  }
+  if (!devEphemeralSecret) {
+    devEphemeralSecret = crypto.randomBytes(32).toString("hex");
+  }
+  return devEphemeralSecret;
+}
+
+/** Password hashing using Node built-in scrypt (zero native binary dependencies). */
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `scrypt:${salt}:${derived}`;
+}
+
+export function verifyPassword(password: string, storedHash: string): boolean {
+  const parts = storedHash.split(":");
+  if (parts.length !== 3 || parts[0] !== "scrypt") return false;
+  const [, salt, hexKey] = parts;
+  const expected = Buffer.from(hexKey, "hex");
+  const actual = crypto.scryptSync(password, salt, 64);
+  if (expected.length !== actual.length) return false;
+  return crypto.timingSafeEqual(expected, actual);
+}
+
+/** Timing-safe plaintext secret comparison for env-configured credentials. */
+export function safeEqualString(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, "utf8");
+  const bufB = Buffer.from(b, "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+export interface SessionPayload {
+  userId: string;
+  email: string;
+  name: string;
+  role: AdminRole | "shopkeeper" | "wholesaler" | "buyer";
+  shopId?: string;
+  wholesalerId?: string;
+  buyerId?: string;
+  iat?: number;
+  exp: number;
+}
+
+export function createSessionToken(payload: Omit<SessionPayload, "exp" | "iat">): string {
+  const now = Date.now();
+  const full: SessionPayload = {
+    ...payload,
+    iat: now,
+    exp: now + 1000 * 60 * 60 * 24 * 7, // 7 days
+  };
+  const body = Buffer.from(JSON.stringify(full)).toString("base64url");
+  const sig = crypto
+    .createHmac("sha256", getSessionSecret())
+    .update(body)
+    .digest("base64url");
+  return `${body}.${sig}`;
+}
+
+export function verifySessionToken(token: string | undefined | null): SessionPayload | null {
+  if (!token) return null;
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+  const expected = crypto
+    .createHmac("sha256", getSessionSecret())
+    .update(body)
+    .digest("base64url");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as SessionPayload;
+    if (!payload.exp || payload.exp < Date.now()) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+export function isSessionValidForPasswordChange(
+  session: SessionPayload | null,
+  passwordChangedAt?: string | null
+): boolean {
+  if (!session) return false;
+  if (!passwordChangedAt) return true;
+  const changedMs = new Date(passwordChangedAt).getTime();
+  if (!Number.isFinite(changedMs)) return true;
+  const issuedAt = typeof session.iat === "number" ? session.iat : 0;
+  return issuedAt >= changedMs;
+}
+
+/** Validates Meta WhatsApp Cloud API X-Hub-Signature-256 header. */
+export function verifyWhatsappSignature(rawBody: string, signatureHeader: string | null): boolean {
+  const appSecret = process.env.WHATSAPP_APP_SECRET;
+  if (!appSecret) {
+    // In local dev without WHATSAPP_APP_SECRET configured, allow simulated requests only when not in prod.
+    return process.env.NODE_ENV !== "production";
+  }
+  if (!signatureHeader || !signatureHeader.startsWith("sha256=")) {
+    return false;
+  }
+  const provided = signatureHeader.slice("sha256=".length);
+  const expected = crypto.createHmac("sha256", appSecret).update(rawBody).digest("hex");
+  const a = Buffer.from(provided, "hex");
+  const b = Buffer.from(expected, "hex");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+/** Simple in-memory sliding window rate limiter suitable for MVP / single-instance dev. */
+const buckets = new Map<string, number[]>();
+
+export function checkRateLimit(
+  key: string,
+  limit = 60,
+  windowMs = 60_000
+): { allowed: boolean; remaining: number; resetAt: number } {
+  const now = Date.now();
+  const cutoff = now - windowMs;
+  const history = (buckets.get(key) || []).filter((ts) => ts > cutoff);
+  if (history.length >= limit) {
+    buckets.set(key, history);
+    return { allowed: false, remaining: 0, resetAt: history[0] + windowMs };
+  }
+  history.push(now);
+  buckets.set(key, history);
+  return { allowed: true, remaining: Math.max(0, limit - history.length), resetAt: now + windowMs };
+}
+
+export function normalizePhone(phone: string): string {
+  const digits = phone.replace(/[^\d]/g, "");
+  if (digits.length === 10) return `91${digits}`;
+  return digits;
+}
+
+export function sanitizeText(value: string, maxLen = 500): string {
+  return value.replace(/\0/g, "").trim().slice(0, maxLen);
+}
+
+/**
+ * Returns a safe, secret-free Hindi diagnostic message for server/DB config failures.
+ */
+export function describeServerConfigError(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err || "");
+  const code = (err as { code?: string })?.code || "";
+
+  if (msg.includes("ADMIN_SESSION_SECRET")) {
+    return "सर्वर कॉन्फ़िगरेशन अधूरा है (ADMIN_SESSION_SECRET Vercel में सेट नहीं है)।";
+  }
+  if (msg.includes("DATA_BACKEND=json is disabled")) {
+    return "सर्वर कॉन्फ़िगरेशन अधूरा है (Vercel में DATA_BACKEND=supabase सेट करें)।";
+  }
+  if (msg.includes("DATABASE_URL is required")) {
+    return "सर्वर कॉन्फ़िगरेशन अधूरा है (Vercel में DATABASE_URL सेट नहीं है)।";
+  }
+  if (
+    code === "ENOTFOUND" ||
+    code === "ECONNREFUSED" ||
+    code === "ETIMEDOUT" ||
+    code === "ENETUNREACH" ||
+    msg.includes("ENOTFOUND") ||
+    msg.includes("ECONNREFUSED") ||
+    msg.includes("ENETUNREACH")
+  ) {
+    return "डेटाबेस से कनेक्ट नहीं हो पा रहा — Vercel में DATABASE_URL (पोर्ट 6543 Transaction Pooler) जाँचें।";
+  }
+  if (code === "28P01" || msg.includes("password authentication") || msg.includes("SASL") || msg.includes("URI")) {
+    return "DATABASE_URL पासवर्ड त्रुटि — पासवर्ड के @ को %40 और # को %23 में बदलकर सेव करें।";
+  }
+  if (code === "42P01" || code === "42703") {
+    return "डेटाबेस टेबल या कॉलम अधूरा है — Supabase SQL माइग्रेशन जाँचें।";
+  }
+  return `सर्वर त्रुटि (${code || "DB/ENV"}) — कृपया Vercel Environment Variables जाँचें।`;
+}
