@@ -1515,10 +1515,12 @@ describe("Medical Core Tests", () => {
     );
     assert.equal(docCreate.status, 201);
     const pubBefore = (await (await doctorsGet(new NextRequest("http://localhost:3000/api/doctors"))).json()) as {
-      doctors: Array<{ id: string; registrationNo: string | null; verified: boolean }>;
+      doctors: Array<{ id: string; doctorName: string; registrationNo: string | null; verified: boolean }>;
     };
-    assert.equal(pubBefore.doctors[0].verified, false);
-    assert.equal(pubBefore.doctors[0].registrationNo, null);
+    const meeraBefore = pubBefore.doctors.find((d) => d.doctorName === "Dr. Meera");
+    assert.ok(meeraBefore);
+    assert.equal(meeraBefore.verified, false);
+    assert.equal(meeraBefore.registrationNo, null);
 
     const admCookie = `dy_admin_session=${createSessionToken({
       userId: "adm1",
@@ -1530,14 +1532,16 @@ describe("Medical Core Tests", () => {
       new NextRequest("http://localhost:3000/api/doctors", {
         method: "PATCH",
         headers: { "Content-Type": "application/json", cookie: admCookie },
-        body: JSON.stringify({ id: pubBefore.doctors[0].id, decision: "verified" }),
+        body: JSON.stringify({ id: meeraBefore.id, decision: "verified" }),
       })
     );
     const pubAfter = (await (await doctorsGet(new NextRequest("http://localhost:3000/api/doctors"))).json()) as {
-      doctors: Array<{ registrationNo: string | null; verified: boolean }>;
+      doctors: Array<{ id: string; doctorName: string; registrationNo: string | null; verified: boolean }>;
     };
-    assert.equal(pubAfter.doctors[0].verified, true);
-    assert.equal(pubAfter.doctors[0].registrationNo, "NMC-99881");
+    const meeraAfter = pubAfter.doctors.find((d) => d.id === meeraBefore.id);
+    assert.ok(meeraAfter);
+    assert.equal(meeraAfter.verified, true);
+    assert.equal(meeraAfter.registrationNo, "NMC-99881");
 
     // Prescription: requires consent, blocks other pharmacy (403), logs access & allows customer delete
     const stB1 = getStore();
@@ -3595,10 +3599,13 @@ describe("Medical-only scope", () => {
     }
   });
 
-  it("demo seed holds only medical stores and a medical wholesaler", () => {
+  it("demo seed holds only medical stores, hospitals/clinics, ambulances and medical wholesalers", () => {
     const state = createSeedState();
     assert.ok(state.shops.length >= 1);
-    for (const shop of state.shops) assert.equal(resolveCategoryIdSync(shop.category), "medical");
+    for (const shop of state.shops) {
+      assert.ok(["medical", "health", "ambulance"].includes(resolveCategoryIdSync(shop.category)));
+    }
+    assert.ok((state.doctorClinics || []).length >= 1);
     assert.ok(state.wholesalers.every((w) => w.categories.includes("Medical")));
     assert.equal(state.coupons.length, 0);
   });
@@ -3606,5 +3613,8 @@ describe("Medical-only scope", () => {
 
 function resolveCategoryIdSync(text: string): string {
   // Small local helper so the seed test does not depend on dynamic imports.
-  return /medical|pharmacy|chemist/i.test(text) ? "medical" : "other";
+  if (/medical|pharmacy|chemist/i.test(text)) return "medical";
+  if (/hospital|clinic|doctor/i.test(text)) return "health";
+  if (/ambulance/i.test(text)) return "ambulance";
+  return "other";
 }

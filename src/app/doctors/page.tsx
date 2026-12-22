@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Stethoscope, BadgeCheck, MapPin, Clock, ShieldCheck } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Stethoscope, BadgeCheck, MapPin, Clock, ShieldCheck, Search } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 interface PublicDoctor {
@@ -26,6 +26,7 @@ export default function DoctorsPage() {
   const [doctors, setDoctors] = useState<PublicDoctor[]>([]);
   const [directoryEnabled, setDirectoryEnabled] = useState<boolean | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [form, setForm] = useState({
@@ -102,6 +103,14 @@ export default function DoctorsPage() {
     await load();
   };
 
+  const filteredDoctors = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return doctors;
+    return doctors.filter((d) =>
+      `${d.doctorName} ${d.qualification} ${d.clinicName} ${d.clinicAddress} ${d.district}`.toLowerCase().includes(q)
+    );
+  }, [doctors, searchTerm]);
+
   if (directoryEnabled === false) {
     return (
       <div className="max-w-lg mx-auto mt-8 bg-white rounded-3xl border border-slate-200 p-6 text-center space-y-2">
@@ -115,27 +124,39 @@ export default function DoctorsPage() {
 
   return (
     <div className="space-y-6 pb-8">
-      <div className="bg-[#0A5A72] text-white rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-lift">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-200">
-            <Stethoscope className="w-4 h-4 text-[#0FA67A]" />
-            {t("डॉक्टर और क्लिनिक निर्देशिका", "Doctors & Clinics Directory")}
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#074457] via-[#0A5A72] to-[#0B8763] text-white rounded-3xl p-6 space-y-4 shadow-lift">
+        <div className="absolute inset-0 bg-cross-grid opacity-50 pointer-events-none" aria-hidden />
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-200">
+              <Stethoscope className="w-4 h-4 text-[#0FA67A]" />
+              {t("डॉक्टर और क्लिनिक निर्देशिका", "Doctors & Clinics Directory")}
+            </div>
+            <h1 className="text-2xl font-bold">{t("नज़दीकी डॉक्टर व क्लिनिक", "Nearby Doctors & Clinics")}</h1>
+            <p className="text-xs text-slate-200">
+              {t(
+                "मेडिकल काउंसिल रजिस्ट्रेशन नंबर केवल एडमिन द्वारा सत्यापित होने के बाद ही पब्लिक पेज पर दिखता है।",
+                "Medical council registration numbers are displayed publicly only after admin verification."
+              )}
+            </p>
           </div>
-          <h1 className="text-2xl font-bold">{t("नज़दीकी डॉक्टर व क्लिनिक", "Nearby Doctors & Clinics")}</h1>
-          <p className="text-xs text-slate-200">
-            {t(
-              "मेडिकल काउंसिल रजिस्ट्रेशन नंबर केवल एडमिन द्वारा सत्यापित होने के बाद ही पब्लिक पेज पर दिखता है।",
-              "Medical council registration numbers are displayed publicly only after admin verification."
-            )}
-          </p>
+          <button
+            type="button"
+            onClick={() => setShowForm((v) => !v)}
+            className="px-4 py-2.5 rounded-xl bg-[#0FA67A] hover:bg-[#0B8763] text-white text-xs font-bold cursor-pointer"
+          >
+            {showForm ? t("फ़ॉर्म बंद करें", "Close Form") : t("+ क्लिनिक जोड़ें", "+ Register Clinic")}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowForm((v) => !v)}
-          className="px-4 py-2.5 rounded-xl bg-[#0FA67A] hover:bg-[#0B8763] text-white text-xs font-bold cursor-pointer"
-        >
-          {showForm ? t("फ़ॉर्म बंद करें", "Close Form") : t("+ क्लिनिक जोड़ें", "+ Register Clinic")}
-        </button>
+        <div className="relative flex items-center gap-2 bg-white/15 border border-white/20 rounded-2xl p-1.5 max-w-xl">
+          <Search className="w-4 h-4 text-emerald-100 ml-2.5 shrink-0" />
+          <input
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder={t("डॉक्टर, विशेषज्ञता (Cardiology, Dental) या क्षेत्र खोजें...", "Search doctor, speciality (Cardiology, Dental) or area...")}
+            className="w-full bg-transparent text-sm text-white placeholder:text-emerald-100/80 px-2 py-2 outline-none"
+          />
+        </div>
       </div>
 
       {msg && <div className="p-3.5 rounded-2xl bg-[#E3F6EF] text-[#0B8763] text-xs font-bold">{msg}</div>}
@@ -160,13 +181,15 @@ export default function DoctorsPage() {
         </form>
       )}
 
-      {doctors.length === 0 ? (
+      {filteredDoctors.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#D4E6EC] p-8 text-center text-sm text-slate-500">
-          अभी कोई क्लिनिक दर्ज नहीं है। ऊपर “+ क्लिनिक जोड़ें” से जोड़ें।
+          {doctors.length === 0
+            ? "अभी कोई क्लिनिक दर्ज नहीं है। ऊपर “+ क्लिनिक जोड़ें” से जोड़ें।"
+            : t("खोज से मेल खाने वाला कोई डॉक्टर नहीं मिला।", "No matching doctors found.")}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {doctors.map((d) => (
+          {filteredDoctors.map((d) => (
             <div key={d.id} className="bg-white rounded-2xl border border-[#D4E6EC] shadow-card p-5 space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <div>

@@ -1,15 +1,50 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, ArrowRight, PhoneCall, Stethoscope, Store, ShieldCheck, BadgeCheck, Clock, HeartPulse, Pill, Siren, LayoutTemplate } from "lucide-react";
+import {
+  Search,
+  ArrowRight,
+  PhoneCall,
+  Stethoscope,
+  Store,
+  ShieldCheck,
+  BadgeCheck,
+  Clock,
+  HeartPulse,
+  Pill,
+  Siren,
+  LayoutTemplate,
+  Sparkles,
+  Hospital,
+  Ambulance,
+  MapPin,
+  IndianRupee,
+} from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { shopsQuery, useSearchRadius, useUserLocation } from "@/lib/location";
 import { getMainBusinessCategories } from "@/data/marketplace";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ShopCard, type ShopCardPropsData } from "@/components/ui/ShopCard";
 import { resolveCategoryId } from "@/config/categories";
+
+interface HomeDoctor {
+  id: string;
+  doctorName: string;
+  qualification: string;
+  councilName: string;
+  clinicName: string;
+  clinicAddress: string;
+  district: string;
+  timings: string;
+  feesInr: number | null;
+  verified: boolean;
+}
+
+type HomeTab = "all" | "medical" | "health" | "doctors" | "ambulance";
+
+const QUICK_MEDICINES = ["Dolo 650", "ORS", "Crocin", "Pan-D", "Azithral"];
 
 /**
  * Home page for the medical app: medical stores, hospitals & clinics and
@@ -22,27 +57,54 @@ export default function HomePage() {
   const { radiusKm } = useSearchRadius();
   const [query, setQuery] = useState("");
   const [shops, setShops] = useState<ShopCardPropsData[]>([]);
+  const [doctors, setDoctors] = useState<HomeDoctor[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<HomeTab>("all");
   const mainCategories = getMainBusinessCategories();
 
   useEffect(() => {
     const qs = `?${shopsQuery(location, radiusKm)}`;
-    fetch(`/api/shops${qs}`)
-      .then((r) => r.json())
-      .catch(() => ({ shops: [] }))
-      .then((sData) => {
+    Promise.all([
+      fetch(`/api/shops${qs}`)
+        .then((r) => r.json())
+        .catch(() => ({ shops: [] })),
+      fetch("/api/doctors")
+        .then((r) => (r.ok ? r.json() : { doctors: [] }))
+        .catch(() => ({ doctors: [] })),
+    ])
+      .then(([sData, dData]) => {
         const all = (sData as { shops?: Array<ShopCardPropsData & { categoryId?: string }> }).shops || [];
         // Only medical stores, hospitals / clinics and ambulances belong on this app.
         setShops(all.filter((s) => resolveCategoryId(s.categoryId || s.category, s.name) !== "other"));
+        setDoctors((dData as { doctors?: HomeDoctor[] }).doctors || []);
       })
       .finally(() => setLoading(false));
   }, [location, radiusKm]);
 
-  const goSearch = (e?: React.FormEvent) => {
+  const goSearch = (e?: React.FormEvent, overrideQuery?: string) => {
     if (e) e.preventDefault();
-    const q = query.trim();
+    const q = (overrideQuery ?? query).trim();
     router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
   };
+
+  const counts = useMemo(() => {
+    let medical = 0;
+    let health = 0;
+    let ambulance = 0;
+    for (const s of shops) {
+      const cat = resolveCategoryId(s.categoryId || s.category, s.name);
+      if (cat === "medical") medical++;
+      else if (cat === "health") health++;
+      else if (cat === "ambulance") ambulance++;
+    }
+    return { medical, health, ambulance, doctors: doctors.length };
+  }, [shops, doctors.length]);
+
+  const filteredShops = useMemo(() => {
+    if (activeTab === "all") return shops;
+    if (activeTab === "doctors") return [];
+    return shops.filter((s) => resolveCategoryId(s.categoryId || s.category, s.name) === activeTab);
+  }, [shops, activeTab]);
 
   const heroTitle = location?.label
     ? t(`${location.label} में आपके पास दवा, डॉक्टर और अस्पताल`, `Medicines, doctors and hospitals near ${location.label}`)
@@ -68,7 +130,7 @@ export default function HomePage() {
               "Type your medicine list and we show which nearby medical store has it in stock."
             )}
           </p>
-          <form onSubmit={goSearch} className="flex gap-2 bg-white rounded-2xl p-1.5 shadow-lift">
+          <form onSubmit={(e) => goSearch(e)} className="flex gap-2 bg-white rounded-2xl p-1.5 shadow-lift">
             <label className="flex-1 flex items-center gap-2 px-2.5">
               <Pill className="w-5 h-5 text-[var(--emerald)] shrink-0" aria-hidden />
               <input
@@ -85,6 +147,21 @@ export default function HomePage() {
               <Search className="w-4 h-4" /> <span className="max-[360px]:hidden">{t("खोजें", "Search")}</span>
             </button>
           </form>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-emerald-100 inline-flex items-center gap-1">
+              <Sparkles className="w-3.5 h-3.5" aria-hidden /> {t("तुरंत खोजें:", "Quick:")}
+            </span>
+            {QUICK_MEDICINES.map((med) => (
+              <button
+                key={med}
+                type="button"
+                onClick={() => goSearch(undefined, med)}
+                className="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition cursor-pointer"
+              >
+                {med}
+              </button>
+            ))}
+          </div>
           <p className="text-xs text-emerald-50/80">
             {t(
               "दवा की खुराक या इलाज के लिए हमेशा डॉक्टर या फ़ार्मासिस्ट से पूछें।",
@@ -165,18 +242,107 @@ export default function HomePage() {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-slate-900">{t("आपके पास", "Near you")}</h2>
-          <Link href="/category/medical" className="text-sm font-semibold text-[var(--emerald-dark)] inline-flex items-center gap-1">
+          <Link
+            href={activeTab === "doctors" ? "/doctors" : activeTab === "health" ? "/category/healthcare" : activeTab === "ambulance" ? "/category/ambulance" : "/category/medical"}
+            className="text-sm font-semibold text-[var(--emerald-dark)] inline-flex items-center gap-1"
+          >
             {t("सभी देखें", "See all")} <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
+
+        {/* Filter Tabs */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          {[
+            { id: "all" as const, label: t("सभी", "All"), count: shops.length, Icon: null },
+            { id: "medical" as const, label: t("मेडिकल स्टोर", "Medical Stores"), count: counts.medical, Icon: Pill },
+            { id: "health" as const, label: t("अस्पताल व क्लिनिक", "Hospitals & Clinics"), count: counts.health, Icon: Hospital },
+            { id: "doctors" as const, label: t("डॉक्टर", "Doctors"), count: counts.doctors, Icon: Stethoscope },
+            { id: "ambulance" as const, label: t("एम्बुलेंस", "Ambulance"), count: counts.ambulance, Icon: Ambulance },
+          ].map((tab) => {
+            const active = activeTab === tab.id;
+            const TabIcon = tab.Icon;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition cursor-pointer ${
+                  active
+                    ? "bg-[var(--navy)] text-white shadow-sm"
+                    : "bg-white border border-[var(--border)] text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                {TabIcon && <TabIcon className={`w-3.5 h-3.5 ${active ? "text-[#34d399]" : "text-slate-500"}`} />}
+                <span>{tab.label}</span>
+                {!loading && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums ${
+                      active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="h-44 rounded-[var(--radius-card)] skeleton" />
             <div className="h-44 rounded-[var(--radius-card)] skeleton" />
           </div>
-        ) : shops.length ? (
+        ) : activeTab === "doctors" ? (
+          doctors.length ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {doctors.slice(0, 6).map((d) => (
+                <Link
+                  key={d.id}
+                  href="/doctors"
+                  className="bg-white rounded-[var(--radius-card)] border border-[var(--border)] shadow-[var(--shadow-card)] p-4 space-y-2.5 hover:shadow-lift transition block"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="w-12 h-12 rounded-2xl bg-[var(--navy-soft)] border border-[var(--border)] text-[var(--navy)] font-bold flex items-center justify-center shrink-0">
+                        <Stethoscope className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-bold text-[var(--navy)] truncate">{d.doctorName}</p>
+                        <p className="text-xs font-semibold text-[var(--emerald-dark)] truncate">{d.qualification}</p>
+                        {d.clinicName && <p className="text-xs text-slate-500 truncate">{d.clinicName}</p>}
+                      </div>
+                    </div>
+                    {d.verified && (
+                      <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald-dark)] text-[11px] font-bold">
+                        <BadgeCheck className="w-3.5 h-3.5" /> {t("सत्यापित", "Verified")}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 pt-1">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/80">
+                      <Clock className="w-3.5 h-3.5 text-slate-500" /> {d.timings}
+                    </span>
+                    {d.feesInr !== null && (
+                      <span className="inline-flex items-center gap-0.5 px-2.5 py-1 rounded-lg bg-[var(--emerald-soft)] text-[var(--emerald-dark)] font-bold">
+                        <IndianRupee className="w-3 h-3" /> {d.feesInr}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1 text-slate-500 truncate">
+                      <MapPin className="w-3.5 h-3.5 shrink-0" /> {d.clinicAddress}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-white p-6 text-center text-sm text-slate-500">
+              {t("अभी कोई डॉक्टर सूचीबद्ध नहीं है।", "No doctors listed yet.")}
+            </div>
+          )
+        ) : filteredShops.length ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {shops.slice(0, 6).map((s) => (
+            {filteredShops.slice(0, 6).map((s) => (
               <ShopCard key={s.id} shop={s} />
             ))}
           </div>
@@ -186,6 +352,45 @@ export default function HomePage() {
           </div>
         )}
       </section>
+
+      {/* Featured Verified Doctors Preview */}
+      {activeTab === "all" && doctors.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <Stethoscope className="w-5 h-5 text-[var(--navy)]" />
+              {t("प्रमुख सत्यापित डॉक्टर", "Featured Verified Doctors")}
+            </h2>
+            <Link href="/doctors" className="text-sm font-semibold text-[var(--emerald-dark)] inline-flex items-center gap-1">
+              {t("सभी डॉक्टर", "All doctors")} <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {doctors.slice(0, 3).map((d) => (
+              <Link
+                key={d.id}
+                href="/doctors"
+                className="bg-white rounded-2xl border border-[var(--border)] p-4 space-y-2 hover:shadow-lift transition block"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-[var(--navy)] truncate">{d.doctorName}</p>
+                    <p className="text-xs font-semibold text-[var(--emerald-dark)] truncate">{d.qualification}</p>
+                  </div>
+                  {d.verified && <BadgeCheck className="w-4 h-4 text-[var(--emerald)] shrink-0" />}
+                </div>
+                <p className="text-xs text-slate-500 truncate">{d.clinicName || d.clinicAddress}</p>
+                <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+                  <span className="text-slate-600 inline-flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5" /> {d.timings}
+                  </span>
+                  {d.feesInr !== null && <span className="font-bold text-[var(--emerald-dark)]">₹{d.feesInr}</span>}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Vendor CTA */}
       <section className="relative overflow-hidden rounded-[var(--radius-sheet)] bg-gradient-to-br from-[#0F1F3D] to-[#0A5A72] text-white p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">

@@ -94,10 +94,25 @@ export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
       ? `/vendor?claim=${encodeURIComponent(shop.name)}`
       : `/s/${shop.slug || shop.id}`;
 
+  const accentBar =
+    cfg.id === "ambulance"
+      ? "from-rose-600 to-red-500"
+      : cfg.id === "health"
+        ? "from-sky-600 to-blue-600"
+        : "from-[var(--emerald)] to-teal-600";
+
+  const avatarTint =
+    cfg.id === "ambulance"
+      ? "bg-rose-50 text-rose-700 border-rose-200"
+      : cfg.id === "health"
+        ? "bg-sky-50 text-sky-700 border-sky-200"
+        : "bg-emerald-50 text-emerald-800 border-emerald-200";
+
   return (
-    <article className="bg-[var(--surface)] rounded-[var(--radius-card)] border border-[var(--border)] shadow-[var(--shadow-card)] p-4 space-y-3 hover:border-[var(--navy)]/30 transition-colors">
+    <article className="relative overflow-hidden bg-[var(--surface)] rounded-[var(--radius-card)] border border-[var(--border)] shadow-[var(--shadow-card)] p-4 pt-5 space-y-3 hover:border-[var(--navy)]/30 card-lift">
+      <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${accentBar}`} aria-hidden />
       <Link href={cardHref} className="block space-y-3 group">
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-3.5">
           {shop.photoUrl ? (
             <div className="relative w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-[var(--border)]">
               <Image
@@ -110,10 +125,10 @@ export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
             </div>
           ) : (
             <div
-              className="w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center text-xl font-bold bg-[var(--navy-soft)] text-[var(--navy)] border border-[var(--border)]"
+              className={`w-14 h-14 rounded-2xl shrink-0 flex flex-col items-center justify-center text-xl font-bold border ${avatarTint}`}
               aria-hidden
             >
-              {shop.name.trim().charAt(0).toUpperCase() || cfg.emoji}
+              <span>{cfg.emoji}</span>
             </div>
           )}
 
@@ -151,12 +166,13 @@ export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
         {/* Status & Trust Chips */}
         <div className="flex flex-wrap gap-1.5 text-[13px]">
           <span
-            className={`px-2.5 py-0.5 rounded-full font-semibold ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-semibold ${
               status.open
                 ? "bg-[var(--emerald-soft)] text-[var(--emerald-dark)]"
                 : "bg-slate-100 text-slate-700"
             }`}
           >
+            {status.open && <span className="w-2 h-2 rounded-full bg-[var(--emerald)] pulse-dot" aria-hidden />}
             {status.label}
           </span>
           {docsCount > 0 && (
