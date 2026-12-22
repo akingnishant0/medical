@@ -55,6 +55,7 @@ export async function findWholesalerByIdRepo(id: string): Promise<Wholesaler | n
       createdAt: r.created_at.toISOString(),
       deletedAt: r.deleted_at ? r.deleted_at.toISOString() : null,
       compliance: complianceFromRow(r as unknown as WholesalerComplianceRow),
+      uiTheme: (r as unknown as { ui_theme?: string | null }).ui_theme ?? null,
     };
   }
   return getStore().wholesalers.find((w) => w.id === id) || null;
@@ -101,6 +102,7 @@ export async function listWholesalersRepo(includeDeleted = false): Promise<Whole
       createdAt: r.created_at.toISOString(),
       deletedAt: r.deleted_at ? r.deleted_at.toISOString() : null,
       compliance: complianceFromRow(r as unknown as WholesalerComplianceRow),
+      uiTheme: (r as unknown as { ui_theme?: string | null }).ui_theme ?? null,
     }));
     return includeDeleted ? mapped : mapped.filter((w) => !w.deletedAt);
   }
@@ -152,6 +154,7 @@ export async function findWholesalerByPhoneRepo(phone: string): Promise<Wholesal
       consentAt: r.consent_at ? r.consent_at.toISOString() : null,
       createdAt: r.created_at.toISOString(),
       compliance: complianceFromRow(r as unknown as WholesalerComplianceRow),
+      uiTheme: (r as unknown as { ui_theme?: string | null }).ui_theme ?? null,
     };
   }
   return getStore().wholesalers.find((w) => normalizePhone(w.phone) === norm) || null;
@@ -200,6 +203,7 @@ export async function findWholesalerByEmailRepo(email: string): Promise<Wholesal
       consentAt: r.consent_at ? r.consent_at.toISOString() : null,
       createdAt: r.created_at.toISOString(),
       compliance: complianceFromRow(r as unknown as WholesalerComplianceRow),
+      uiTheme: (r as unknown as { ui_theme?: string | null }).ui_theme ?? null,
     };
   }
   return getStore().wholesalers.find((w) => (w.email || "").toLowerCase() === norm) || null;
@@ -258,6 +262,7 @@ export async function createWholesalerRepo(params: {
       consentAt: r.consent_at ? r.consent_at.toISOString() : null,
       createdAt: r.created_at.toISOString(),
       compliance: complianceFromRow(r as unknown as WholesalerComplianceRow),
+      uiTheme: (r as unknown as { ui_theme?: string | null }).ui_theme ?? null,
     };
   }
 
@@ -438,6 +443,30 @@ export async function updateWholesalerDeliveryRepo(
   if (!ws) return;
   ws.delivers = delivers;
   saveStore(state);
+}
+
+/**
+ * Saves the wholesaler's public page template.
+ * Needs supabase/migrations/20261223000100_wholesaler_ui_theme.sql on Supabase.
+ * Returns false when the column is missing (migration not run yet).
+ */
+export async function updateWholesalerUiThemeRepo(wholesalerId: string, uiTheme: string): Promise<boolean> {
+  if (getDataBackend() === "supabase") {
+    const pool = getPool();
+    try {
+      await pool.query(`UPDATE public.wholesaler SET ui_theme = $2 WHERE id = $1`, [wholesalerId, uiTheme]);
+      return true;
+    } catch (err) {
+      if ((err as { code?: string }).code === "42703") return false; // undefined_column
+      throw err;
+    }
+  }
+  const state = getStore();
+  const ws = state.wholesalers.find((w) => w.id === wholesalerId);
+  if (!ws) return false;
+  ws.uiTheme = uiTheme;
+  saveStore(state);
+  return true;
 }
 
 // ---------------------------------------------------------------------------

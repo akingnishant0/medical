@@ -7,7 +7,7 @@ export const otherConfig: CategoryConfig = {
   labelEn: "Other Business",
   emoji: "🏪",
   group: "other",
-  defaultTheme: "classic",
+  defaultTheme: "minimal",
   aliases: [
     "other",
     "bank & atm",

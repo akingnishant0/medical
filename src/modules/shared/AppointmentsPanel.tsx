@@ -92,12 +92,12 @@ export function AppointmentsPanel({ shop, onUpdateProfile, onToast }: ModulePane
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2 bg-white rounded-2xl border border-stone-200 p-1.5 print:hidden">
+      <div className="grid grid-cols-2 gap-2 bg-white rounded-2xl border border-slate-200 p-1.5 print:hidden">
         <button
           type="button"
           onClick={() => setMode("queue")}
           className={`min-h-[44px] rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition ${
-            mode === "queue" ? "bg-[#0B2454] text-white" : "text-stone-700 hover:bg-stone-50"
+            mode === "queue" ? "bg-[#0A5A72] text-white" : "text-slate-700 hover:bg-slate-50"
           }`}
         >
           🩺 आज की OPD कतार व पर्ची
@@ -106,7 +106,7 @@ export function AppointmentsPanel({ shop, onUpdateProfile, onToast }: ModulePane
           type="button"
           onClick={() => setMode("online")}
           className={`min-h-[44px] rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition ${
-            mode === "online" ? "bg-[#0B2454] text-white" : "text-stone-700 hover:bg-stone-50"
+            mode === "online" ? "bg-[#0A5A72] text-white" : "text-slate-700 hover:bg-slate-50"
           }`}
         >
           📅 ऑनलाइन अपॉइंटमेंट ({appointments.length})
@@ -117,14 +117,14 @@ export function AppointmentsPanel({ shop, onUpdateProfile, onToast }: ModulePane
         <ClinicOpdQueuePanel shop={shop} onUpdateProfile={onUpdateProfile} onToast={onToast} />
       ) : (
         <>
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-stone-900">अपॉइंटमेंट प्रबंधन</h2>
+          <h2 className="text-lg font-bold text-slate-900">अपॉइंटमेंट प्रबंधन</h2>
           <button
             type="button"
             onClick={() => onUpdateProfile({ appointmentsEnabled: !appointmentsEnabled })}
             className={`min-h-[48px] px-4 rounded-xl text-sm font-bold ${
-              appointmentsEnabled ? "bg-emerald-600 text-white" : "bg-stone-200 text-stone-800"
+              appointmentsEnabled ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-800"
             }`}
           >
             {appointmentsEnabled ? "अपॉइंटमेंट चालू ✓" : "अपॉइंटमेंट चालू करें"}
@@ -145,7 +145,7 @@ export function AppointmentsPanel({ shop, onUpdateProfile, onToast }: ModulePane
               type="button"
               onClick={() => setView(t.id)}
               className={`min-h-[44px] px-4 rounded-xl text-sm font-bold ${
-                view === t.id ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-700"
+                view === t.id ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"
               }`}
             >
               {t.label}
@@ -171,24 +171,24 @@ export function AppointmentsPanel({ shop, onUpdateProfile, onToast }: ModulePane
       {loading ? (
         <div className="space-y-2.5">
           {[1, 2].map((n) => (
-            <div key={n} className="h-28 rounded-2xl bg-stone-100 animate-pulse" />
+            <div key={n} className="h-28 rounded-2xl bg-slate-100 animate-pulse" />
           ))}
         </div>
       ) : appointments.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-stone-200 p-6 text-center space-y-1.5">
-          <p className="text-base font-semibold text-stone-800">इस टैब में कोई अपॉइंटमेंट नहीं है</p>
-          <p className="text-sm text-stone-500">ऑनलाइन अनुरोध आने पर वे यहाँ दिखेंगे।</p>
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-1.5">
+          <p className="text-base font-semibold text-slate-800">इस टैब में कोई अपॉइंटमेंट नहीं है</p>
+          <p className="text-sm text-slate-500">ऑनलाइन अनुरोध आने पर वे यहाँ दिखेंगे।</p>
         </div>
       ) : (
         <div className="space-y-3">
           {appointments.map((a) => (
-            <div key={a.id} className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
+            <div key={a.id} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-base font-bold text-stone-900">
+                  <p className="text-base font-bold text-slate-900">
                     {a.contactName}
                     {a.bookedFor && (
-                      <span className="ml-2 text-xs font-medium text-stone-500">
+                      <span className="ml-2 text-xs font-medium text-slate-500">
                         ({a.bookedFor === "family" ? "परिवार" : "खुद"})
                       </span>
                     )}
@@ -196,9 +196,9 @@ export function AppointmentsPanel({ shop, onUpdateProfile, onToast }: ModulePane
                   <p className="text-sm font-semibold text-sky-900">
                     {a.doctorNameSnapshot} • {a.apptDate} {a.slotStart} बजे
                   </p>
-                  <p className="text-xs text-stone-500 mt-0.5">{formatMinutesAgoHi(a.createdAt)}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">{formatMinutesAgoHi(a.createdAt)}</p>
                 </div>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-stone-100 text-stone-800">
+                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-800">
                   {STATUS_HI[a.status] || a.status}
                 </span>
               </div>
@@ -206,7 +206,7 @@ export function AppointmentsPanel({ shop, onUpdateProfile, onToast }: ModulePane
               <div className="flex flex-wrap gap-2">
                 <a
                   href={`tel:${a.contactPhone}`}
-                  className="min-h-[48px] px-4 rounded-xl bg-stone-100 text-stone-900 font-bold text-sm inline-flex items-center gap-1.5"
+                  className="min-h-[48px] px-4 rounded-xl bg-slate-100 text-slate-900 font-bold text-sm inline-flex items-center gap-1.5"
                 >
                   <Phone className="w-4 h-4" /> कॉल करें
                 </a>
@@ -253,7 +253,7 @@ export function AppointmentsPanel({ shop, onUpdateProfile, onToast }: ModulePane
                     <button
                       type="button"
                       onClick={() => act(a.id, "no_show")}
-                      className="min-h-[48px] px-4 rounded-xl bg-stone-200 text-stone-800 font-bold text-sm inline-flex items-center gap-1"
+                      className="min-h-[48px] px-4 rounded-xl bg-slate-200 text-slate-800 font-bold text-sm inline-flex items-center gap-1"
                     >
                       <Clock className="w-4 h-4" /> नहीं आए
                     </button>
@@ -262,7 +262,7 @@ export function AppointmentsPanel({ shop, onUpdateProfile, onToast }: ModulePane
               </div>
 
               {cancelTargetId === a.id && (
-                <div className="pt-2 border-t border-stone-100 flex flex-wrap gap-2">
+                <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-2">
                   {(
                     [
                       { id: "doctor_unavailable", label: "डॉक्टर उपलब्ध नहीं" },
@@ -283,18 +283,18 @@ export function AppointmentsPanel({ shop, onUpdateProfile, onToast }: ModulePane
               )}
 
               {rescheduleTarget?.id === a.id && (
-                <div className="pt-2 border-t border-stone-100 flex flex-wrap items-center gap-2">
+                <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
                   <input
                     type="date"
                     value={propDate}
                     onChange={(e) => setPropDate(e.target.value)}
-                    className="min-h-[44px] px-3 rounded-xl border border-stone-300 text-sm"
+                    className="min-h-[44px] px-3 rounded-xl border border-slate-300 text-sm"
                   />
                   <input
                     type="time"
                     value={propSlot}
                     onChange={(e) => setPropSlot(e.target.value)}
-                    className="min-h-[44px] px-3 rounded-xl border border-stone-300 text-sm"
+                    className="min-h-[44px] px-3 rounded-xl border border-slate-300 text-sm"
                   />
                   <button
                     type="button"

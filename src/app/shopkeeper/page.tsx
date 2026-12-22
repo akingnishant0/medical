@@ -33,6 +33,7 @@ import type { StockBriefing, ComplianceReminders } from "@/lib/store";
 import { PharmacyPanel } from "@/components/PharmacyPanel";
 import { filterCatalogForShopCategory, isMedicalShopCategory } from "@/lib/categories";
 import { getTemplatesForCategory, type ShopUiTheme } from "@/lib/shop-themes";
+import { TemplatePicker } from "@/components/storefront/TemplatePicker";
 import {
   getBusinessProfile,
   type DashboardTabId,
@@ -196,7 +197,7 @@ function ShopNextStepBanner({
 }) {
   let text = "आपकी दुकान जाँच में है। जाँच के बाद ही पब्लिक पेज पर दिखेगी। लाइसेंस और दस्तावेज़ अपलोड करने से जाँच जल्दी होती है।";
   let button: { label: string; module: ModuleId } | null = { label: "दस्तावेज़ अपलोड करें", module: "documents" };
-  let cls = "bg-stone-50 border-stone-200 text-stone-800";
+  let cls = "bg-slate-50 border-slate-200 text-slate-800";
   if (planStatus === "rejected") {
     text = `जाँच में दुकान लौटाई गई${reason ? `: ${reason}` : "।"} सुधार करके दस्तावेज़ दोबारा भेजें।`;
     cls = "bg-red-50 border-red-200 text-red-900";
@@ -217,7 +218,7 @@ function ShopNextStepBanner({
         <button
           type="button"
           onClick={() => onGo(button.module)}
-          className="min-h-[44px] px-4 rounded-xl bg-stone-900 text-white text-sm font-bold cursor-pointer"
+          className="min-h-[44px] px-4 rounded-xl bg-slate-900 text-white text-sm font-bold cursor-pointer"
         >
           {button.label}
         </button>
@@ -260,7 +261,8 @@ export default function ShopkeeperAppPage() {
   // Settings form
   const [openingTime, setOpeningTime] = useState("10:00");
   const [lowThreshold, setLowThreshold] = useState(5);
-  const [uiTheme, setUiTheme] = useState<ShopUiTheme>("classic");
+  const [uiTheme, setUiTheme] = useState<ShopUiTheme>("care");
+  const [savingTheme, setSavingTheme] = useState<ShopUiTheme | null>(null);
   const [svcProfile, setSvcProfile] = useState<ShopServiceProfile>({
     visitingFee: 200,
     experienceYears: "",
@@ -474,6 +476,8 @@ export default function ShopkeeperAppPage() {
 
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
+      // "/shopkeeper?tab=settings" (from the public page's "change design" link) opens Settings.
+      if (new URLSearchParams(window.location.search).get("tab") === "settings") setTab("settings");
       void loadWorkspace();
     });
     return () => {
@@ -628,7 +632,7 @@ export default function ShopkeeperAppPage() {
   };
 
   if (!checkedAuth) {
-    return <div className="p-8 text-center text-stone-500">लोड हो रहा है...</div>;
+    return <div className="p-8 text-center text-slate-500">लोड हो रहा है...</div>;
   }
 
   // Not logged in (or load failed): one login at /vendor. The old shared-PIN form is removed.
@@ -636,24 +640,24 @@ export default function ShopkeeperAppPage() {
     return (
       <div className="max-w-md mx-auto mt-8 bg-white rounded-3xl border border-line shadow-card p-6 space-y-4">
         <div className="flex items-center gap-3">
-          <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-white flex items-center justify-center text-xl">
+          <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-rose-500 text-white flex items-center justify-center text-xl">
             🏪
           </span>
           <div>
-            <h1 className="text-xl font-bold text-stone-900">दुकानदार लॉगिन</h1>
+            <h1 className="text-xl font-bold text-slate-900">दुकानदार लॉगिन</h1>
             <p className="text-xs text-muted">वॉइस-फ़र्स्ट स्टॉक, ऑर्डर व होलसेलर तुलना</p>
           </div>
         </div>
         <Link
           href="/vendor"
-          className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-[#0B2454] hover:bg-[#071838] text-white text-sm font-bold transition"
+          className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-[#0A5A72] hover:bg-[#074457] text-white text-sm font-bold transition"
         >
           ईमेल और पासवर्ड से लॉगिन / रजिस्ट्रेशन करें →
         </Link>
         {loadError ? (
           <p className="text-sm text-red-600 font-medium">{loadError}</p>
         ) : (
-          <p className="text-xs text-stone-500 text-center">
+          <p className="text-xs text-slate-500 text-center">
             पिन व मोबाइल नंबर लॉगिन अभी बंद है — अपने ईमेल और पासवर्ड से लॉगिन करें।
           </p>
         )}
@@ -882,22 +886,22 @@ export default function ShopkeeperAppPage() {
 
         if (modGate.locked) {
           return (
-            <div className="bg-white rounded-3xl border border-stone-200 p-6 space-y-4 text-center max-w-lg mx-auto">
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 text-center max-w-lg mx-auto">
               <p className="text-2xl">🔒</p>
-              <h2 className="text-lg font-bold text-[#0B2454]">
+              <h2 className="text-lg font-bold text-[#0A5A72]">
                 {currentModuleDef?.labelHi} — चालू करें
               </h2>
-              <p className="text-xs text-stone-600">
+              <p className="text-xs text-slate-600">
                 यह प्रीमियम मॉड्यूल आपके प्लान में लॉक है। UPI से भुगतान कर एडमिन सत्यापन के बाद इसे चालू करें।
               </p>
               <div className="space-y-2 text-left">
                 {modGate.requiredPlans.map((p) => (
-                  <div key={p.id} className="p-3 rounded-2xl border border-stone-200 bg-stone-50 flex items-center justify-between text-xs">
+                  <div key={p.id} className="p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
                     <div>
-                      <p className="font-bold text-stone-900">{p.nameHi}</p>
-                      <p className="text-stone-500">अनलॉक: {p.modules.join(", ")}</p>
+                      <p className="font-bold text-slate-900">{p.nameHi}</p>
+                      <p className="text-slate-500">अनलॉक: {p.modules.join(", ")}</p>
                     </div>
-                    <span className="font-extrabold text-[#0B2454]">
+                    <span className="font-extrabold text-[#0A5A72]">
                       ₹{p.monthlyInr}/माह • GST अलग
                     </span>
                   </div>
@@ -906,7 +910,7 @@ export default function ShopkeeperAppPage() {
               <button
                 type="button"
                 onClick={() => handleSelectModule("plan")}
-                className="min-h-[48px] px-6 rounded-xl bg-[#16B83A] text-white text-sm font-bold cursor-pointer"
+                className="min-h-[48px] px-6 rounded-xl bg-[#0FA67A] text-white text-sm font-bold cursor-pointer"
               >
                 🔒 चालू करें (प्लान देखें)
               </button>
@@ -975,8 +979,8 @@ export default function ShopkeeperAppPage() {
                 <div
                   className={`max-w-[88%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
                     m.from === "shop"
-                      ? "bg-gradient-to-r from-orange-500 to-rose-500 text-white rounded-tr-xs"
-                      : "bg-white border border-line text-stone-900 rounded-tl-xs shadow-xs"
+                      ? "bg-gradient-to-r from-teal-500 to-rose-500 text-white rounded-tr-xs"
+                      : "bg-white border border-line text-slate-900 rounded-tl-xs shadow-xs"
                   }`}
                 >
                   {m.text}
@@ -1000,7 +1004,7 @@ export default function ShopkeeperAppPage() {
                 {m.suggestManualAdd && (
                   <button
                     onClick={() => setTab("add")}
-                    className="text-xs px-3 py-1.5 rounded-full bg-orange-100 text-orange-900 font-bold cursor-pointer"
+                    className="text-xs px-3 py-1.5 rounded-full bg-teal-100 text-teal-900 font-bold cursor-pointer"
                   >
                     + हाथ से नया सामान जोड़ें
                   </button>
@@ -1031,20 +1035,20 @@ export default function ShopkeeperAppPage() {
                 {m.comparison && (
                   <div className="w-full max-w-xl grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {m.comparison.singleOption && (
-                      <div className="bg-white rounded-2xl border border-stone-300 p-3.5 space-y-2 text-xs">
-                        <div className="font-bold text-stone-900">विकल्प 1: पूरा ऑर्डर एक होलसेलर से</div>
-                        <div className="text-stone-600">
+                      <div className="bg-white rounded-2xl border border-slate-300 p-3.5 space-y-2 text-xs">
+                        <div className="font-bold text-slate-900">विकल्प 1: पूरा ऑर्डर एक होलसेलर से</div>
+                        <div className="text-slate-600">
                           {m.comparison.singleOption.wholesalerName} ({m.comparison.singleOption.distanceKm} km)
                         </div>
-                        <div className="text-[11px] text-stone-500">
+                        <div className="text-[11px] text-slate-500">
                           {m.comparison.singleOption.lines.map((l) => `${l.itemName} × ${l.quantity} @ ₹${l.rate}`).join("\n")}
                         </div>
-                        <div className="text-base font-bold text-stone-900">कुल: ₹{m.comparison.singleOption.total}</div>
+                        <div className="text-base font-bold text-slate-900">कुल: ₹{m.comparison.singleOption.total}</div>
                         {!m.orderSent && (
                           <button
                             disabled={busy}
                             onClick={() => confirmOrder(m.id, "single", m.comparison!)}
-                            className="w-full py-2 rounded-xl bg-stone-900 text-white font-bold cursor-pointer inline-flex items-center justify-center gap-1"
+                            className="w-full py-2 rounded-xl bg-slate-900 text-white font-bold cursor-pointer inline-flex items-center justify-center gap-1"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" /> हाँ, एक से ऑर्डर भेजें
                           </button>
@@ -1093,13 +1097,13 @@ export default function ShopkeeperAppPage() {
           </div>
 
           {/* Quick prompts (category-aware) */}
-          <div className="px-3 py-2 bg-stone-50 border-t border-line flex gap-1.5 overflow-x-auto no-scrollbar">
+          <div className="px-3 py-2 bg-slate-50 border-t border-line flex gap-1.5 overflow-x-auto no-scrollbar">
             {bizProfile.quickPromptsHi.map((chip) => (
               <button
                 key={chip}
                 type="button"
                 onClick={() => sendChat(chip)}
-                className="shrink-0 text-[11px] bg-white border border-stone-200 rounded-full px-3 py-1 font-medium cursor-pointer hover:border-[#0B2454]"
+                className="shrink-0 text-[11px] bg-white border border-slate-200 rounded-full px-3 py-1 font-medium cursor-pointer hover:border-[#0A5A72]"
               >
                 {chip}
               </button>
@@ -1119,7 +1123,7 @@ export default function ShopkeeperAppPage() {
                 e.preventDefault();
                 sendChat(input);
               }}
-              className="w-full flex items-center gap-2 bg-[#F6F8FB] border border-[#DCE4F0] rounded-2xl p-1.5"
+              className="w-full flex items-center gap-2 bg-[#F3F8F9] border border-[#D4E6EC] rounded-2xl p-1.5"
             >
               <button
                 type="button"
@@ -1138,7 +1142,7 @@ export default function ShopkeeperAppPage() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="यहाँ लिखकर पूछें या माइक दबाकर बोलें..."
-                className="flex-1 min-w-0 bg-transparent px-2 py-2 text-sm outline-none text-stone-900 placeholder:text-stone-400"
+                className="flex-1 min-w-0 bg-transparent px-2 py-2 text-sm outline-none text-slate-900 placeholder:text-slate-400"
               />
               <button
                 type="button"
@@ -1152,7 +1156,7 @@ export default function ShopkeeperAppPage() {
                 className={`px-2.5 py-2 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer transition inline-flex items-center gap-1 ${
                   voiceEnabled
                     ? "bg-emerald-100 text-emerald-900 border border-emerald-300"
-                    : "bg-white text-stone-600 border border-stone-200 hover:bg-stone-100"
+                    : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                 }`}
               >
                 {voiceEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -1161,7 +1165,7 @@ export default function ShopkeeperAppPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="p-3 rounded-2xl bg-stone-900 text-white cursor-pointer"
+                className="p-3 rounded-2xl bg-slate-900 text-white cursor-pointer"
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -1188,11 +1192,11 @@ export default function ShopkeeperAppPage() {
               return (
                 <div key={s.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                   <div className="min-w-0">
-                    <div className="font-bold text-stone-900 truncate">
+                    <div className="font-bold text-slate-900 truncate">
                       {s.nameHi} <span className="font-normal text-muted">({s.sizeLabel})</span>
                     </div>
                     {s.imageLicense && (
-                      <div className="text-[10px] text-stone-400">फ़ोटो: {s.imageSource} ({s.imageLicense})</div>
+                      <div className="text-[10px] text-slate-400">फ़ोटो: {s.imageSource} ({s.imageLicense})</div>
                     )}
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -1211,7 +1215,7 @@ export default function ShopkeeperAppPage() {
                         });
                         await loadWorkspace();
                       }}
-                      className="w-7 h-7 rounded-lg border border-stone-300 font-bold cursor-pointer"
+                      className="w-7 h-7 rounded-lg border border-slate-300 font-bold cursor-pointer"
                     >
                       −
                     </button>
@@ -1225,7 +1229,7 @@ export default function ShopkeeperAppPage() {
                         });
                         await loadWorkspace();
                       }}
-                      className="w-7 h-7 rounded-lg border border-stone-300 font-bold cursor-pointer"
+                      className="w-7 h-7 rounded-lg border border-slate-300 font-bold cursor-pointer"
                     >
                       +
                     </button>
@@ -1258,7 +1262,7 @@ export default function ShopkeeperAppPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
-              <label className="font-semibold text-stone-700 block mb-1">{bizProfile.feeLabelHi} (₹)</label>
+              <label className="font-semibold text-slate-700 block mb-1">{bizProfile.feeLabelHi} (₹)</label>
               <input
                 type="number"
                 min={0}
@@ -1267,41 +1271,41 @@ export default function ShopkeeperAppPage() {
                   setSvcProfile({ ...svcProfile, visitingFee: e.target.value ? Number(e.target.value) : null })
                 }
                 placeholder="जैसे: 200"
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="font-semibold text-stone-700 block mb-1">अनुभव / योग्यता</label>
+              <label className="font-semibold text-slate-700 block mb-1">अनुभव / योग्यता</label>
               <input
                 value={svcProfile.experienceYears}
                 onChange={(e) => setSvcProfile({ ...svcProfile, experienceYears: e.target.value })}
                 placeholder="जैसे: 8 साल का अनुभव / MBBS, MD"
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="font-semibold text-stone-700 block mb-1">विशेषता / काम</label>
+              <label className="font-semibold text-slate-700 block mb-1">विशेषता / काम</label>
               <input
                 value={svcProfile.specialization}
                 onChange={(e) => setSvcProfile({ ...svcProfile, specialization: e.target.value })}
                 placeholder="जैसे: नल फिटिंग, मोटर व टंकी रिपेयर"
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="font-semibold text-stone-700 block mb-1">सेवा क्षेत्र (इलाके)</label>
+              <label className="font-semibold text-slate-700 block mb-1">सेवा क्षेत्र (इलाके)</label>
               <input
                 value={svcProfile.serviceAreas}
                 onChange={(e) => setSvcProfile({ ...svcProfile, serviceAreas: e.target.value })}
                 placeholder="अपना इलाका लिखें"
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
           </div>
 
           <div className="border-t border-line pt-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-bold text-xs text-stone-800">सेवाओं और रेट की सूची जोड़ें</h3>
+              <h3 className="font-bold text-xs text-slate-800">सेवाओं और रेट की सूची जोड़ें</h3>
               {(() => {
                 const preset = getServicePreset(shop.category);
                 if (!preset) return null;
@@ -1336,13 +1340,13 @@ export default function ShopkeeperAppPage() {
                 value={newSvcName}
                 onChange={(e) => setNewSvcName(e.target.value)}
                 placeholder="सेवा का नाम (जैसे: नल बदलना / AC सर्विस)"
-                className="flex-1 min-w-[180px] rounded-xl border border-stone-300 px-3 py-2 text-xs"
+                className="flex-1 min-w-[180px] rounded-xl border border-slate-300 px-3 py-2 text-xs"
               />
               <input
                 value={newSvcRate}
                 onChange={(e) => setNewSvcRate(e.target.value)}
                 placeholder="रेट (जैसे: ₹300)"
-                className="w-32 rounded-xl border border-stone-300 px-3 py-2 text-xs"
+                className="w-32 rounded-xl border border-slate-300 px-3 py-2 text-xs"
               />
               <button
                 type="button"
@@ -1358,7 +1362,7 @@ export default function ShopkeeperAppPage() {
                   setNewSvcName("");
                   setNewSvcRate("");
                 }}
-                className="px-3.5 py-2 rounded-xl bg-[#0B2454] text-white text-xs font-bold cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-[#0A5A72] text-white text-xs font-bold cursor-pointer"
               >
                 + जोड़ें
               </button>
@@ -1367,7 +1371,7 @@ export default function ShopkeeperAppPage() {
               <div className="divide-y divide-line border border-line rounded-2xl px-3">
                 {svcProfile.servicesList.map((item) => (
                   <div key={item.id} className="py-2 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-stone-900">{item.name}</span>
+                    <span className="font-semibold text-slate-900">{item.name}</span>
                     <div className="flex items-center gap-3">
                       <span className="font-bold text-teal-700">{item.rate}</span>
                       <button
@@ -1438,7 +1442,7 @@ export default function ShopkeeperAppPage() {
             <button
               type="button"
               onClick={() => void loadWorkspace()}
-              className="text-xs font-bold text-[#0B2454] cursor-pointer"
+              className="text-xs font-bold text-[#0A5A72] cursor-pointer"
             >
               रिफ्रेश
             </button>
@@ -1453,7 +1457,7 @@ export default function ShopkeeperAppPage() {
                 <div key={l.id} className="p-3.5 rounded-2xl border border-line text-xs space-y-2">
                   <div className="flex flex-wrap justify-between items-start gap-2">
                     <div>
-                      <div className="font-bold text-sm text-stone-900">{l.buyerName}</div>
+                      <div className="font-bold text-sm text-slate-900">{l.buyerName}</div>
                       <div className="text-muted">
                         📞 {l.buyerPhone} • {l.fulfillment === "delivery" ? "🛵 डिलीवरी" : "🚶 पिकअप"} • ⏱ {l.eta}
                       </div>
@@ -1467,7 +1471,7 @@ export default function ShopkeeperAppPage() {
                           : l.status === "rejected"
                           ? "bg-red-100 text-red-700"
                           : l.status === "completed"
-                          ? "bg-stone-200 text-stone-700"
+                          ? "bg-slate-200 text-slate-700"
                           : "bg-sky-100 text-sky-800"
                       }`}
                     >
@@ -1484,10 +1488,10 @@ export default function ShopkeeperAppPage() {
                         : "अस्वीकृत"}
                     </span>
                   </div>
-                  <div className="bg-stone-50 rounded-xl p-2.5 text-stone-800 whitespace-pre-wrap">
+                  <div className="bg-slate-50 rounded-xl p-2.5 text-slate-800 whitespace-pre-wrap">
                     {l.rawList}
                   </div>
-                  {l.note && <div className="text-stone-600">नोट: {l.note}</div>}
+                  {l.note && <div className="text-slate-600">नोट: {l.note}</div>}
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {l.status === "sent" && (
                       <button
@@ -1520,7 +1524,7 @@ export default function ShopkeeperAppPage() {
                       <button
                         type="button"
                         onClick={() => void updateCustomerListStatus(l.id, "completed", "धन्यवाद!")}
-                        className="px-3 py-1.5 rounded-xl bg-stone-900 text-white font-bold cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold cursor-pointer"
                       >
                         दे दिया
                       </button>
@@ -1563,7 +1567,7 @@ export default function ShopkeeperAppPage() {
               {orders.map((o) => (
                 <div key={o.id} className="p-3 rounded-2xl border border-line text-xs space-y-1">
                   <div className="flex justify-between items-center">
-                    <span className="font-bold text-stone-900">{o.wholesalerName}</span>
+                    <span className="font-bold text-slate-900">{o.wholesalerName}</span>
                     <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
                       o.status === "accepted" ? "bg-emerald-100 text-emerald-800"
                       : o.status === "rejected" ? "bg-red-100 text-red-700"
@@ -1573,13 +1577,13 @@ export default function ShopkeeperAppPage() {
                       {o.status === "accepted" ? "मंज़ूर" : o.status === "rejected" ? "मना" : o.status === "delivered" ? "डिलीवर" : "भेजा गया"}
                     </span>
                   </div>
-                  <div className="text-stone-600">{o.lines.map((l) => `${l.itemName} × ${l.quantity} (@₹${l.rate})`).join(", ")}</div>
+                  <div className="text-slate-600">{o.lines.map((l) => `${l.itemName} × ${l.quantity} (@₹${l.rate})`).join(", ")}</div>
                   {o.rejectionReason && (
                     <div className="text-red-700 inline-flex items-center gap-1">
                       <XCircle className="w-3.5 h-3.5" /> कारण: {o.rejectionReason}
                     </div>
                   )}
-                  <div className="font-bold text-stone-900">कुल: ₹{o.total}</div>
+                  <div className="font-bold text-slate-900">कुल: ₹{o.total}</div>
                 </div>
               ))}
             </div>
@@ -1594,7 +1598,7 @@ export default function ShopkeeperAppPage() {
             <div key={w.id} className="bg-white rounded-3xl border border-line shadow-card p-4 space-y-2 text-xs">
               <div className="flex justify-between items-start">
                 <div>
-                  <h3 className="font-bold text-sm text-stone-900">{w.name}</h3>
+                  <h3 className="font-bold text-sm text-slate-900">{w.name}</h3>
                   <p className="text-muted">{w.area} • {w.distanceKm} km • न्यूनतम ₹{w.minOrder}</p>
                 </div>
                 <span className="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 font-bold text-[10px]">
@@ -1608,7 +1612,7 @@ export default function ShopkeeperAppPage() {
                   w.freshRates.map((r) => (
                     <div key={r.id} className="py-1.5 flex justify-between">
                       <span>{r.itemName} ({r.packSize})</span>
-                      <span className="font-bold text-stone-900">₹{r.rate} <span className="text-[10px] font-normal text-muted">({r.validOn})</span></span>
+                      <span className="font-bold text-slate-900">₹{r.rate} <span className="text-[10px] font-normal text-muted">({r.validOn})</span></span>
                     </div>
                   ))
                 )}
@@ -1762,25 +1766,25 @@ export default function ShopkeeperAppPage() {
           >
             <h3 className="font-bold text-sm">नया दस्तावेज़ / लाइसेंस जोड़ें</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input required placeholder="दस्तावेज़ का नाम" value={docForm.title} onChange={(e) => setDocForm({ ...docForm, title: e.target.value })} className="rounded-xl border border-stone-300 px-3 py-2" />
-              <input required placeholder="लाइसेंस / सर्टिफ़िकेट नंबर" value={docForm.docNumber} onChange={(e) => setDocForm({ ...docForm, docNumber: e.target.value })} className="rounded-xl border border-stone-300 px-3 py-2 font-mono" />
-              <input placeholder="जारी करने वाला विभाग" value={docForm.issuingAuthority} onChange={(e) => setDocForm({ ...docForm, issuingAuthority: e.target.value })} className="rounded-xl border border-stone-300 px-3 py-2" />
-              <input type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" onChange={(e) => setDocFile(e.target.files?.[0] || null)} className="rounded-xl border border-stone-300 px-3 py-1.5" />
+              <input required placeholder="दस्तावेज़ का नाम" value={docForm.title} onChange={(e) => setDocForm({ ...docForm, title: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2" />
+              <input required placeholder="लाइसेंस / सर्टिफ़िकेट नंबर" value={docForm.docNumber} onChange={(e) => setDocForm({ ...docForm, docNumber: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2 font-mono" />
+              <input placeholder="जारी करने वाला विभाग" value={docForm.issuingAuthority} onChange={(e) => setDocForm({ ...docForm, issuingAuthority: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2" />
+              <input type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" onChange={(e) => setDocFile(e.target.files?.[0] || null)} className="rounded-xl border border-slate-300 px-3 py-1.5" />
               <label className="space-y-0.5">
                 <span className="text-[11px] text-muted">जारी तारीख</span>
-                <input type="date" value={docForm.issuedOn} onChange={(e) => setDocForm({ ...docForm, issuedOn: e.target.value })} className="w-full rounded-xl border border-stone-300 px-3 py-2" />
+                <input type="date" value={docForm.issuedOn} onChange={(e) => setDocForm({ ...docForm, issuedOn: e.target.value })} className="w-full rounded-xl border border-slate-300 px-3 py-2" />
               </label>
               <label className="space-y-0.5">
                 <span className="text-[11px] text-muted">समाप्ति तारीख</span>
-                <input type="date" value={docForm.validTill} onChange={(e) => setDocForm({ ...docForm, validTill: e.target.value })} className="w-full rounded-xl border border-stone-300 px-3 py-2" />
+                <input type="date" value={docForm.validTill} onChange={(e) => setDocForm({ ...docForm, validTill: e.target.value })} className="w-full rounded-xl border border-slate-300 px-3 py-2" />
               </label>
             </div>
-            <label className="inline-flex items-center gap-2 font-semibold text-stone-700 cursor-pointer">
+            <label className="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
               <input type="checkbox" checked={docForm.isPublic} onChange={(e) => setDocForm({ ...docForm, isPublic: e.target.checked })} />
               मेरी पब्लिक शॉप पर दिखाएँ (आधार/PAN अपने-आप निजी ही रहते हैं)
             </label>
             <div>
-              <button type="submit" className="px-4 py-2.5 rounded-2xl bg-orange-600 text-white font-bold cursor-pointer">
+              <button type="submit" className="px-4 py-2.5 rounded-2xl bg-teal-600 text-white font-bold cursor-pointer">
                 दस्तावेज़ सेव करें
               </button>
             </div>
@@ -1795,7 +1799,7 @@ export default function ShopkeeperAppPage() {
               docs.map((doc) => (
                 <div key={doc.id} className="p-3 rounded-2xl border border-line flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
-                    <div className="font-bold text-stone-900">
+                    <div className="font-bold text-slate-900">
                       {doc.title}{" "}
                       <span className={`ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${doc.verifiedAt ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>
                         {doc.statusLabelHi}
@@ -1818,7 +1822,7 @@ export default function ShopkeeperAppPage() {
                           });
                           await loadWorkspace();
                         }}
-                        className={`px-2.5 py-1 rounded-lg font-bold text-[10px] cursor-pointer ${doc.isPublic ? "bg-teal-100 text-teal-800" : "bg-stone-100 text-stone-600"}`}
+                        className={`px-2.5 py-1 rounded-lg font-bold text-[10px] cursor-pointer ${doc.isPublic ? "bg-teal-100 text-teal-800" : "bg-slate-100 text-slate-600"}`}
                       >
                         {doc.isPublic ? "पब्लिक" : "निजी"}
                       </button>
@@ -1860,7 +1864,7 @@ export default function ShopkeeperAppPage() {
                 <button
                   type="button"
                   onClick={() => setShowAllCatalog((v) => !v)}
-                  className="text-[11px] font-bold text-[#0B2454] underline cursor-pointer"
+                  className="text-[11px] font-bold text-[#0A5A72] underline cursor-pointer"
                 >
                   {showAllCatalog ? "सिर्फ़ मेडिकल दिखाएँ" : "सभी आइटम दिखाएँ"}
                 </button>
@@ -1870,7 +1874,7 @@ export default function ShopkeeperAppPage() {
               value={catalogSearch}
               onChange={(e) => setCatalogSearch(e.target.value)}
               placeholder="नाम, ब्रांड या बारकोड से खोजें..."
-              className="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
             />
             <div className="max-h-56 overflow-y-auto divide-y divide-line">
               {filteredCatalog.slice(0, 20).map((c) => (
@@ -1922,22 +1926,22 @@ export default function ShopkeeperAppPage() {
           >
             <h2 className="font-bold text-sm">हाथ से नया सामान जोड़ें (जो कैटलॉग में न हो)</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-              <input required placeholder="सामान का नाम" value={customItem.nameHi} onChange={(e) => setCustomItem({ ...customItem, nameHi: e.target.value })} className="col-span-2 sm:col-span-1 rounded-xl border border-stone-300 px-3 py-2" />
-              <input placeholder="ब्रांड" value={customItem.brand} onChange={(e) => setCustomItem({ ...customItem, brand: e.target.value })} className="rounded-xl border border-stone-300 px-3 py-2" />
-              <input placeholder="बारकोड (वैकल्पिक)" value={customItem.barcode} onChange={(e) => setCustomItem({ ...customItem, barcode: e.target.value })} className="rounded-xl border border-stone-300 px-3 py-2" />
-              <input type="number" step="0.01" placeholder="साइज़ (जैसे 500)" value={customItem.sizeValue} onChange={(e) => setCustomItem({ ...customItem, sizeValue: Number(e.target.value) })} className="rounded-xl border border-stone-300 px-3 py-2" />
-              <select value={customItem.sizeUnit} onChange={(e) => setCustomItem({ ...customItem, sizeUnit: e.target.value })} className="rounded-xl border border-stone-300 px-3 py-2">
+              <input required placeholder="सामान का नाम" value={customItem.nameHi} onChange={(e) => setCustomItem({ ...customItem, nameHi: e.target.value })} className="col-span-2 sm:col-span-1 rounded-xl border border-slate-300 px-3 py-2" />
+              <input placeholder="ब्रांड" value={customItem.brand} onChange={(e) => setCustomItem({ ...customItem, brand: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2" />
+              <input placeholder="बारकोड (वैकल्पिक)" value={customItem.barcode} onChange={(e) => setCustomItem({ ...customItem, barcode: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2" />
+              <input type="number" step="0.01" placeholder="साइज़ (जैसे 500)" value={customItem.sizeValue} onChange={(e) => setCustomItem({ ...customItem, sizeValue: Number(e.target.value) })} className="rounded-xl border border-slate-300 px-3 py-2" />
+              <select value={customItem.sizeUnit} onChange={(e) => setCustomItem({ ...customItem, sizeUnit: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2">
                 <option value="g">g</option>
                 <option value="kg">kg</option>
                 <option value="ml">ml</option>
                 <option value="l">l</option>
                 <option value="pcs">pcs</option>
               </select>
-              <input type="number" placeholder="MRP (खाली छोड़ सकते हैं)" value={customItem.mrp} onChange={(e) => setCustomItem({ ...customItem, mrp: e.target.value })} className="rounded-xl border border-stone-300 px-3 py-2" />
-              <input type="number" placeholder="मात्रा (स्टॉक)" value={customItem.quantity} onChange={(e) => setCustomItem({ ...customItem, quantity: e.target.value })} className="rounded-xl border border-stone-300 px-3 py-2" />
-              <input type="number" placeholder="बिक्री कीमत ₹" value={customItem.price} onChange={(e) => setCustomItem({ ...customItem, price: e.target.value })} className="rounded-xl border border-stone-300 px-3 py-2" />
+              <input type="number" placeholder="MRP (खाली छोड़ सकते हैं)" value={customItem.mrp} onChange={(e) => setCustomItem({ ...customItem, mrp: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2" />
+              <input type="number" placeholder="मात्रा (स्टॉक)" value={customItem.quantity} onChange={(e) => setCustomItem({ ...customItem, quantity: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2" />
+              <input type="number" placeholder="बिक्री कीमत ₹" value={customItem.price} onChange={(e) => setCustomItem({ ...customItem, price: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2" />
             </div>
-            <button type="submit" className="px-4 py-2.5 rounded-2xl bg-orange-600 text-white text-xs font-bold cursor-pointer">
+            <button type="submit" className="px-4 py-2.5 rounded-2xl bg-teal-600 text-white text-xs font-bold cursor-pointer">
               सामान सेव करें
             </button>
           </form>
@@ -1964,12 +1968,12 @@ export default function ShopkeeperAppPage() {
           >
             <h2 className="font-bold text-base">दुकान सेटिंग्स</h2>
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-stone-700 block">दुकान खुलने का समय (रोज़ स्टॉक ब्रीफ़िंग)</label>
+              <label className="text-xs font-semibold text-slate-700 block">दुकान खुलने का समय (रोज़ स्टॉक ब्रीफ़िंग)</label>
               <input
                 type="time"
                 value={openingTime}
                 onChange={(e) => setOpeningTime(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"
                 required
               />
               <p className="text-[11px] text-muted">
@@ -1977,18 +1981,18 @@ export default function ShopkeeperAppPage() {
               </p>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-stone-700 block">कम स्टॉक अलर्ट सीमा (इकाई)</label>
+              <label className="text-xs font-semibold text-slate-700 block">कम स्टॉक अलर्ट सीमा (इकाई)</label>
               <input
                 type="number"
                 min={1}
                 max={100}
                 value={lowThreshold}
                 onChange={(e) => setLowThreshold(Number(e.target.value))}
-                className="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"
                 required
               />
             </div>
-            <button type="submit" className="w-full py-3 rounded-2xl bg-stone-900 text-white text-sm font-bold cursor-pointer">
+            <button type="submit" className="w-full py-3 rounded-2xl bg-slate-900 text-white text-sm font-bold cursor-pointer">
               सेटिंग्स सेव करें
             </button>
           </form>
@@ -1996,55 +2000,47 @@ export default function ShopkeeperAppPage() {
           <div className="bg-white rounded-3xl border border-line shadow-card p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-bold text-base">शॉप टेम्पलेट व कलर ({shop.category} — 5 विकल्प)</h2>
-                <p className="text-[11px] text-muted">आपकी कैटेगरी के अनुसार 5 सादा और प्रीमियम वेबसाइट टेम्पलेट</p>
+                <h2 className="font-bold text-base">पब्लिक पेज का डिज़ाइन (5 टेम्पलेट)</h2>
+                <p className="text-[11px] text-muted">हर डिज़ाइन का लेआउट, रंग और फ़ॉन्ट अलग है। लाइसेंस की जानकारी हर डिज़ाइन में दिखती है।</p>
               </div>
               <Link
                 href={shop.publicShopUrl}
                 target="_blank"
                 className="px-3 py-1.5 rounded-xl bg-teal-700 text-white text-xs font-bold shrink-0"
               >
-                शॉप देखें →
+                पेज देखें →
               </Link>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {getTemplatesForCategory(shop.category).map((th) => {
-                const active = th.id === uiTheme;
-                return (
-                  <button
-                    key={th.id}
-                    type="button"
-                    onClick={async () => {
-                      setUiTheme(th.id);
-                      const res = await fetch("/api/shop/manage", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ action: "update_ui_theme", uiTheme: th.id }),
-                      });
-                      if (res.ok) {
-                        flash(`शॉप UI "${th.labelHi}" सेव हो गया!`);
-                      }
-                    }}
-                    className={`flex items-center justify-between gap-2 p-2.5 rounded-2xl border text-left cursor-pointer transition ${
-                      active
-                        ? "border-[#0B2454] bg-[#EEF2F9] ring-1 ring-[#0B2454]"
-                        : "border-stone-200 hover:bg-stone-50"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className={`w-6 h-6 rounded-xl shrink-0 ${th.swatch} border border-black/10`} />
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-stone-900 truncate">{th.labelHi}</div>
-                        <div className="text-[10px] text-muted truncate">
-                          {th.categoryHintHi} • {th.gridItems ? "ग्रिड लेआउट" : "लिस्ट लेआउट"}
-                        </div>
-                      </div>
-                    </div>
-                    {active && <span className="text-[10px] font-bold text-[#0B2454] shrink-0">चयनित</span>}
-                  </button>
-                );
-              })}
-            </div>
+            <TemplatePicker
+              category={shop.category}
+              value={uiTheme}
+              savingId={savingTheme}
+              previewHref={shop.publicShopUrl}
+              onPick={async (id) => {
+                const prev = uiTheme;
+                setUiTheme(id);
+                setSavingTheme(id);
+                try {
+                  const res = await fetch("/api/shop/manage", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "update_ui_theme", uiTheme: id }),
+                  });
+                  if (res.ok) {
+                    const th = getTemplatesForCategory(shop.category).find((x) => x.id === id);
+                    flash(`डिज़ाइन "${th?.labelHi || id}" सेव हो गया!`);
+                  } else {
+                    setUiTheme(prev);
+                    flash("डिज़ाइन सेव नहीं हुआ, दोबारा कोशिश करें।");
+                  }
+                } catch {
+                  setUiTheme(prev);
+                  flash("नेटवर्क समस्या, डिज़ाइन सेव नहीं हुआ।");
+                } finally {
+                  setSavingTheme(null);
+                }
+              }}
+            />
           </div>
         </div>
       )}
@@ -2054,14 +2050,14 @@ export default function ShopkeeperAppPage() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 overflow-y-auto"
         >
           <div className="w-full max-w-md bg-white rounded-3xl p-5 shadow-lift space-y-4 max-h-[92vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h2 className="font-bold text-lg text-stone-900">आपकी शॉप का स्थायी QR कोड</h2>
+                <h2 className="font-bold text-lg text-slate-900">आपकी शॉप का स्थायी QR कोड</h2>
                 <p className="text-xs text-muted">
-                  पब्लिक शॉप: <a href={shop.publicShopUrl} target="_blank" rel="noreferrer" className="text-orange-700 font-semibold underline">{shop.publicShopUrl}</a>
+                  पब्लिक शॉप: <a href={shop.publicShopUrl} target="_blank" rel="noreferrer" className="text-teal-700 font-semibold underline">{shop.publicShopUrl}</a>
                 </p>
               </div>
               <button
@@ -2074,26 +2070,26 @@ export default function ShopkeeperAppPage() {
                     body: JSON.stringify({ action: "dismiss_qr_onboarding" }),
                   });
                 }}
-                className="text-xs font-bold text-stone-500 hover:text-stone-900 px-2 py-1 cursor-pointer"
+                className="text-xs font-bold text-slate-500 hover:text-slate-900 px-2 py-1 cursor-pointer"
               >
                 बंद करें
               </button>
             </div>
 
-            <div className="text-center space-y-2 bg-orange-50/60 rounded-2xl p-4 border border-orange-100">
+            <div className="text-center space-y-2 bg-teal-50/60 rounded-2xl p-4 border border-teal-100">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/api/shop/qr?format=png" alt={`QR ${shop.name}`} className="mx-auto w-48 h-48 rounded-2xl bg-white p-2 border border-line" />
-              <div className="text-[11px] text-stone-600 font-mono break-all">{shop.permanentQrUrl}</div>
+              <div className="text-[11px] text-slate-600 font-mono break-all">{shop.permanentQrUrl}</div>
               <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
                 <a
                   href="/api/shop/qr?format=png&download=1"
-                  className="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-stone-900 text-white font-bold"
+                  className="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-slate-900 text-white font-bold"
                 >
                   <Download className="w-3.5 h-3.5" /> PNG डाउनलोड
                 </a>
                 <a
                   href="/api/shop/qr?format=pdf"
-                  className="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-orange-600 text-white font-bold"
+                  className="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-teal-600 text-white font-bold"
                 >
                   <Download className="w-3.5 h-3.5" /> प्रिंट PDF
                 </a>
@@ -2166,7 +2162,7 @@ export default function ShopkeeperAppPage() {
                   </div>
 
                   {dnsInstructions && (
-                    <div className="bg-white rounded-xl border border-teal-200 p-3 space-y-1 text-[11px] text-stone-700">
+                    <div className="bg-white rounded-xl border border-teal-200 p-3 space-y-1 text-[11px] text-slate-700">
                       {dnsInstructions.instructionsHi.map((line, i) => (
                         <div key={i}>{line}</div>
                       ))}
@@ -2183,7 +2179,7 @@ export default function ShopkeeperAppPage() {
                             if (d.result?.messageHi) setDomainMsg(d.result.messageHi);
                             await loadWorkspace();
                           }}
-                          className="px-3 py-1.5 rounded-lg bg-stone-900 text-white font-bold cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold cursor-pointer"
                         >
                           जाँचें (Verify DNS)
                         </button>

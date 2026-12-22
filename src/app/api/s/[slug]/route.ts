@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { normalizeTemplateId } from "@/lib/shop-themes";
 import {
   findShopBySlugOrId,
   getShopReviewSummaryRepo,
@@ -11,7 +12,7 @@ import {
 import { getPermanentQrUrl, getStore } from "@/lib/store";
 import { getPublicDocumentsForShop } from "@/lib/documents";
 import { COMPLIANCE_CONFIG, isMedicalShopCategory } from "@/config/compliance";
-import { getBusinessProfile, type ShopServiceProfile } from "@/config/business-profiles";
+import { type ShopServiceProfile } from "@/config/business-profiles";
 import { resolveCategoryId, sanitizePublicProfile, stripPrivateFields } from "@/config/categories";
 import { getFeatureFlags } from "@/lib/features";
 import { evaluateShopVisibility, COMPLIANCE_RULES } from "@/lib/compliance";
@@ -149,7 +150,6 @@ export async function GET(
 
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
 
-  const profile = getBusinessProfile(shop.category);
   const categoryId = shop.categoryId || resolveCategoryId(shop.category, shop.name);
   const flags = getFeatureFlags();
   const verifiedDocTypes = allShopDocs.filter((d) => Boolean(d.verifiedAt)).map((d) => d.docType);
@@ -164,9 +164,10 @@ export async function GET(
     ...flags,
   });
   const publicLiveStatus = stripPrivateFields(categoryId, shop.liveStatus || {});
-  const uiTheme =
-    ((shop.onboardingChecklist as unknown as { uiTheme?: string })?.uiTheme as string) ||
-    profile.defaultTheme;
+  const uiTheme = normalizeTemplateId(
+    (shop.onboardingChecklist as unknown as { uiTheme?: string })?.uiTheme,
+    shop.category
+  );
 
   return NextResponse.json(
     {

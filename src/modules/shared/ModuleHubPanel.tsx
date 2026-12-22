@@ -68,9 +68,9 @@ export function ModuleHubPanel({ onNavigateModule, onToast, onModulesChanged }: 
 
   return (
     <div className="space-y-4">
-      <section className="bg-white rounded-3xl border border-stone-200 p-4 sm:p-5">
-        <h2 className="text-lg font-bold text-stone-900">मॉड्यूल और सेटिंग</h2>
-        <p className="text-sm text-stone-600 mt-1">
+      <section className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5">
+        <h2 className="text-lg font-bold text-slate-900">मॉड्यूल और सेटिंग</h2>
+        <p className="text-sm text-slate-600 mt-1">
           अपनी दुकान के लिए कौन-से हिस्से चालू रहें, यहाँ से चुनें। बंद किया मॉड्यूल मेन्यू से हट जाता है, डेटा सुरक्षित रहता है।
         </p>
         {links.length > 0 && (
@@ -80,7 +80,7 @@ export function ModuleHubPanel({ onNavigateModule, onToast, onModulesChanged }: 
                 key={l.moduleId}
                 type="button"
                 onClick={() => onNavigateModule(l.moduleId)}
-                className="min-h-[44px] px-3 rounded-xl border border-stone-200 text-sm font-semibold text-stone-800 inline-flex items-center gap-1 hover:bg-stone-50"
+                className="min-h-[44px] px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 inline-flex items-center gap-1 hover:bg-slate-50"
               >
                 {l.labelHi} <ChevronRight className="w-4 h-4" />
               </button>
@@ -88,7 +88,7 @@ export function ModuleHubPanel({ onNavigateModule, onToast, onModulesChanged }: 
             <button
               type="button"
               onClick={() => onNavigateModule("plan")}
-              className="min-h-[44px] px-3 rounded-xl border border-stone-200 text-sm font-semibold text-stone-800 inline-flex items-center gap-1 hover:bg-stone-50"
+              className="min-h-[44px] px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 inline-flex items-center gap-1 hover:bg-slate-50"
             >
               प्लान <ChevronRight className="w-4 h-4" />
             </button>
@@ -96,10 +96,10 @@ export function ModuleHubPanel({ onNavigateModule, onToast, onModulesChanged }: 
         )}
       </section>
 
-      <section className="bg-white rounded-3xl border border-stone-200 divide-y divide-stone-100">
-        {loading && <p className="p-4 text-sm text-stone-500">लोड हो रहा है…</p>}
+      <section className="bg-white rounded-3xl border border-slate-200 divide-y divide-slate-100">
+        {loading && <p className="p-4 text-sm text-slate-500">लोड हो रहा है…</p>}
         {!loading && modules.length === 0 && (
-          <p className="p-4 text-sm text-stone-500">मॉड्यूल की जानकारी नहीं मिली। थोड़ी देर बाद फिर खोलें।</p>
+          <p className="p-4 text-sm text-slate-500">मॉड्यूल की जानकारी नहीं मिली। थोड़ी देर बाद फिर खोलें।</p>
         )}
         {modules.map((m) => {
           const def = MODULE_REGISTRY[m.moduleId];
@@ -109,19 +109,19 @@ export function ModuleHubPanel({ onNavigateModule, onToast, onModulesChanged }: 
               ? "bg-emerald-50 text-emerald-900 border-emerald-200"
               : m.status === "locked"
                 ? "bg-amber-50 text-amber-900 border-amber-200"
-                : "bg-stone-100 text-stone-700 border-stone-200";
+                : "bg-slate-100 text-slate-700 border-slate-200";
           return (
             <div key={m.moduleId} className="p-4 flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                {Icon && <Icon className="w-5 h-5 shrink-0 text-stone-600" />}
+                {Icon && <Icon className="w-5 h-5 shrink-0 text-slate-600" />}
                 <div className="min-w-0">
-                  <p className="font-semibold text-stone-900 truncate">{def?.labelHi || m.moduleId}</p>
+                  <p className="font-semibold text-slate-900 truncate">{def?.labelHi || m.moduleId}</p>
                   {m.reason === "admin" && (
                     <p className="text-xs text-red-700 inline-flex items-center gap-1">
                       <ShieldOff className="w-3.5 h-3.5" /> एडमिन ने बंद किया{m.adminReason ? `: ${m.adminReason}` : ""}
                     </p>
                   )}
-                  {m.reason === "flag" && <p className="text-xs text-stone-500">यह सुविधा अभी शुरू नहीं हुई है।</p>}
+                  {m.reason === "flag" && <p className="text-xs text-slate-500">यह सुविधा अभी शुरू नहीं हुई है।</p>}
                 </div>
               </div>
               <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${pill}`}>
@@ -131,7 +131,7 @@ export function ModuleHubPanel({ onNavigateModule, onToast, onModulesChanged }: 
                 <button
                   type="button"
                   onClick={() => onNavigateModule("plan")}
-                  className="min-h-[44px] px-3 rounded-xl bg-stone-900 text-white text-sm font-semibold inline-flex items-center gap-1"
+                  className="min-h-[44px] px-3 rounded-xl bg-slate-900 text-white text-sm font-semibold inline-flex items-center gap-1"
                 >
                   <Lock className="w-4 h-4" /> चालू करें
                 </button>
@@ -144,7 +144,7 @@ export function ModuleHubPanel({ onNavigateModule, onToast, onModulesChanged }: 
                   disabled={busyId === m.moduleId}
                   onClick={() => toggle(m)}
                   className={`relative w-14 h-8 rounded-full transition ${
-                    m.status === "on" ? "bg-emerald-600" : "bg-stone-300"
+                    m.status === "on" ? "bg-emerald-600" : "bg-slate-300"
                   } disabled:opacity-60`}
                 >
                   <span
@@ -154,7 +154,7 @@ export function ModuleHubPanel({ onNavigateModule, onToast, onModulesChanged }: 
                   />
                 </button>
               ) : (
-                <span className="text-xs text-stone-500" title={MODULE_REASON_LABEL_HI[m.reason]}>
+                <span className="text-xs text-slate-500" title={MODULE_REASON_LABEL_HI[m.reason]}>
                   {m.reason === "default" || m.reason === "shop" ? "ज़रूरी" : MODULE_REASON_LABEL_HI[m.reason]}
                 </span>
               )}

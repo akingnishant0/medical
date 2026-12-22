@@ -1,286 +1,280 @@
-import { getBusinessProfile, type BusinessArchetype } from "@/config/business-profiles";
+import { getBusinessProfile } from "@/config/business-profiles";
 
-export const SHOP_THEME_IDS = [
-  "classic",
-  "medical",
-  "modern",
-  "warm",
-  "dark",
-  "kirana",
-  "minimal",
-  "royal",
-  "ocean",
-  "festive",
-  "agro",
-  "amber",
-] as const;
+/**
+ * The 5 public page templates for medical stores, wholesalers, hospitals, clinics, labs and ambulances.
+ * Each template changes the layout (hero, catalog and section order), colours and typography,
+ * not only the colour. Licence / verification info is shown on every template.
+ *
+ * Shops keep their choice in `onboardingChecklist.uiTheme` (JSON, no migration needed).
+ * Wholesalers keep it in `wholesaler.ui_theme` (see supabase/migrations/20261223000100_wholesaler_ui_theme.sql).
+ */
+export const SHOP_THEME_IDS = ["care", "clinic", "trust", "minimal", "night"] as const;
 
 export type ShopUiTheme = (typeof SHOP_THEME_IDS)[number];
+
+/** Hero layout. One distinct layout per template. */
+export type HeroLayout = "care" | "clinic" | "trust" | "minimal" | "night";
+/** How medicines / services are listed. */
+export type CatalogLayout = "grid" | "rows" | "cards" | "list" | "tiles";
 
 export interface ShopThemeDef {
   id: ShopUiTheme;
   labelHi: string;
   labelEn: string;
-  categoryHintHi: string;
-  swatch: string;
-  topStripCls: string;
-  heroCls: string;
-  promo1Cls: string;
-  promo2Cls: string;
-  subTextCls: string;
-  shellCls: string;
+  descHi: string;
+  descEn: string;
+  bestForHi: string;
+  /** Three preview colours for the picker (primary, accent, background). */
+  swatches: [string, string, string];
+  dark: boolean;
+  hero: HeroLayout;
+  catalog: CatalogLayout;
+  /** Licence / trust block placed right after the hero (still shown on every template). */
+  trustFirst: boolean;
+  /** Heading font utility (see globals.css @theme). */
+  fontHeading: string;
+  /** Page wrapper (background, padding, font). */
+  pageCls: string;
+  /** Section card. */
   cardCls: string;
+  /** Inner tile / row inside a card. */
+  tileCls: string;
   titleCls: string;
   mutedCls: string;
+  bodyCls: string;
   accentBtnCls: string;
+  secondaryBtnCls: string;
   accentTextCls: string;
-  gridItems: boolean;
+  /** Small soft chip (e.g. "In stock"). */
+  chipCls: string;
+  /** Active filter chip. */
+  chipActiveCls: string;
+  chipIdleCls: string;
+  inputCls: string;
+  dividerCls: string;
+  /** Mobile bottom bar. */
+  barCls: string;
+  barPrimaryCls: string;
+  barSecondaryCls: string;
+  /** Corner radius for cards and buttons. */
+  radiusCls: string;
+  btnRadiusCls: string;
 }
 
 export const SHOP_THEMES: ShopThemeDef[] = [
   {
-    id: "medical",
-    labelHi: "1. फ़ार्मा केयर ग्रीन",
-    labelEn: "1. PharmaCare Green",
-    categoryHintHi: "मेडिकल / क्लिनिक",
-    swatch: "bg-emerald-600",
-    topStripCls: "bg-emerald-600 text-white",
-    heroCls: "bg-gradient-to-br from-emerald-50 via-teal-50 to-white text-slate-900 border border-emerald-200",
-    promo1Cls: "bg-gradient-to-br from-teal-700 to-emerald-600 text-white",
-    promo2Cls: "bg-gradient-to-br from-emerald-50 to-teal-100 text-teal-950 border border-emerald-200",
-    subTextCls: "text-slate-600",
-    shellCls: "bg-white",
-    cardCls: "bg-white border-slate-200",
-    titleCls: "text-slate-900",
+    id: "care",
+    labelHi: "1. केयर ग्रीन",
+    labelEn: "1. Care Green",
+    descHi: "गोल, दोस्ताना डिज़ाइन, बड़ा हरा बैनर और दवाओं के कार्ड",
+    descEn: "Rounded, friendly look with a big green banner and medicine cards",
+    bestForHi: "मेडिकल स्टोर / फ़ार्मेसी",
+    swatches: ["#0FA67A", "#0A5A72", "#ECFAF4"],
+    dark: false,
+    hero: "care",
+    catalog: "grid",
+    trustFirst: false,
+    fontHeading: "font-care",
+    pageCls: "bg-gradient-to-b from-emerald-50/70 to-transparent rounded-[2rem] p-2 sm:p-4",
+    cardCls: "bg-white border border-emerald-100 shadow-card",
+    tileCls: "bg-emerald-50/50 border border-emerald-100",
+    titleCls: "text-emerald-950",
     mutedCls: "text-slate-500",
+    bodyCls: "text-slate-700",
     accentBtnCls: "bg-emerald-600 hover:bg-emerald-700 text-white",
+    secondaryBtnCls: "bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-200",
     accentTextCls: "text-emerald-700",
-    gridItems: true,
+    chipCls: "bg-emerald-100 text-emerald-800",
+    chipActiveCls: "bg-emerald-600 text-white",
+    chipIdleCls: "bg-white text-emerald-900 border border-emerald-200",
+    inputCls: "bg-white border border-emerald-200 text-slate-900 placeholder:text-slate-400",
+    dividerCls: "border-emerald-100",
+    barCls: "bg-white border-t border-emerald-100",
+    barPrimaryCls: "bg-emerald-600 text-white",
+    barSecondaryCls: "bg-emerald-50 text-emerald-900",
+    radiusCls: "rounded-[1.75rem]",
+    btnRadiusCls: "rounded-full",
   },
   {
-    id: "ocean",
-    labelHi: "2. मेडी-ट्रस्ट टील",
-    labelEn: "2. MediTrust Teal",
-    categoryHintHi: "मेडिकल / सर्विस",
-    swatch: "bg-sky-600",
-    topStripCls: "bg-sky-700 text-white",
-    heroCls: "bg-gradient-to-br from-sky-600 via-cyan-600 to-teal-500 text-white",
-    promo1Cls: "bg-sky-50 text-sky-950 border border-sky-200",
-    promo2Cls: "bg-teal-700 text-white",
-    subTextCls: "text-sky-50",
-    shellCls: "",
-    cardCls: "bg-white border-sky-200",
+    id: "clinic",
+    labelHi: "2. क्लिनिक ब्लू",
+    labelEn: "2. Clinic Blue",
+    descHi: "अस्पताल जैसा साफ़ नीला हेडर, 4 बड़े बटन, साइड में समय और लाइसेंस",
+    descEn: "Hospital-style blue header, 4 big action buttons, side panel for hours and licences",
+    bestForHi: "अस्पताल / क्लिनिक / लैब",
+    swatches: ["#0369A1", "#0EA5E9", "#F0F9FF"],
+    dark: false,
+    hero: "clinic",
+    catalog: "rows",
+    trustFirst: false,
+    fontHeading: "font-sans",
+    pageCls: "",
+    cardCls: "bg-white border border-sky-100 shadow-card",
+    tileCls: "bg-sky-50/60 border border-sky-100",
     titleCls: "text-sky-950",
-    mutedCls: "text-sky-800/75",
-    accentBtnCls: "bg-sky-600 hover:bg-sky-700 text-white",
+    mutedCls: "text-slate-500",
+    bodyCls: "text-slate-700",
+    accentBtnCls: "bg-sky-700 hover:bg-sky-800 text-white",
+    secondaryBtnCls: "bg-white hover:bg-sky-50 text-sky-900 border border-sky-200",
     accentTextCls: "text-sky-700",
-    gridItems: true,
+    chipCls: "bg-sky-100 text-sky-800",
+    chipActiveCls: "bg-sky-700 text-white",
+    chipIdleCls: "bg-slate-100 text-slate-700",
+    inputCls: "bg-sky-50 border border-sky-100 text-slate-900 placeholder:text-slate-400",
+    dividerCls: "border-sky-100",
+    barCls: "bg-white border-t border-sky-100",
+    barPrimaryCls: "bg-sky-700 text-white",
+    barSecondaryCls: "bg-sky-50 text-sky-900",
+    radiusCls: "rounded-xl",
+    btnRadiusCls: "rounded-lg",
   },
   {
-    id: "modern",
+    id: "trust",
     labelHi: "3. प्रीमियम नेवी",
     labelEn: "3. Premium Navy",
-    categoryHintHi: "मेडिकल / सुपरमार्ट / टेक",
-    swatch: "bg-[#0B2454]",
-    topStripCls: "bg-[#0B2454] text-white",
-    heroCls: "bg-gradient-to-br from-[#0B2454] via-[#13387A] to-[#1D4ED8] text-white",
-    promo1Cls: "bg-[#EEF2F9] text-[#0B2454] border border-[#DCE4F0]",
-    promo2Cls: "bg-[#16B83A] text-white",
-    subTextCls: "text-blue-100",
-    shellCls: "",
-    cardCls: "bg-white border-[#DCE4F0]",
-    titleCls: "text-[#0B2454]",
-    mutedCls: "text-slate-500",
-    accentBtnCls: "bg-[#0B2454] hover:bg-[#071838] text-white",
-    accentTextCls: "text-[#0B2454]",
-    gridItems: true,
+    descHi: "गहरा नेवी और सुनहरा, सुंदर सेरिफ़ फ़ॉन्ट, लाइसेंस सबसे ऊपर",
+    descEn: "Deep navy with gold, elegant serif headings, licences shown first",
+    bestForHi: "बड़ा अस्पताल / होलसेलर / प्रीमियम स्टोर",
+    swatches: ["#0F1F3D", "#C9A24B", "#F8F6F1"],
+    dark: false,
+    hero: "trust",
+    catalog: "cards",
+    trustFirst: true,
+    fontHeading: "font-trust",
+    pageCls: "bg-[#F8F6F1] rounded-[1.5rem] p-2 sm:p-4",
+    cardCls: "bg-white border border-[#E7E1D3] shadow-[0_1px_2px_rgb(15_31_61/0.05),0_12px_28px_-16px_rgb(15_31_61/0.25)]",
+    tileCls: "bg-[#FBFAF6] border border-[#ECE6D8]",
+    titleCls: "text-[#0F1F3D]",
+    mutedCls: "text-[#6B6656]",
+    bodyCls: "text-[#2C3446]",
+    accentBtnCls: "bg-[#0F1F3D] hover:bg-[#08142B] text-[#F3E3B5]",
+    secondaryBtnCls: "bg-transparent hover:bg-[#F3EEDF] text-[#0F1F3D] border border-[#C9A24B]",
+    accentTextCls: "text-[#8A6A1F]",
+    chipCls: "bg-[#F3EEDF] text-[#6B5418]",
+    chipActiveCls: "bg-[#0F1F3D] text-[#F3E3B5]",
+    chipIdleCls: "bg-white text-[#0F1F3D] border border-[#E7E1D3]",
+    inputCls: "bg-white border border-[#E7E1D3] text-[#0F1F3D] placeholder:text-[#A39C88]",
+    dividerCls: "border-[#ECE6D8]",
+    barCls: "bg-[#0F1F3D] border-t border-[#1D3260]",
+    barPrimaryCls: "bg-[#C9A24B] text-[#0F1F3D]",
+    barSecondaryCls: "bg-white/10 text-[#F3E3B5]",
+    radiusCls: "rounded-2xl",
+    btnRadiusCls: "rounded-md",
   },
   {
     id: "minimal",
-    labelHi: "4. मिनिमल स्टूडियो",
+    labelHi: "4. मिनिमल व्हाइट",
     labelEn: "4. Minimal White",
-    categoryHintHi: "साफ़ सफ़ेद स्टूडियो",
-    swatch: "bg-stone-300",
-    topStripCls: "bg-slate-900 text-white",
-    heroCls: "bg-white text-slate-900 border-2 border-slate-200",
-    promo1Cls: "bg-slate-50 text-slate-900 border border-slate-200",
-    promo2Cls: "bg-slate-900 text-white",
-    subTextCls: "text-slate-600",
-    shellCls: "",
-    cardCls: "bg-white border-slate-200",
+    descHi: "बिल्कुल साफ़ सफ़ेद, बीच में नाम, बड़े अक्षर, दवाओं की सीधी लिस्ट",
+    descEn: "Clean white, centred name, large type and a simple medicine list",
+    bestForHi: "छोटा स्टोर / डॉक्टर क्लिनिक",
+    swatches: ["#111827", "#0D9488", "#FFFFFF"],
+    dark: false,
+    hero: "minimal",
+    catalog: "list",
+    trustFirst: false,
+    fontHeading: "font-minimal",
+    pageCls: "bg-white rounded-[1.5rem] px-3 py-4 sm:px-8 sm:py-6 border border-slate-100",
+    cardCls: "bg-white border-t border-slate-200 shadow-none! rounded-none!",
+    tileCls: "bg-white border-b border-slate-100 rounded-none!",
     titleCls: "text-slate-900",
     mutedCls: "text-slate-500",
-    accentBtnCls: "bg-slate-900 hover:bg-slate-800 text-white",
-    accentTextCls: "text-slate-900",
-    gridItems: true,
+    bodyCls: "text-slate-700",
+    accentBtnCls: "bg-slate-900 hover:bg-black text-white",
+    secondaryBtnCls: "bg-white hover:bg-slate-50 text-slate-900 border border-slate-300",
+    accentTextCls: "text-teal-700",
+    chipCls: "bg-teal-50 text-teal-800",
+    chipActiveCls: "bg-slate-900 text-white",
+    chipIdleCls: "bg-white text-slate-700 border border-slate-200",
+    inputCls: "bg-white border-b-2 border-slate-200 rounded-none! text-slate-900 placeholder:text-slate-400",
+    dividerCls: "border-slate-200",
+    barCls: "bg-white border-t border-slate-200",
+    barPrimaryCls: "bg-slate-900 text-white",
+    barSecondaryCls: "bg-white text-slate-900 border border-slate-300",
+    radiusCls: "rounded-none",
+    btnRadiusCls: "rounded-full",
   },
   {
-    id: "dark",
-    labelHi: "5. नाइट प्रो 24x7",
-    labelEn: "5. Night Pro",
-    categoryHintHi: "24x7 फ़ार्मेसी / जिम",
-    swatch: "bg-slate-900",
-    topStripCls: "bg-slate-900 text-emerald-400 border-b border-slate-800",
-    heroCls: "bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border border-slate-700",
-    promo1Cls: "bg-slate-900 text-slate-100 border border-slate-800",
-    promo2Cls: "bg-emerald-600 text-white",
-    subTextCls: "text-slate-300",
-    shellCls: "bg-slate-950 p-2 sm:p-4 rounded-[2rem]",
-    cardCls: "bg-slate-900 border-slate-800 text-slate-100",
+    id: "night",
+    labelHi: "5. 24x7 इमरजेंसी",
+    labelEn: "5. 24x7 Emergency",
+    descHi: "डार्क डिज़ाइन, सबसे ऊपर बड़ा कॉल बटन, रात भर खुले स्टोर के लिए",
+    descEn: "Dark look with a huge call button on top, for 24x7 stores and emergency",
+    bestForHi: "24x7 फ़ार्मेसी / एम्बुलेंस / इमरजेंसी",
+    swatches: ["#0B1220", "#22C55E", "#EF4444"],
+    dark: true,
+    hero: "night",
+    catalog: "tiles",
+    trustFirst: false,
+    fontHeading: "font-sans",
+    pageCls: "bg-[#0B1220] text-slate-100 rounded-[1.75rem] p-2 sm:p-4",
+    cardCls: "bg-[#111A2E] border border-[#1E2A44] text-slate-100",
+    tileCls: "bg-[#0F1729] border border-[#1E2A44]",
     titleCls: "text-white",
     mutedCls: "text-slate-400",
-    accentBtnCls: "bg-emerald-500 hover:bg-emerald-600 text-slate-950",
-    accentTextCls: "text-emerald-400",
-    gridItems: true,
-  },
-  {
-    id: "classic",
-    labelHi: "6. क्लासिक सैफ़रन",
-    labelEn: "6. Classic Saffron",
-    categoryHintHi: "किराना / सर्विस",
-    swatch: "bg-orange-500",
-    topStripCls: "bg-orange-600 text-white",
-    heroCls: "bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 text-white",
-    promo1Cls: "bg-orange-50 text-orange-950 border border-orange-200",
-    promo2Cls: "bg-stone-900 text-white",
-    subTextCls: "text-orange-50",
-    shellCls: "",
-    cardCls: "bg-white border-[#DCE4F0]",
-    titleCls: "text-stone-900",
-    mutedCls: "text-muted",
-    accentBtnCls: "bg-orange-600 hover:bg-orange-700 text-white",
-    accentTextCls: "text-orange-700",
-    gridItems: true,
-  },
-  {
-    id: "kirana",
-    labelHi: "7. सुपरमार्ट रेड",
-    labelEn: "7. SuperMart Red",
-    categoryHintHi: "किराना / सुपरमार्ट",
-    swatch: "bg-red-600",
-    topStripCls: "bg-red-600 text-white",
-    heroCls: "bg-gradient-to-r from-red-600 via-orange-600 to-amber-500 text-white",
-    promo1Cls: "bg-amber-50 text-stone-900 border border-amber-200",
-    promo2Cls: "bg-red-700 text-white",
-    subTextCls: "text-red-50",
-    shellCls: "bg-orange-50/40 p-2 sm:p-3 rounded-[2rem]",
-    cardCls: "bg-white border-orange-200",
-    titleCls: "text-stone-900",
-    mutedCls: "text-stone-600",
-    accentBtnCls: "bg-red-600 hover:bg-red-700 text-white",
-    accentTextCls: "text-red-600",
-    gridItems: true,
-  },
-  {
-    id: "warm",
-    labelHi: "8. मेहंदी बाज़ार",
-    labelEn: "8. Emerald Market",
-    categoryHintHi: "डेयरी / आयुर्वेद / सब्ज़ी",
-    swatch: "bg-emerald-700",
-    topStripCls: "bg-emerald-800 text-white",
-    heroCls: "bg-gradient-to-br from-emerald-800 via-emerald-700 to-lime-600 text-white",
-    promo1Cls: "bg-[#FFFDF7] text-emerald-950 border border-emerald-200",
-    promo2Cls: "bg-amber-500 text-stone-950",
-    subTextCls: "text-emerald-50",
-    shellCls: "bg-amber-50/40 p-2 sm:p-3 rounded-[2rem]",
-    cardCls: "bg-[#FFFDF7] border-emerald-200",
-    titleCls: "text-emerald-950",
-    mutedCls: "text-emerald-800/75",
-    accentBtnCls: "bg-emerald-700 hover:bg-emerald-800 text-white",
-    accentTextCls: "text-emerald-700",
-    gridItems: true,
-  },
-  {
-    id: "royal",
-    labelHi: "9. रॉयल पर्पल",
-    labelEn: "9. Royal Plum",
-    categoryHintHi: "सैलून / बुटीक",
-    swatch: "bg-purple-700",
-    topStripCls: "bg-purple-900 text-white",
-    heroCls: "bg-gradient-to-br from-purple-900 via-fuchsia-800 to-rose-700 text-white",
-    promo1Cls: "bg-purple-50 text-purple-950 border border-purple-200",
-    promo2Cls: "bg-fuchsia-700 text-white",
-    subTextCls: "text-purple-100",
-    shellCls: "bg-purple-50/30 p-2 sm:p-3 rounded-[2rem]",
-    cardCls: "bg-white border-purple-200",
-    titleCls: "text-purple-950",
-    mutedCls: "text-purple-800/70",
-    accentBtnCls: "bg-purple-800 hover:bg-purple-900 text-white",
-    accentTextCls: "text-purple-700",
-    gridItems: true,
-  },
-  {
-    id: "festive",
-    labelHi: "10. उत्सव गोल्ड",
-    labelEn: "10. Festive Gold",
-    categoryHintHi: "मिठाई / बुटीक",
-    swatch: "bg-amber-600",
-    topStripCls: "bg-rose-900 text-amber-200",
-    heroCls: "bg-gradient-to-br from-rose-900 via-red-800 to-amber-600 text-white",
-    promo1Cls: "bg-[#FFFDF5] text-rose-950 border border-amber-300",
-    promo2Cls: "bg-amber-600 text-white",
-    subTextCls: "text-amber-50",
-    shellCls: "bg-amber-50/50 p-2 sm:p-3 rounded-[2rem]",
-    cardCls: "bg-[#FFFDF5] border-amber-300",
-    titleCls: "text-rose-950",
-    mutedCls: "text-amber-900/75",
-    accentBtnCls: "bg-rose-800 hover:bg-rose-900 text-white",
-    accentTextCls: "text-rose-800",
-    gridItems: true,
-  },
-  {
-    id: "agro",
-    labelHi: "11. हरित मंडी",
-    labelEn: "11. Green Market",
-    categoryHintHi: "सब्ज़ी-फल / ऑर्गेनिक",
-    swatch: "bg-lime-600",
-    topStripCls: "bg-lime-700 text-white",
-    heroCls: "bg-gradient-to-br from-lime-700 via-green-600 to-emerald-600 text-white",
-    promo1Cls: "bg-lime-50 text-green-950 border border-lime-200",
-    promo2Cls: "bg-green-800 text-white",
-    subTextCls: "text-lime-50",
-    shellCls: "bg-lime-50/40 p-2 sm:p-3 rounded-[2rem]",
-    cardCls: "bg-white border-lime-200",
-    titleCls: "text-green-950",
-    mutedCls: "text-green-800/75",
-    accentBtnCls: "bg-green-700 hover:bg-green-800 text-white",
-    accentTextCls: "text-green-700",
-    gridItems: true,
-  },
-  {
-    id: "amber",
-    labelHi: "12. ढाबा तड़का",
-    labelEn: "12. Spice Amber",
-    categoryHintHi: "खाना-ढाबा",
-    swatch: "bg-amber-700",
-    topStripCls: "bg-amber-800 text-white",
-    heroCls: "bg-gradient-to-br from-amber-700 via-orange-700 to-stone-800 text-white",
-    promo1Cls: "bg-amber-50 text-stone-900 border border-amber-200",
-    promo2Cls: "bg-stone-900 text-amber-300",
-    subTextCls: "text-amber-100",
-    shellCls: "bg-stone-100/80 p-2 sm:p-3 rounded-[2rem]",
-    cardCls: "bg-white border-amber-200",
-    titleCls: "text-stone-900",
-    mutedCls: "text-stone-600",
-    accentBtnCls: "bg-amber-700 hover:bg-amber-800 text-white",
-    accentTextCls: "text-amber-700",
-    gridItems: true,
+    bodyCls: "text-slate-300",
+    accentBtnCls: "bg-green-500 hover:bg-green-400 text-[#05210F]",
+    secondaryBtnCls: "bg-[#1A2540] hover:bg-[#22304F] text-slate-100 border border-[#2A3A5E]",
+    accentTextCls: "text-green-400",
+    chipCls: "bg-green-500/15 text-green-300",
+    chipActiveCls: "bg-green-500 text-[#05210F]",
+    chipIdleCls: "bg-[#1A2540] text-slate-300",
+    inputCls: "bg-[#0F1729] border border-[#2A3A5E] text-white placeholder:text-slate-500",
+    dividerCls: "border-[#1E2A44]",
+    barCls: "bg-[#0B1220] border-t border-[#1E2A44]",
+    barPrimaryCls: "bg-red-600 text-white",
+    barSecondaryCls: "bg-[#1A2540] text-slate-100",
+    radiusCls: "rounded-2xl",
+    btnRadiusCls: "rounded-xl",
   },
 ];
 
-const ARCHETYPE_TEMPLATES: Record<BusinessArchetype, ShopUiTheme[]> = {
-  pharmacy: ["medical", "ocean", "modern", "minimal", "dark"],
-  retail: ["classic", "kirana", "agro", "modern", "festive"],
-  service: ["ocean", "classic", "modern", "minimal", "dark"],
-  clinic: ["medical", "ocean", "minimal", "modern", "warm"],
-  wellness: ["royal", "dark", "minimal", "modern", "festive"],
+/** Older theme ids (from Dukaan Yaar) mapped to the new medical templates. */
+const LEGACY_THEME_MAP: Record<string, ShopUiTheme> = {
+  medical: "care",
+  warm: "care",
+  agro: "care",
+  ocean: "clinic",
+  classic: "clinic",
+  modern: "trust",
+  royal: "trust",
+  festive: "trust",
+  minimal: "minimal",
+  kirana: "minimal",
+  dark: "night",
+  amber: "night",
 };
 
-/** Returns exactly 5 storefront templates tailored to the shop's business category. */
+export function isShopThemeId(v: unknown): v is ShopUiTheme {
+  return typeof v === "string" && (SHOP_THEME_IDS as readonly string[]).includes(v);
+}
+
+/** Turns any stored value (new id, legacy id or nothing) into one of the 5 templates. */
+export function normalizeTemplateId(
+  raw: string | null | undefined,
+  category?: string | null
+): ShopUiTheme {
+  if (isShopThemeId(raw)) return raw;
+  if (raw && LEGACY_THEME_MAP[raw]) return LEGACY_THEME_MAP[raw];
+  return defaultTemplateFor(category);
+}
+
+export function defaultTemplateFor(category?: string | null): ShopUiTheme {
+  if (category === "wholesaler") return "trust";
+  const d = getBusinessProfile(category).defaultTheme;
+  return isShopThemeId(d) ? d : "care";
+}
+
+export function getShopTheme(raw: string | null | undefined, category?: string | null): ShopThemeDef {
+  const id = normalizeTemplateId(raw, category);
+  return SHOP_THEMES.find((t) => t.id === id) || SHOP_THEMES[0];
+}
+
+/**
+ * All 5 templates for every medical category, with the category's best fit first.
+ * (Kept under the old name so existing callers keep working.)
+ */
 export function getTemplatesForCategory(category: string | null | undefined): ShopThemeDef[] {
-  const { archetype } = getBusinessProfile(category);
-  const ids = ARCHETYPE_TEMPLATES[archetype];
-  return ids
-    .map((id) => SHOP_THEMES.find((t) => t.id === id))
-    .filter((t): t is ShopThemeDef => Boolean(t));
+  const first = defaultTemplateFor(category);
+  return [...SHOP_THEMES].sort((a, b) => (a.id === first ? -1 : b.id === first ? 1 : 0));
 }

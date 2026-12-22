@@ -40,7 +40,7 @@ const STATUS_HI: Record<string, string> = {
 
 export default function BookingStatusPage() {
   return (
-    <Suspense fallback={<div className="max-w-lg mx-auto p-6 text-center text-stone-500">लोड हो रहा है...</div>}>
+    <Suspense fallback={<div className="max-w-lg mx-auto p-6 text-center text-slate-500">लोड हो रहा है...</div>}>
       <BookingStatusInner />
     </Suspense>
   );
@@ -102,14 +102,14 @@ function BookingStatusInner() {
   };
 
   if (loading) {
-    return <div className="max-w-lg mx-auto p-6 text-center text-stone-500">लोड हो रहा है...</div>;
+    return <div className="max-w-lg mx-auto p-6 text-center text-slate-500">लोड हो रहा है...</div>;
   }
 
   if (!booking) {
     return (
       <div className="max-w-lg mx-auto p-6 text-center space-y-3">
-        <p className="text-base font-bold text-stone-800">{err || "बुकिंग नहीं मिली।"}</p>
-        <Link href="/shops" className="text-sm font-semibold underline text-stone-900">
+        <p className="text-base font-bold text-slate-800">{err || "बुकिंग नहीं मिली।"}</p>
+        <Link href="/shops" className="text-sm font-semibold underline text-slate-900">
           दुकानें देखें
         </Link>
       </div>
@@ -118,26 +118,26 @@ function BookingStatusInner() {
 
   return (
     <div className="max-w-lg mx-auto space-y-4 text-[16px]">
-      <div className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-xs">
+      <div className="bg-white rounded-3xl border border-slate-200 p-5 space-y-4 shadow-xs">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h1 className="text-xl font-bold text-stone-900">{booking.shopName}</h1>
-            {booking.resourceName && <p className="text-sm text-stone-600">{booking.resourceName}</p>}
+            <h1 className="text-xl font-bold text-slate-900">{booking.shopName}</h1>
+            {booking.resourceName && <p className="text-sm text-slate-600">{booking.resourceName}</p>}
           </div>
-          <span className="px-3 py-1 rounded-full bg-stone-100 text-stone-900 text-xs font-bold">
+          <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-900 text-xs font-bold">
             {STATUS_HI[booking.status] || booking.status}
           </span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-stone-50 space-y-1.5 text-sm">
+        <div className="p-3.5 rounded-2xl bg-slate-50 space-y-1.5 text-sm">
           {booking.bookingDate && (
-            <p className="flex items-center gap-2 font-semibold text-stone-900">
+            <p className="flex items-center gap-2 font-semibold text-slate-900">
               <Clock className="w-4 h-4" />
               {booking.bookingDate} {booking.slotStart || booking.windowLabel || ""}
             </p>
           )}
-          <p className="text-stone-600">मोबाइल: {booking.maskedPhone}</p>
-          {booking.shopNote && <p className="text-stone-700">संदेश: {booking.shopNote}</p>}
+          <p className="text-slate-600">मोबाइल: {booking.maskedPhone}</p>
+          {booking.shopNote && <p className="text-slate-700">संदेश: {booking.shopNote}</p>}
           {booking.status === "rescheduled" && booking.proposedDate && (
             <p className="text-amber-900 font-semibold">
               प्रस्तावित नया समय: {booking.proposedDate} {booking.proposedSlot || booking.proposedWindow || ""}
@@ -147,7 +147,7 @@ function BookingStatusInner() {
 
         {booking.items.length > 0 && (
           <div className="space-y-1 text-sm">
-            <p className="font-bold text-stone-800">चुनी गई सेवाएँ:</p>
+            <p className="font-bold text-slate-800">चुनी गई सेवाएँ:</p>
             {booking.items.map((it) => (
               <div key={it.id} className="flex justify-between">
                 <span>{it.name}</span>
@@ -186,8 +186,8 @@ function BookingStatusInner() {
       </div>
 
       {booking.canReview && (
-        <form onSubmit={handleReview} className="bg-white rounded-3xl border border-stone-200 p-5 space-y-3">
-          <h2 className="text-lg font-bold text-stone-900">अपना अनुभव साझा करें</h2>
+        <form onSubmit={handleReview} className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+          <h2 className="text-lg font-bold text-slate-900">अपना अनुभव साझा करें</h2>
           <div className="flex gap-2">
             {[1, 2, 3, 4, 5].map((n) => (
               <button
@@ -195,7 +195,7 @@ function BookingStatusInner() {
                 type="button"
                 onClick={() => setRating(n)}
                 className={`min-h-[48px] min-w-[48px] rounded-xl border flex items-center justify-center ${
-                  rating >= n ? "bg-amber-50 border-amber-300 text-amber-500" : "border-stone-200 text-stone-300"
+                  rating >= n ? "bg-amber-50 border-amber-300 text-amber-500" : "border-slate-200 text-slate-300"
                 }`}
               >
                 <Star className="w-5 h-5 fill-current" />
@@ -208,9 +208,9 @@ function BookingStatusInner() {
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="टिप्पणी (वैकल्पिक, अधिकतम 200 अक्षर, फ़ोन/लिंक न लिखें)"
-            className="w-full p-3 rounded-xl border border-stone-300 text-base"
+            className="w-full p-3 rounded-xl border border-slate-300 text-base"
           />
-          <button type="submit" className="w-full min-h-[48px] rounded-xl bg-stone-900 text-white font-bold text-base">
+          <button type="submit" className="w-full min-h-[48px] rounded-xl bg-slate-900 text-white font-bold text-base">
             रिव्यू भेजें
           </button>
         </form>

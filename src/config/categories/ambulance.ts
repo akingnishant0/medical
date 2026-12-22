@@ -18,7 +18,7 @@ export const ambulanceConfig: CategoryConfig = {
   labelEn: "Ambulance Service",
   emoji: "🚑",
   group: "emergency",
-  defaultTheme: "medical",
+  defaultTheme: "night",
   aliases: ["ambulance", "एम्बुलेंस", "emergency ambulance"],
   accent: {
     gradientFrom: "#dc2626",

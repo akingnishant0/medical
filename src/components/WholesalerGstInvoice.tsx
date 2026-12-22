@@ -107,7 +107,7 @@ export function WholesalerGstInvoice({
     <section className="bg-white rounded-3xl border border-line shadow-card p-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-bold text-sm flex items-center gap-1.5 text-stone-900">
+          <h2 className="font-bold text-sm flex items-center gap-1.5 text-slate-900">
             <Receipt className="w-4 h-4 text-teal-700" /> GST इनवॉइस बनाएँ (Built-in — बिना Marg के भी)
           </h2>
           <p className="text-xs text-muted mt-0.5">
@@ -118,7 +118,7 @@ export function WholesalerGstInvoice({
           <button
             type="button"
             onClick={downloadCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-bold text-stone-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" /> Marg / CSV डाउनलोड
           </button>
@@ -137,16 +137,16 @@ export function WholesalerGstInvoice({
           value={invoiceNo}
           onChange={(e) => setInvoiceNo(e.target.value)}
           placeholder="इनवॉइस नंबर"
-          className="rounded-xl border border-stone-300 px-3 py-2 font-mono"
+          className="rounded-xl border border-slate-300 px-3 py-2 font-mono"
         />
         <input
           value={sellerGstin}
           onChange={(e) => setSellerGstin(e.target.value.toUpperCase())}
           placeholder="आपका GSTIN (वैकल्पिक)"
           maxLength={15}
-          className="rounded-xl border border-stone-300 px-3 py-2 font-mono"
+          className="rounded-xl border border-slate-300 px-3 py-2 font-mono"
         />
-        <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 font-semibold text-stone-700">
+        <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-slate-700">
           <input
             type="checkbox"
             checked={interstate}
@@ -158,43 +158,43 @@ export function WholesalerGstInvoice({
           value={buyerName}
           onChange={(e) => setBuyerName(e.target.value)}
           placeholder="खरीदार मेडिकल / दुकान का नाम"
-          className="rounded-xl border border-stone-300 px-3 py-2"
+          className="rounded-xl border border-slate-300 px-3 py-2"
         />
         <input
           value={buyerGstin}
           onChange={(e) => setBuyerGstin(e.target.value.toUpperCase())}
           placeholder="खरीदार GSTIN (वैकल्पिक)"
           maxLength={15}
-          className="rounded-xl border border-stone-300 px-3 py-2 font-mono"
+          className="rounded-xl border border-slate-300 px-3 py-2 font-mono"
         />
         <input
           value={buyerAddress}
           onChange={(e) => setBuyerAddress(e.target.value)}
           placeholder="पता / शहर"
-          className="rounded-xl border border-stone-300 px-3 py-2"
+          className="rounded-xl border border-slate-300 px-3 py-2"
         />
       </div>
 
       <div className="space-y-2 print:hidden">
         {lines.map((l, idx) => (
-          <div key={l.id} className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center text-xs bg-stone-50 p-2.5 rounded-2xl border border-stone-200">
+          <div key={l.id} className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center text-xs bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
             <input
               value={l.itemName}
               onChange={(e) => updateLine(l.id, { itemName: e.target.value })}
               placeholder={`दवा / सामान #${idx + 1}`}
-              className="col-span-2 sm:col-span-4 rounded-xl border border-stone-300 bg-white px-2.5 py-2"
+              className="col-span-2 sm:col-span-4 rounded-xl border border-slate-300 bg-white px-2.5 py-2"
             />
             <input
               value={l.hsn}
               onChange={(e) => updateLine(l.id, { hsn: e.target.value })}
               placeholder="HSN"
-              className="sm:col-span-2 rounded-xl border border-stone-300 bg-white px-2.5 py-2 font-mono"
+              className="sm:col-span-2 rounded-xl border border-slate-300 bg-white px-2.5 py-2 font-mono"
             />
             <input
               value={l.batchNo}
               onChange={(e) => updateLine(l.id, { batchNo: e.target.value })}
               placeholder="बैच"
-              className="sm:col-span-2 rounded-xl border border-stone-300 bg-white px-2.5 py-2"
+              className="sm:col-span-2 rounded-xl border border-slate-300 bg-white px-2.5 py-2"
             />
             <input
               type="number"
@@ -202,7 +202,7 @@ export function WholesalerGstInvoice({
               value={l.qty}
               onChange={(e) => updateLine(l.id, { qty: Number(e.target.value) })}
               placeholder="मात्रा"
-              className="sm:col-span-1 rounded-xl border border-stone-300 bg-white px-2 py-2"
+              className="sm:col-span-1 rounded-xl border border-slate-300 bg-white px-2 py-2"
             />
             <input
               type="number"
@@ -211,12 +211,12 @@ export function WholesalerGstInvoice({
               value={l.rate || ""}
               onChange={(e) => updateLine(l.id, { rate: Number(e.target.value) })}
               placeholder="रेट ₹"
-              className="sm:col-span-1 rounded-xl border border-stone-300 bg-white px-2 py-2"
+              className="sm:col-span-1 rounded-xl border border-slate-300 bg-white px-2 py-2"
             />
             <select
               value={l.gstRate}
               onChange={(e) => updateLine(l.id, { gstRate: Number(e.target.value) })}
-              className="sm:col-span-1 rounded-xl border border-stone-300 bg-white px-1.5 py-2"
+              className="sm:col-span-1 rounded-xl border border-slate-300 bg-white px-1.5 py-2"
             >
               <option value={0}>0%</option>
               <option value={5}>5%</option>
@@ -236,34 +236,34 @@ export function WholesalerGstInvoice({
         <button
           type="button"
           onClick={addLine}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-stone-300 text-xs font-bold text-stone-700 hover:bg-stone-50 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" /> और आइटम जोड़ें
         </button>
       </div>
 
       {/* Printable GST Tax Invoice Preview */}
-      <div className="rounded-2xl border border-stone-300 p-4 text-xs space-y-3 bg-stone-50/40 print:border-0 print:bg-white">
-        <div className="flex flex-wrap justify-between gap-2 border-b border-stone-200 pb-2">
+      <div className="rounded-2xl border border-slate-300 p-4 text-xs space-y-3 bg-slate-50/40 print:border-0 print:bg-white">
+        <div className="flex flex-wrap justify-between gap-2 border-b border-slate-200 pb-2">
           <div>
-            <div className="font-bold text-sm text-stone-900">{sellerName}</div>
-            <div className="text-stone-600">{sellerArea} • {sellerPhone}</div>
-            {sellerGstin && <div className="font-mono text-stone-700">GSTIN: {sellerGstin}</div>}
+            <div className="font-bold text-sm text-slate-900">{sellerName}</div>
+            <div className="text-slate-600">{sellerArea} • {sellerPhone}</div>
+            {sellerGstin && <div className="font-mono text-slate-700">GSTIN: {sellerGstin}</div>}
           </div>
           <div className="text-right">
-            <div className="font-bold text-stone-900">TAX INVOICE (GST)</div>
-            <div className="font-mono text-stone-700">No: {invoiceNo}</div>
-            <div className="text-stone-600">Date: {new Date().toLocaleDateString("en-IN")}</div>
+            <div className="font-bold text-slate-900">TAX INVOICE (GST)</div>
+            <div className="font-mono text-slate-700">No: {invoiceNo}</div>
+            <div className="text-slate-600">Date: {new Date().toLocaleDateString("en-IN")}</div>
           </div>
         </div>
         {(buyerName || buyerGstin || buyerAddress) && (
-          <div className="text-stone-700">
+          <div className="text-slate-700">
             <span className="font-bold">Bill To:</span> {buyerName || "—"}
             {buyerAddress ? ` • ${buyerAddress}` : ""}
             {buyerGstin ? ` • GSTIN: ${buyerGstin}` : ""}
           </div>
         )}
-        <div className="flex flex-wrap justify-end gap-4 pt-1 font-semibold text-stone-800 border-t border-stone-200">
+        <div className="flex flex-wrap justify-end gap-4 pt-1 font-semibold text-slate-800 border-t border-slate-200">
           <span>Taxable: ₹{totals.subtotal.toFixed(2)}</span>
           {interstate ? (
             <span>IGST: ₹{totals.igst.toFixed(2)}</span>

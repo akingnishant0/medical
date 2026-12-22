@@ -100,12 +100,12 @@ export function PaymentsSection({
             <option value={3}>3+ दिन पुराने</option>
           </select>
         </div>
-        <ul className="divide-y divide-stone-100">
+        <ul className="divide-y divide-slate-100">
           {rows.map((q) => (
             <li key={`${q.source}-${q.id}`} className="py-3 flex flex-wrap items-center gap-2">
               <div className="flex-1 min-w-[180px]">
                 <p className="font-semibold">{q.shopName}</p>
-                <p className="text-xs text-stone-600">
+                <p className="text-xs text-slate-600">
                   {q.planId} • ₹{q.amountInr} • UTR {q.utr || "—"} • {q.ageDays} दिन पहले
                 </p>
               </div>
@@ -114,16 +114,16 @@ export function PaymentsSection({
               <button type="button" className={btnDanger} onClick={() => setPending({ kind: "reject", row: q })}>रिजेक्ट</button>
             </li>
           ))}
-          {rows.length === 0 && <li className="py-3 text-sm text-stone-500">कोई भुगतान जाँच के लिए बाकी नहीं।</li>}
+          {rows.length === 0 && <li className="py-3 text-sm text-slate-500">कोई भुगतान जाँच के लिए बाकी नहीं।</li>}
         </ul>
       </Card>
 
       <Card title={`7 दिन में खत्म होने वाले (${expiring.length})`}>
-        <ul className="divide-y divide-stone-100">
+        <ul className="divide-y divide-slate-100">
           {expiring.map((e) => (
             <li key={e.shopId} className="py-2.5 flex flex-wrap items-center gap-2">
               <span className="flex-1 min-w-[160px] font-semibold">{e.shopName}</span>
-              <span className="text-xs text-stone-600">{dateHi(e.paidUntil)} • {e.daysLeft} दिन बाकी</span>
+              <span className="text-xs text-slate-600">{dateHi(e.paidUntil)} • {e.daysLeft} दिन बाकी</span>
               {canExtend && (
                 <button type="button" className={btn} onClick={() => setPending({ kind: "extend", shopId: e.shopId, shopName: e.shopName, days: 30 })}>
                   30 दिन बढ़ाएँ
@@ -131,7 +131,7 @@ export function PaymentsSection({
               )}
             </li>
           ))}
-          {expiring.length === 0 && <li className="py-2.5 text-sm text-stone-500">अगले 7 दिन में कोई प्लान खत्म नहीं हो रहा।</li>}
+          {expiring.length === 0 && <li className="py-2.5 text-sm text-slate-500">अगले 7 दिन में कोई प्लान खत्म नहीं हो रहा।</li>}
         </ul>
       </Card>
 

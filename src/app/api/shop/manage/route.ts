@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { catalogForShop } from "@/lib/catalog/shop-fit";
 import { z } from "zod";
 import { getDataBackend } from "@/db";
-import { SHOP_THEME_IDS } from "@/lib/shop-themes";
+import { SHOP_THEME_IDS, normalizeTemplateId } from "@/lib/shop-themes";
 import type { ShopServiceProfile } from "@/config/business-profiles";
 import { findBlockedWords, getCategoryConfig, resolveCategoryId } from "@/config/categories";
 import { getFeatureFlags } from "@/lib/features";
@@ -159,7 +159,10 @@ export async function GET(req: NextRequest) {
         customDomain: shop.customDomain || null,
         domainStatus: shop.domainStatus || "none",
         qrOnboardingShown: Boolean(shop.qrOnboardingShown),
-        uiTheme: ((shop.onboardingChecklist as unknown as { uiTheme?: string })?.uiTheme || "classic"),
+        uiTheme: normalizeTemplateId(
+          (shop.onboardingChecklist as unknown as { uiTheme?: string })?.uiTheme,
+          shop.category
+        ),
         categoryId: shop.categoryId || resolveCategoryId(shop.category, shop.name),
         profile: shop.profile || {},
         liveStatus: shop.liveStatus || {},

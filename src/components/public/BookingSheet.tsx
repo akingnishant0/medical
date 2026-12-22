@@ -225,10 +225,10 @@ export function BookingSheet({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-4 py-3.5 border-b border-stone-200 flex items-center justify-between gap-2 bg-white">
+        <div className="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 bg-white">
           <div className="min-w-0">
-            <h2 className="text-lg font-bold text-stone-900 truncate">{shopName}</h2>
-            <p className="text-xs text-stone-500">
+            <h2 className="text-lg font-bold text-slate-900 truncate">{shopName}</h2>
+            <p className="text-xs text-slate-500">
               {isHealthAppt ? "OPD अपॉइंटमेंट अनुरोध" : bookingSpec.dashboardLabelHi}
             </p>
           </div>
@@ -236,7 +236,7 @@ export function BookingSheet({
             type="button"
             onClick={onClose}
             aria-label="बंद करें"
-            className="min-h-[48px] min-w-[48px] rounded-xl bg-stone-100 flex items-center justify-center text-stone-700"
+            className="min-h-[48px] min-w-[48px] rounded-xl bg-slate-100 flex items-center justify-center text-slate-700"
           >
             <X className="w-5 h-5" />
           </button>
@@ -260,12 +260,12 @@ export function BookingSheet({
           {successUrl ? (
             <div className="py-6 space-y-4 text-center">
               <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-              <h3 className="text-xl font-bold text-stone-900">अनुरोध भेज दिया गया है!</h3>
-              <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 text-left space-y-2 text-sm">
+              <h3 className="text-xl font-bold text-slate-900">अनुरोध भेज दिया गया है!</h3>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2 text-sm">
                 <div className="flex items-center gap-2 font-semibold text-emerald-800">
                   <span>1. अनुरोध प्राप्त हुआ</span>
                 </div>
-                <div className="text-stone-500">2. {shopName} द्वारा पुष्टि बाकी</div>
+                <div className="text-slate-500">2. {shopName} द्वारा पुष्टि बाकी</div>
               </div>
               {isHealthAppt && (
                 <p className="text-sm font-medium text-amber-900 bg-amber-50 p-3 rounded-xl">
@@ -274,7 +274,7 @@ export function BookingSheet({
               )}
               <Link
                 href={successUrl}
-                className="block w-full min-h-[48px] leading-[48px] rounded-xl bg-stone-900 text-white font-bold text-base"
+                className="block w-full min-h-[48px] leading-[48px] rounded-xl bg-slate-900 text-white font-bold text-base"
               >
                 बुकिंग स्थिति देखें →
               </Link>
@@ -284,7 +284,7 @@ export function BookingSheet({
               {/* Step 1: Resource Picker */}
               {needsResource && activeResources.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-sm font-bold text-stone-800">1. {bookingSpec.resourceLabelHi} चुनें</p>
+                  <p className="text-sm font-bold text-slate-800">1. {bookingSpec.resourceLabelHi} चुनें</p>
                   <div className="space-y-2">
                     {activeResources.map((r) => {
                       const active = r.id === resourceId;
@@ -294,15 +294,15 @@ export function BookingSheet({
                           type="button"
                           onClick={() => setResourceId(r.id)}
                           className={`w-full min-h-[48px] p-3 rounded-2xl border text-left flex items-center gap-3 ${
-                            active ? "border-stone-900 bg-stone-50 ring-1 ring-stone-900" : "border-stone-200"
+                            active ? "border-slate-900 bg-slate-50 ring-1 ring-slate-900" : "border-slate-200"
                           }`}
                         >
-                          <span className="w-10 h-10 rounded-full bg-stone-900 text-white font-bold flex items-center justify-center shrink-0">
+                          <span className="w-10 h-10 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center shrink-0">
                             {r.name.slice(0, 1)}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="font-bold text-base text-stone-900 truncate">{r.name}</p>
-                            <p className="text-xs text-stone-600 truncate">
+                            <p className="font-bold text-base text-slate-900 truncate">{r.name}</p>
+                            <p className="text-xs text-slate-600 truncate">
                               {r.qualification || r.speciality || r.role || ""}
                               {r.fee !== undefined ? ` • ₹${r.fee} (${isHealthAppt ? "अस्पताल में देनी है" : "शुल्क"})` : ""}
                             </p>
@@ -317,14 +317,14 @@ export function BookingSheet({
               {/* Optional selectable items (for lab tests / service items) */}
               {bookingSpec.showItems && selectableItems.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-sm font-bold text-stone-800">सेवा / जाँच चुनें</p>
+                  <p className="text-sm font-bold text-slate-800">सेवा / जाँच चुनें</p>
                   <div className="space-y-1.5 max-h-40 overflow-y-auto">
                     {selectableItems.map((it) => {
                       const picked = chosenItems.some((c) => c.id === it.id);
                       return (
                         <label
                           key={it.id}
-                          className="min-h-[44px] px-3 py-2 rounded-xl border border-stone-200 flex items-center justify-between gap-2 text-sm cursor-pointer"
+                          className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-sm cursor-pointer"
                         >
                           <span className="flex items-center gap-2">
                             <input
@@ -350,9 +350,9 @@ export function BookingSheet({
               {/* Step 2: Date chips + Slots / Windows */}
               {bookingSpec.mode !== "none" && (
                 <div className="space-y-3">
-                  <p className="text-sm font-bold text-stone-800">2. तारीख़ व समय चुनें</p>
+                  <p className="text-sm font-bold text-slate-800">2. तारीख़ व समय चुनें</p>
                   {loadingAvail ? (
-                    <div className="h-20 rounded-2xl bg-stone-100 animate-pulse" />
+                    <div className="h-20 rounded-2xl bg-slate-100 animate-pulse" />
                   ) : (
                     <>
                       <div className="flex gap-2 overflow-x-auto pb-1">
@@ -371,10 +371,10 @@ export function BookingSheet({
                               }}
                               className={`shrink-0 min-h-[48px] px-3.5 rounded-xl border text-sm font-semibold ${
                                 active
-                                  ? "bg-stone-900 text-white border-stone-900"
+                                  ? "bg-slate-900 text-white border-slate-900"
                                   : disabled
-                                    ? "bg-stone-100 text-stone-400 border-stone-200 line-through"
-                                    : "bg-white text-stone-800 border-stone-300"
+                                    ? "bg-slate-100 text-slate-400 border-slate-200 line-through"
+                                    : "bg-white text-slate-800 border-slate-300"
                               }`}
                             >
                               <div>{formatDayChip(d.date, idx)}</div>
@@ -398,7 +398,7 @@ export function BookingSheet({
                             if (!grpSlots.length) return null;
                             return (
                               <div key={grp.id} className="space-y-1.5">
-                                <p className="text-xs font-bold text-stone-500">{grp.label}</p>
+                                <p className="text-xs font-bold text-slate-500">{grp.label}</p>
                                 <div className="grid grid-cols-3 gap-2">
                                   {grpSlots.map((s) => {
                                     const active = selectedSlot === s.start;
@@ -410,10 +410,10 @@ export function BookingSheet({
                                         onClick={() => setSelectedSlot(s.start)}
                                         className={`min-h-[48px] rounded-xl border text-sm font-bold flex items-center justify-center gap-1 ${
                                           s.full
-                                            ? "bg-stone-100 text-stone-400 line-through border-stone-200"
+                                            ? "bg-slate-100 text-slate-400 line-through border-slate-200"
                                             : active
-                                              ? "bg-stone-900 text-white border-stone-900"
-                                              : "bg-white text-stone-900 border-stone-300"
+                                              ? "bg-slate-900 text-white border-slate-900"
+                                              : "bg-white text-slate-900 border-slate-300"
                                         }`}
                                       >
                                         <Clock className="w-3.5 h-3.5" />
@@ -440,10 +440,10 @@ export function BookingSheet({
                                 onClick={() => setSelectedWindow(w.label)}
                                 className={`min-h-[48px] px-4 rounded-xl border text-left font-semibold text-base flex justify-between items-center ${
                                   w.full
-                                    ? "bg-stone-100 text-stone-400 line-through"
+                                    ? "bg-slate-100 text-slate-400 line-through"
                                     : active
-                                      ? "bg-stone-900 text-white border-stone-900"
-                                      : "bg-white text-stone-900 border-stone-300"
+                                      ? "bg-slate-900 text-white border-slate-900"
+                                      : "bg-white text-slate-900 border-slate-300"
                                 }`}
                               >
                                 <span>{w.label}</span>
@@ -460,7 +460,7 @@ export function BookingSheet({
 
               {/* Step 3: Contact details */}
               <div className="space-y-3">
-                <p className="text-sm font-bold text-stone-800">3. आपका विवरण</p>
+                <p className="text-sm font-bold text-slate-800">3. आपका विवरण</p>
 
                 {isHealthAppt && (
                   <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950 font-medium">
@@ -481,7 +481,7 @@ export function BookingSheet({
                 />
 
                 <div>
-                  <label htmlFor="bk-name" className="block text-sm font-medium text-stone-700 mb-1">
+                  <label htmlFor="bk-name" className="block text-sm font-medium text-slate-700 mb-1">
                     पूरा नाम *
                   </label>
                   <input
@@ -490,12 +490,12 @@ export function BookingSheet({
                     value={contactName}
                     onChange={(e) => setContactName(e.target.value)}
                     placeholder="आपका नाम"
-                    className="w-full min-h-[48px] px-3.5 rounded-xl border border-stone-300 text-base"
+                    className="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 text-base"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="bk-phone" className="block text-sm font-medium text-stone-700 mb-1">
+                  <label htmlFor="bk-phone" className="block text-sm font-medium text-slate-700 mb-1">
                     मोबाइल नंबर (+91) *
                   </label>
                   <input
@@ -506,13 +506,13 @@ export function BookingSheet({
                     value={contactPhone}
                     onChange={(e) => setContactPhone(e.target.value)}
                     placeholder="10 अंकों का मोबाइल नंबर"
-                    className="w-full min-h-[48px] px-3.5 rounded-xl border border-stone-300 text-base"
+                    className="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 text-base"
                   />
                 </div>
 
                 {isHealthAppt && (
                   <div>
-                    <span className="block text-sm font-medium text-stone-700 mb-1">किसके लिए अपॉइंटमेंट है?</span>
+                    <span className="block text-sm font-medium text-slate-700 mb-1">किसके लिए अपॉइंटमेंट है?</span>
                     <div className="grid grid-cols-2 gap-2">
                       {[
                         { id: "self" as const, label: "खुद के लिए" },
@@ -524,8 +524,8 @@ export function BookingSheet({
                           onClick={() => setBookedFor(opt.id)}
                           className={`min-h-[48px] rounded-xl border font-semibold text-base ${
                             bookedFor === opt.id
-                              ? "bg-stone-900 text-white border-stone-900"
-                              : "bg-white text-stone-800 border-stone-300"
+                              ? "bg-slate-900 text-white border-slate-900"
+                              : "bg-white text-slate-800 border-slate-300"
                           }`}
                         >
                           {opt.label}
@@ -538,7 +538,7 @@ export function BookingSheet({
                 {bookingSpec.needsLocality && (
                   <>
                     <div>
-                      <label htmlFor="bk-loc" className="block text-sm font-medium text-stone-700 mb-1">
+                      <label htmlFor="bk-loc" className="block text-sm font-medium text-slate-700 mb-1">
                         मोहल्ला / क्षेत्र *
                       </label>
                       <input
@@ -547,11 +547,11 @@ export function BookingSheet({
                         value={locality}
                         onChange={(e) => setLocality(e.target.value)}
                         placeholder="जैसे: हयातनगर / मुख्य बाज़ार"
-                        className="w-full min-h-[48px] px-3.5 rounded-xl border border-stone-300 text-base"
+                        className="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 text-base"
                       />
                     </div>
                     <div>
-                      <label htmlFor="bk-land" className="block text-sm font-medium text-stone-700 mb-1">
+                      <label htmlFor="bk-land" className="block text-sm font-medium text-slate-700 mb-1">
                         पास की पहचान (Landmark)
                       </label>
                       <input
@@ -559,13 +559,13 @@ export function BookingSheet({
                         value={landmark}
                         onChange={(e) => setLandmark(e.target.value)}
                         placeholder="जैसे: पानी की टंकी के पास"
-                        className="w-full min-h-[48px] px-3.5 rounded-xl border border-stone-300 text-base"
+                        className="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 text-base"
                       />
                     </div>
                   </>
                 )}
 
-                <label className="flex items-start gap-2.5 text-sm text-stone-700 cursor-pointer">
+                <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={consent}
@@ -576,7 +576,7 @@ export function BookingSheet({
                     {isHealthAppt
                       ? "मैं सहमति देता/देती हूँ कि मेरा नाम और मोबाइल नंबर सिर्फ़ इस अपॉइंटमेंट के लिए अस्पताल को दिया जाए। यह जानकारी अपॉइंटमेंट के 30 दिन बाद मिटा दी जाएगी।"
                       : "मैं सहमति देता/देती हूँ कि मेरा नाम, मोबाइल नंबर और इलाका सिर्फ़ इस बुकिंग के लिए कारीगर/दुकान को दिया जाए। यह जानकारी 30 दिन बाद मिटा दी जाएगी।"}{" "}
-                    <Link href="/privacy" target="_blank" className="underline text-stone-900 font-semibold">
+                    <Link href="/privacy" target="_blank" className="underline text-slate-900 font-semibold">
                       प्राइवेसी नीति
                     </Link>
                   </span>
@@ -594,9 +594,9 @@ export function BookingSheet({
 
         {/* Sticky summary + submit bar */}
         {!successUrl && (
-          <div className="p-3.5 border-t border-stone-200 bg-white space-y-2">
+          <div className="p-3.5 border-t border-slate-200 bg-white space-y-2">
             {(selectedResource || selectedDate || selectedSlot || selectedWindow) && (
-              <p className="text-xs text-stone-600 truncate">
+              <p className="text-xs text-slate-600 truncate">
                 {selectedResource ? `${selectedResource.name} • ` : ""}
                 {selectedDate ? `${selectedDate} ` : ""}
                 {selectedSlot || selectedWindow}
@@ -606,7 +606,7 @@ export function BookingSheet({
               type="submit"
               form="booking-sheet-form"
               disabled={submitting}
-              className="w-full min-h-[48px] rounded-xl bg-stone-900 text-white font-bold text-base"
+              className="w-full min-h-[48px] rounded-xl bg-slate-900 text-white font-bold text-base"
             >
               {submitting ? "भेजा जा रहा है..." : "बुकिंग अनुरोध भेजें"}
             </button>

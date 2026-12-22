@@ -73,7 +73,7 @@ function SelfDeclaredTag({ updatedAt }: { updatedAt?: string | null }) {
   return (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-700"
+      className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-700"
     >
       स्व-घोषित • {formatMinutesAgoHi(updatedAt)}
     </span>
@@ -125,7 +125,7 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
     const delivery = Boolean(shop.homeDelivery || shop.profile?.delivery);
     if (!delivery) return null;
     return (
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 flex items-center gap-3 text-base">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-3 text-base">
         <Truck className="w-5 h-5 text-emerald-700 shrink-0" />
         <span>
           होम डिलीवरी उपलब्ध ({shop.deliveryRadiusKm || 2} किमी तक)
@@ -135,14 +135,14 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
   },
 
   timings: ({ shop }) => (
-    <div className="bg-white rounded-2xl border border-stone-200 p-4 flex items-center justify-between gap-2 text-base">
+    <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-2 text-base">
       <div className="flex items-center gap-2">
-        <Clock className="w-5 h-5 text-stone-600" />
+        <Clock className="w-5 h-5 text-slate-600" />
         <span>खुलने का समय: {formatHoursHi(shop.openingHours)}</span>
       </div>
       <span
         className={`text-xs font-bold px-2.5 py-1 rounded-full ${
-          shop.openNow ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-700"
+          shop.openNow ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"
         }`}
       >
         {shop.openNow ? "अभी खुला" : "बंद"}
@@ -151,19 +151,19 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
   ),
 
   map: ({ shop }) => (
-    <div className="bg-white rounded-2xl border border-stone-200 p-4 flex items-center justify-between gap-3">
+    <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-3">
       <div className="flex items-start gap-2.5 min-w-0">
-        <MapPin className="w-5 h-5 text-stone-600 shrink-0 mt-0.5" />
+        <MapPin className="w-5 h-5 text-slate-600 shrink-0 mt-0.5" />
         <div className="min-w-0">
-          <p className="text-base font-semibold text-stone-900">{formatCleanAddress(shop.address, shop.area)}</p>
-          {shop.pincode && <p className="text-sm text-stone-500">पिनकोड: {shop.pincode}</p>}
+          <p className="text-base font-semibold text-slate-900">{formatCleanAddress(shop.address, shop.area)}</p>
+          {shop.pincode && <p className="text-sm text-slate-500">पिनकोड: {shop.pincode}</p>}
         </div>
       </div>
       <a
         href={`https://www.google.com/maps/dir/?api=1&destination=${shop.location.lat},${shop.location.lng}`}
         target="_blank"
         rel="noreferrer"
-        className="min-h-[44px] px-3.5 rounded-xl bg-stone-900 text-white text-sm font-semibold inline-flex items-center shrink-0"
+        className="min-h-[44px] px-3.5 rounded-xl bg-slate-900 text-white text-sm font-semibold inline-flex items-center shrink-0"
       >
         रास्ता देखें
       </a>
@@ -189,9 +189,9 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
     if (!doctors.length) return null;
     const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
     return (
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h2 className="text-lg font-bold text-stone-900">OPD डॉक्टर व समय</h2>
+          <h2 className="text-lg font-bold text-slate-900">OPD डॉक्टर व समय</h2>
           <SelfDeclaredTag updatedAt={shop.liveStatusUpdatedAt} />
         </div>
         <div className="space-y-2.5">
@@ -200,17 +200,17 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
             const daysOld = docUpdated ? Math.max(0, Math.floor(ageMs(docUpdated) / (24 * 60 * 60 * 1000))) : null;
             const isOld = docUpdated ? ageMs(docUpdated) > thirtyDaysMs : false;
             return (
-              <div key={d.id || `${d.name}-${i}`} className="p-3 rounded-xl border border-stone-200 bg-stone-50">
+              <div key={d.id || `${d.name}-${i}`} className="p-3 rounded-xl border border-slate-200 bg-slate-50">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <p className="font-bold text-base text-stone-900">
+                  <p className="font-bold text-base text-slate-900">
                     {d.name} {d.qualification ? `(${d.qualification})` : ""}
                   </p>
                   <span className="text-sm font-bold text-sky-800">₹{d.fee}</span>
                 </div>
-                <p className="text-sm text-stone-600">
+                <p className="text-sm text-slate-600">
                   {d.speciality} • {d.opdDays} ({d.opdTime})
                 </p>
-                <p className="text-xs text-stone-500 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   {daysOld !== null ? `अपडेट: ${daysOld} दिन पहले` : "अपडेट: आज"}
                   {isOld && (
                     <span className="ml-2 text-amber-800 font-semibold">
@@ -235,8 +235,8 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
     const depts = (shop.profile?.departments as string[]) || [];
     if (!depts.length) return null;
     return (
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2">
-        <h2 className="text-base font-bold text-stone-900">विभाग</h2>
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+        <h2 className="text-base font-bold text-slate-900">विभाग</h2>
         <div className="flex flex-wrap gap-2">
           {depts.map((d) => (
             <span key={d} className="px-3 py-1 rounded-full bg-sky-50 text-sky-900 text-sm font-medium">
@@ -252,11 +252,11 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
     const facilities = (shop.profile?.facilities as string[]) || [];
     if (!facilities.length) return null;
     return (
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2">
-        <h2 className="text-base font-bold text-stone-900">उपलब्ध सुविधाएँ</h2>
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+        <h2 className="text-base font-bold text-slate-900">उपलब्ध सुविधाएँ</h2>
         <div className="flex flex-wrap gap-2">
           {facilities.map((f) => (
-            <span key={f} className="px-3 py-1 rounded-full bg-stone-100 text-stone-800 text-sm font-medium uppercase">
+            <span key={f} className="px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-sm font-medium uppercase">
               {f}
             </span>
           ))}
@@ -270,8 +270,8 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
     const verified = (shop.verifiedBadges || []).includes("empanelment_doc");
     if (!empanelments.length || !verified) return null;
     return (
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2">
-        <h2 className="text-base font-bold text-stone-900 inline-flex items-center gap-1.5">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+        <h2 className="text-base font-bold text-slate-900 inline-flex items-center gap-1.5">
           <ShieldCheck className="w-4 h-4 text-emerald-700" /> ✓ सत्यापित पैनल / बीमा
         </h2>
         <div className="flex flex-wrap gap-2">
@@ -292,11 +292,11 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
     if (gen === undefined && icu === undefined) return null;
     if (ageMs(shop.liveStatusUpdatedAt) > sixHoursMs) {
       return (
-        <div className="bg-stone-100 rounded-2xl border border-stone-200 p-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-stone-700">बेड की जानकारी पुरानी है, कॉल करके पूछें</p>
+        <div className="bg-slate-100 rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-slate-700">बेड की जानकारी पुरानी है, कॉल करके पूछें</p>
           <a
             href={`tel:${shop.phone}`}
-            className="min-h-[44px] px-4 rounded-xl bg-stone-900 text-white text-sm font-bold inline-flex items-center gap-1.5"
+            className="min-h-[44px] px-4 rounded-xl bg-slate-900 text-white text-sm font-bold inline-flex items-center gap-1.5"
           >
             <Phone className="w-4 h-4" /> कॉल करें
           </a>
@@ -304,9 +304,9 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
       );
     }
     return (
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h2 className="text-base font-bold text-stone-900">खाली बेड</h2>
+          <h2 className="text-base font-bold text-slate-900">खाली बेड</h2>
           <SelfDeclaredTag updatedAt={shop.liveStatusUpdatedAt} />
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -341,9 +341,9 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
     const thirtyMinMs = 30 * 60 * 1000;
 
     return (
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h2 className="text-lg font-bold text-stone-900">एम्बुलेंस गाड़ियाँ</h2>
+          <h2 className="text-lg font-bold text-slate-900">एम्बुलेंस गाड़ियाँ</h2>
           <SelfDeclaredTag updatedAt={shop.liveStatusUpdatedAt} />
         </div>
         <div className="space-y-2.5">
@@ -358,12 +358,12 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
                   ? "ट्रिप पर"
                   : "ऑफ़लाइन";
             return (
-              <div key={v.id} className="p-3 rounded-xl border border-stone-200 flex items-center justify-between gap-2 flex-wrap">
+              <div key={v.id} className="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 flex-wrap">
                 <div>
-                  <p className="font-bold text-base text-stone-900">
+                  <p className="font-bold text-base text-slate-900">
                     {v.label} ({v.type})
                   </p>
-                  <p className="text-xs text-stone-600">
+                  <p className="text-xs text-slate-600">
                     {v.ac ? "AC" : "Non-AC"} {v.oxygen ? "• Oxygen" : ""} {v.ventilator ? "• Ventilator" : ""}
                   </p>
                 </div>
@@ -373,7 +373,7 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
                       ? "bg-amber-100 text-amber-900"
                       : st.status === "available"
                         ? "bg-emerald-100 text-emerald-900"
-                        : "bg-stone-100 text-stone-700"
+                        : "bg-slate-100 text-slate-700"
                   }`}
                 >
                   {statusText}
@@ -390,9 +390,9 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
     const areas = (shop.profile?.coverageAreas as string[]) || [];
     if (!areas.length) return null;
     return (
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2">
-        <h2 className="text-base font-bold text-stone-900">सेवा क्षेत्र</h2>
-        <p className="text-base text-stone-700">{areas.join(", ")}</p>
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+        <h2 className="text-base font-bold text-slate-900">सेवा क्षेत्र</h2>
+        <p className="text-base text-slate-700">{areas.join(", ")}</p>
       </div>
     );
   },
@@ -402,12 +402,12 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
     const ratePerKm = shop.profile?.ratePerKm;
     if (baseFare === undefined && ratePerKm === undefined) return null;
     return (
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-1.5">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-stone-900">किराया दरें</h2>
+          <h2 className="text-base font-bold text-slate-900">किराया दरें</h2>
           <SelfDeclaredTag updatedAt={shop.liveStatusUpdatedAt} />
         </div>
-        <p className="text-base text-stone-800">
+        <p className="text-base text-slate-800">
           {baseFare !== undefined ? `बेस किराया: ₹${String(baseFare)} ` : ""}
           {ratePerKm !== undefined ? `• ₹${String(ratePerKm)}/किमी` : ""}
         </p>
@@ -429,13 +429,13 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
     const gallery = (shop.profile?.gallery as Array<{ url: string; caption?: string }>) || [];
     if (!gallery.length) return null;
     return (
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2.5">
-        <h2 className="font-bold text-base text-stone-900">फ़ोटो गैलरी</h2>
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+        <h2 className="font-bold text-base text-slate-900">फ़ोटो गैलरी</h2>
         <div className="grid grid-cols-2 gap-2.5">
           {gallery.map((g, i) => (
-            <div key={i} className="rounded-xl overflow-hidden border border-stone-200 bg-stone-50">
+            <div key={i} className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
               <img src={g.url} alt={g.caption || shop.name} className="w-full h-32 object-cover" />
-              {g.caption && <p className="p-2 text-xs text-stone-700">{g.caption}</p>}
+              {g.caption && <p className="p-2 text-xs text-slate-700">{g.caption}</p>}
             </div>
           ))}
         </div>
@@ -447,10 +447,10 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
     const sp = shop.serviceProfile;
     if (!sp?.specialization && !sp?.serviceAreas) return null;
     return (
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-1 text-base">
-        <h2 className="font-bold text-stone-900">परिचय</h2>
-        {sp.specialization && <p className="text-stone-700">{sp.specialization}</p>}
-        {sp.serviceAreas && <p className="text-sm text-stone-500">सेवा क्षेत्र: {sp.serviceAreas}</p>}
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1 text-base">
+        <h2 className="font-bold text-slate-900">परिचय</h2>
+        {sp.specialization && <p className="text-slate-700">{sp.specialization}</p>}
+        {sp.serviceAreas && <p className="text-sm text-slate-500">सेवा क्षेत्र: {sp.serviceAreas}</p>}
       </div>
     );
   },
@@ -459,10 +459,10 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
     const list = shop.serviceProfile?.servicesList || [];
     if (!list.length) return null;
     return (
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2">
-        <h2 className="font-bold text-base text-stone-900">सेवाएँ व रेट</h2>
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+        <h2 className="font-bold text-base text-slate-900">सेवाएँ व रेट</h2>
         {list.map((s) => (
-          <div key={s.id} className="flex justify-between text-base border-b border-stone-100 pb-1.5 last:border-0">
+          <div key={s.id} className="flex justify-between text-base border-b border-slate-100 pb-1.5 last:border-0">
             <span>{s.name}</span>
             <strong>{s.rate}</strong>
           </div>
@@ -472,10 +472,10 @@ export const PUBLIC_SECTION_REGISTRY: Record<PublicSectionId, React.ComponentTyp
   },
 
   contact: ({ shop }) => (
-    <div className="bg-white rounded-2xl border border-stone-200 p-4 flex items-center justify-between gap-3">
+    <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-3">
       <div>
-        <p className="text-sm text-stone-500">संपर्क फ़ोन</p>
-        <p className="text-base font-bold text-stone-900">{shop.phone}</p>
+        <p className="text-sm text-slate-500">संपर्क फ़ोन</p>
+        <p className="text-base font-bold text-slate-900">{shop.phone}</p>
       </div>
       <a
         href={`tel:${shop.phone}`}

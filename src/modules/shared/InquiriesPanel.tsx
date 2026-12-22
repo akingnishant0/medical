@@ -53,7 +53,7 @@ export function InquiriesPanel({ onToast }: ModulePanelProps) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold text-stone-900">ग्राहक पूछताछ</h2>
+        <h2 className="text-lg font-bold text-slate-900">ग्राहक पूछताछ</h2>
         <div className="flex gap-1.5">
           {(["all", "new", "contacted", "closed"] as const).map((f) => (
             <button
@@ -61,7 +61,7 @@ export function InquiriesPanel({ onToast }: ModulePanelProps) {
               type="button"
               onClick={() => setFilter(f)}
               className={`min-h-[40px] px-3 rounded-xl text-sm font-medium ${
-                filter === f ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-700"
+                filter === f ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"
               }`}
             >
               {f === "all" ? "सभी" : STATUS_LABELS[f]}
@@ -73,33 +73,33 @@ export function InquiriesPanel({ onToast }: ModulePanelProps) {
       {loading ? (
         <div className="space-y-2.5">
           {[1, 2].map((n) => (
-            <div key={n} className="h-24 rounded-2xl bg-stone-100 animate-pulse" />
+            <div key={n} className="h-24 rounded-2xl bg-slate-100 animate-pulse" />
           ))}
         </div>
       ) : visible.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-stone-200 p-6 text-center space-y-2">
-          <p className="text-base font-medium text-stone-800">अभी कोई पूछताछ नहीं है</p>
-          <p className="text-sm text-stone-500">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-2">
+          <p className="text-base font-medium text-slate-800">अभी कोई पूछताछ नहीं है</p>
+          <p className="text-sm text-slate-500">
             जब ग्राहक आपके पब्लिक पेज से कॉल-बैक या पूछताछ भेजेंगे, तो वे यहाँ दिखेंगी।
           </p>
         </div>
       ) : (
         <div className="space-y-3">
           {visible.map((inq) => (
-            <div key={inq.id} className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2.5">
+            <div key={inq.id} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-base font-bold text-stone-900">{inq.contactName}</p>
-                  <p className="text-sm text-stone-600">{inq.contactPhone}</p>
+                  <p className="text-base font-bold text-slate-900">{inq.contactName}</p>
+                  <p className="text-sm text-slate-600">{inq.contactPhone}</p>
                 </div>
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-stone-100 text-stone-800">
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-800">
                   {STATUS_LABELS[inq.status]}
                 </span>
               </div>
               {inq.preferredTime && (
-                <p className="text-sm text-stone-700">पसंदीदा समय / विवरण: {inq.preferredTime}</p>
+                <p className="text-sm text-slate-700">पसंदीदा समय / विवरण: {inq.preferredTime}</p>
               )}
-              {inq.note && <p className="text-sm text-stone-600 bg-stone-50 p-2.5 rounded-xl">{inq.note}</p>}
+              {inq.note && <p className="text-sm text-slate-600 bg-slate-50 p-2.5 rounded-xl">{inq.note}</p>}
               <div className="flex flex-wrap gap-2 pt-1">
                 <a
                   href={`tel:${inq.contactPhone}`}
@@ -122,7 +122,7 @@ export function InquiriesPanel({ onToast }: ModulePanelProps) {
                   <button
                     type="button"
                     onClick={() => updateStatus(inq.id, "closed")}
-                    className="min-h-[48px] px-4 rounded-xl bg-stone-100 text-stone-700 font-semibold text-sm inline-flex items-center gap-1.5"
+                    className="min-h-[48px] px-4 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm inline-flex items-center gap-1.5"
                   >
                     <XCircle className="w-4 h-4" />
                     बंद करें

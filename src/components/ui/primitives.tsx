@@ -19,8 +19,8 @@ export function CategoryTile({
   return (
     <Link
       href={href}
-      className={`rounded-2xl border border-[#E3E8F0] p-3 flex flex-col items-center justify-center text-center gap-1.5 min-h-[84px] shadow-card hover:shadow-lift transition ${
-        tintClass || "bg-white text-[#0B2454]"
+      className={`rounded-2xl border border-[#DDEAEF] p-3 flex flex-col items-center justify-center text-center gap-1.5 min-h-[84px] shadow-card hover:shadow-lift transition ${
+        tintClass || "bg-white text-[#0A5A72]"
       }`}
     >
       <span className="text-2xl" aria-hidden>
@@ -45,7 +45,7 @@ export function StatusChip({
         ? "bg-amber-100 text-amber-900"
         : tone === "danger"
           ? "bg-red-100 text-red-900"
-          : "bg-stone-100 text-stone-800";
+          : "bg-slate-100 text-slate-800";
   return <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cls}`}>{label}</span>;
 }
 
@@ -75,13 +75,13 @@ export function ShopCard({ shop }: { shop: ShopCardData }) {
   const live = shop.liveStatus || {};
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E3E8F0] p-4 shadow-card space-y-2.5">
+    <div className="bg-white rounded-2xl border border-[#DDEAEF] p-4 shadow-card space-y-2.5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <Link
             href={`/s/${shop.slug || shop.id}`}
             translate="no"
-            className="font-bold text-base text-[#0B2454] hover:underline block truncate"
+            className="font-bold text-base text-[#0A5A72] hover:underline block truncate"
           >
             {shop.name}
           </Link>
@@ -152,7 +152,7 @@ export function ShopCard({ shop }: { shop: ShopCardData }) {
           )}
           <Link
             href={`/s/${shop.slug || shop.id}`}
-            className="min-h-[36px] px-3.5 rounded-xl bg-[#0B2454] text-white font-bold inline-flex items-center"
+            className="min-h-[36px] px-3.5 rounded-xl bg-[#0A5A72] text-white font-bold inline-flex items-center"
           >
             देखें →
           </Link>
@@ -164,7 +164,7 @@ export function ShopCard({ shop }: { shop: ShopCardData }) {
 
 export function ChipBar({ children }: { children: ReactNode }) {
   return (
-    <div className="sticky top-0 z-20 max-w-full bg-[#F6F8FB]/95 backdrop-blur-sm py-2 flex gap-2 overflow-x-auto no-scrollbar">
+    <div className="sticky top-0 z-20 max-w-full bg-[#F3F8F9]/95 backdrop-blur-sm py-2 flex gap-2 overflow-x-auto no-scrollbar">
       {children}
     </div>
   );
@@ -192,11 +192,11 @@ export function BottomSheet({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-stone-900">{title}</h3>
+          <h3 className="text-base font-bold text-slate-900">{title}</h3>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] rounded-xl bg-stone-100 flex items-center justify-center"
+            className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 flex items-center justify-center"
           >
             <X className="w-5 h-5" />
           </button>
@@ -225,7 +225,7 @@ export function FilterSheet({
 
 export function StickyCTA({ children }: { children: ReactNode }) {
   return (
-    <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-stone-200 px-3 py-2 flex items-center gap-2 shadow-lg">
+    <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-3 py-2 flex items-center gap-2 shadow-lg">
       {children}
     </div>
   );
@@ -250,10 +250,10 @@ export function DateChips({
           onClick={() => onSelect(d.date)}
           className={`shrink-0 min-h-[48px] px-3.5 rounded-xl border text-sm font-semibold ${
             selected === d.date
-              ? "bg-[#0B2454] text-white border-[#0B2454]"
+              ? "bg-[#0A5A72] text-white border-[#0A5A72]"
               : d.disabled
-                ? "bg-stone-100 text-stone-400 line-through"
-                : "bg-white text-stone-800 border-stone-300"
+                ? "bg-slate-100 text-slate-400 line-through"
+                : "bg-white text-slate-800 border-slate-300"
           }`}
         >
           {d.label}
@@ -282,10 +282,10 @@ export function SlotGrid({
           onClick={() => onSelect(s.start)}
           className={`min-h-[48px] rounded-xl border text-sm font-bold ${
             s.full
-              ? "bg-stone-100 text-stone-400 line-through"
+              ? "bg-slate-100 text-slate-400 line-through"
               : selected === s.start
-                ? "bg-[#0B2454] text-white border-[#0B2454]"
-                : "bg-white text-stone-900 border-stone-300"
+                ? "bg-[#0A5A72] text-white border-[#0A5A72]"
+                : "bg-white text-slate-900 border-slate-300"
           }`}
         >
           {s.start}
@@ -297,7 +297,7 @@ export function SlotGrid({
 
 export function Stepper({ step, total, label }: { step: number; total: number; label: string }) {
   return (
-    <p className="text-xs font-semibold text-[#0B2454]">
+    <p className="text-xs font-semibold text-[#0A5A72]">
       चरण {step} / {total} • {label}
     </p>
   );
@@ -315,16 +315,16 @@ export function RateRow({
   onToggle: () => void;
 }) {
   return (
-    <div className="p-3 rounded-2xl border border-stone-200 flex items-center justify-between gap-3">
+    <div className="p-3 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
       <div>
-        <p className="font-bold text-base text-stone-900">{name}</p>
-        <p className="text-sm font-semibold text-[#0B2454]">{rateLabel}</p>
+        <p className="font-bold text-base text-slate-900">{name}</p>
+        <p className="text-sm font-semibold text-[#0A5A72]">{rateLabel}</p>
       </div>
       <button
         type="button"
         onClick={onToggle}
         className={`min-h-[44px] px-4 rounded-xl text-sm font-bold ${
-          inCart ? "bg-stone-900 text-white" : "bg-[#EEF2F9] text-[#0B2454]"
+          inCart ? "bg-slate-900 text-white" : "bg-[#E7F3F6] text-[#0A5A72]"
         }`}
       >
         {inCart ? "हटाएँ −" : "जोड़ें +"}
@@ -345,13 +345,13 @@ export function EmptyState({
   ctaLabel?: string;
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-[#E3E8F0] p-6 text-center space-y-2.5">
-      <p className="text-base font-bold text-stone-800">{title}</p>
-      {hint && <p className="text-sm text-stone-500">{hint}</p>}
+    <div className="bg-white rounded-2xl border border-[#DDEAEF] p-6 text-center space-y-2.5">
+      <p className="text-base font-bold text-slate-800">{title}</p>
+      {hint && <p className="text-sm text-slate-500">{hint}</p>}
       {ctaHref && ctaLabel && (
         <Link
           href={ctaHref}
-          className="inline-flex min-h-[44px] px-5 items-center rounded-xl bg-[#0B2454] text-white text-sm font-bold"
+          className="inline-flex min-h-[44px] px-5 items-center rounded-xl bg-[#0A5A72] text-white text-sm font-bold"
         >
           {ctaLabel}
         </Link>
@@ -361,5 +361,5 @@ export function EmptyState({
 }
 
 export function Skeleton({ className = "h-24" }: { className?: string }) {
-  return <div className={`rounded-2xl bg-stone-200/70 animate-pulse ${className}`} />;
+  return <div className={`rounded-2xl bg-slate-200/70 animate-pulse ${className}`} />;
 }

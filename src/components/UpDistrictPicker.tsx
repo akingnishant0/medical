@@ -56,9 +56,9 @@ export function UpDistrictPicker() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={lang === "hi" ? "लोकेशन चुनें" : "Choose location"}
-        className="text-[11px] text-slate-600 font-semibold flex items-center gap-0.5 hover:text-[#0B2454] cursor-pointer"
+        className="text-[11px] text-slate-600 font-semibold flex items-center gap-0.5 hover:text-[#0A5A72] cursor-pointer"
       >
-        <MapPin className="w-3 h-3 text-[#16B83A] shrink-0" />
+        <MapPin className="w-3 h-3 text-[#0FA67A] shrink-0" />
         <span className="max-w-[130px] truncate">
           {current
             ? lang === "hi"
@@ -71,15 +71,15 @@ export function UpDistrictPicker() {
       </button>
 
       {open && (
-        <div className="absolute left-0 top-7 z-50 w-72 bg-white rounded-2xl border border-[#E3E8F0] shadow-lift p-3.5 space-y-2.5 text-xs">
-          <div className="font-bold text-[#0B2454] flex justify-between items-center">
+        <div className="absolute left-0 top-7 z-50 w-72 bg-white rounded-2xl border border-[#DDEAEF] shadow-lift p-3.5 space-y-2.5 text-xs">
+          <div className="font-bold text-[#0A5A72] flex justify-between items-center">
             <span>{lang === "hi" ? "अपना क्षेत्र चुनें" : "Choose your area"}</span>
             <button type="button" onClick={() => setOpen(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
           </div>
           <select
             value={division}
             onChange={(e) => setDivision(e.target.value)}
-            className="w-full rounded-xl border border-[#E3E8F0] px-2.5 py-2 bg-[#F6F8FB]"
+            className="w-full rounded-xl border border-[#DDEAEF] px-2.5 py-2 bg-[#F3F8F9]"
           >
             <option value="all">{lang === "hi" ? "सभी क्षेत्र" : "All regions"}</option>
             {UP_DIVISIONS.map((div) => (
@@ -91,7 +91,7 @@ export function UpDistrictPicker() {
           <select
             value={slug}
             onChange={(e) => selectDistrict(e.target.value)}
-            className="w-full rounded-xl border border-[#E3E8F0] px-2.5 py-2 bg-white font-semibold"
+            className="w-full rounded-xl border border-[#DDEAEF] px-2.5 py-2 bg-white font-semibold"
           >
             {filtered.map((d) => (
               <option key={d.slug} value={d.slug}>
@@ -117,9 +117,9 @@ export function UpDistrictPicker() {
               value={pinInput}
               onChange={(e) => setPinInput(e.target.value)}
               placeholder={lang === "hi" ? "पिनकोड दर्ज करें (6 अंक)" : "Enter 6-digit PIN"}
-              className="flex-1 rounded-xl border border-[#E3E8F0] px-2.5 py-1.5 font-mono"
+              className="flex-1 rounded-xl border border-[#DDEAEF] px-2.5 py-1.5 font-mono"
             />
-            <button type="submit" className="px-3 py-1.5 rounded-xl bg-[#0B2454] text-white font-bold cursor-pointer">
+            <button type="submit" className="px-3 py-1.5 rounded-xl bg-[#0A5A72] text-white font-bold cursor-pointer">
               {lang === "hi" ? "खोजें" : "Go"}
             </button>
           </form>

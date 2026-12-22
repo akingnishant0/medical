@@ -3,23 +3,26 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import {
-  Phone,
-  MessageCircle,
-  MapPin,
-  Clock,
-  Truck,
-  ShieldCheck,
-  FileCheck2,
-  ExternalLink,
-  Stethoscope,
-  Search,
-  ShoppingBag,
-  Sparkles,
-  Settings,
-} from "lucide-react";
+import { Stethoscope, Search, Settings } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { SHOP_THEMES, type ShopUiTheme } from "@/lib/shop-themes";
+import { getShopTheme, isShopThemeId, type ShopUiTheme } from "@/lib/shop-themes";
+import {
+  CatalogView,
+  FilterChips,
+  InfoTiles,
+  LicencePanel,
+  MapCard,
+  MobileActionBar,
+  SectionCard,
+  StoreHero,
+  cx,
+  type CatalogEntry,
+  type LicenceEntry,
+  type StoreAction,
+  type StoreBadge,
+  type StoreKind,
+  type StoreStat,
+} from "@/components/storefront/Storefront";
 import { getBusinessProfile, type ShopServiceProfile } from "@/config/business-profiles";
 import { getCategoryConfig } from "@/config/categories";
 import { getDocTypeLabelHi } from "@/config/compliance";
@@ -119,7 +122,7 @@ interface PublicShopData {
 
 export default function PublicShopPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-stone-500">लोड हो रहा है...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-slate-500">लोड हो रहा है...</div>}>
       <PublicShopInner />
     </Suspense>
   );
@@ -182,7 +185,7 @@ function PublicShopInner() {
       <div className="max-w-md mx-auto mt-10 bg-white rounded-3xl border border-line p-8 text-center space-y-3">
         <div className="text-4xl">🏪</div>
         <h1 className="font-bold text-lg">{t("दुकान का पेज नहीं मिला", "Shop page not found")}</h1>
-        <Link href="/shops" className="inline-block px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-bold">
+        <Link href="/shops" className="inline-block px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-bold">
           {t("आस-पास की दुकानें देखें", "Browse nearby shops")}
         </Link>
       </div>
@@ -190,16 +193,16 @@ function PublicShopInner() {
   }
 
   if (!data) {
-    return <div className="p-10 text-center text-stone-500">{t("लोड हो रहा है...", "Loading...")}</div>;
+    return <div className="p-10 text-center text-slate-500">{t("लोड हो रहा है...", "Loading...")}</div>;
   }
 
   if (data.unavailable) {
     return (
       <div className="max-w-md mx-auto mt-10 bg-white rounded-3xl border border-amber-200 p-8 text-center space-y-3">
         <div className="text-4xl">⏳</div>
-        <h1 className="font-bold text-lg text-stone-900">{data.shop?.name}</h1>
+        <h1 className="font-bold text-lg text-slate-900">{data.shop?.name}</h1>
         <p className="text-sm text-amber-900 font-medium">{data.messageHi || t("यह दुकान अभी उपलब्ध नहीं है।", "Currently unavailable.")}</p>
-        <Link href="/shops" className="inline-block px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-bold">
+        <Link href="/shops" className="inline-block px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-bold">
           {t("अन्य दुकानें देखें", "Browse other shops")}
         </Link>
       </div>
@@ -210,9 +213,6 @@ function PublicShopInner() {
   const bizProfile = getBusinessProfile(shop.category);
   const categoryConfig = getCategoryConfig(shop.categoryId || shop.category, shop.name);
   const featureFlags = data.featureFlags || {};
-  const activeThemeId: ShopUiTheme = shop.uiTheme || bizProfile.defaultTheme;
-  const theme = SHOP_THEMES.find((x) => x.id === activeThemeId) || SHOP_THEMES[0];
-  const isLegacyConfig = ["medical", "other"].includes(categoryConfig.id);
   const isKiranaOrMedical = categoryConfig.id === "medical";
   const isServiceType =
     !isKiranaOrMedical &&
@@ -303,549 +303,399 @@ function PublicShopInner() {
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${shop.location.lat},${shop.location.lng}`;
   const osmEmbed = `https://www.openstreetmap.org/export/embed.html?bbox=${shop.location.lng - 0.006},${shop.location.lat - 0.004},${shop.location.lng + 0.006},${shop.location.lat + 0.004}&layer=mapnik&marker=${shop.location.lat},${shop.location.lng}`;
 
+  // "?design=<id>" shows a template as a preview only (nothing is saved).
+  const previewDesign = searchParams.get("design");
+  const isDesignPreview = isShopThemeId(previewDesign) && previewDesign !== shop.uiTheme;
+  const theme = getShopTheme(isDesignPreview ? previewDesign : shop.uiTheme, shop.category);
+  const facilityType = String(shop.profile?.facilityType || "");
+  const kind: StoreKind =
+    categoryConfig.id === "medical"
+      ? "pharmacy"
+      : categoryConfig.id === "health"
+        ? facilityType === "hospital" || facilityType === "nursing_home"
+          ? "hospital"
+          : facilityType === "lab"
+            ? "lab"
+            : "clinic"
+        : categoryConfig.id === "ambulance"
+          ? "ambulance"
+          : "other";
+  const kindLabel =
+    kind === "pharmacy"
+      ? medicalInfo?.pharmacyType === "hospital"
+        ? t("अस्पताल फ़ार्मेसी", "Hospital Pharmacy")
+        : t("मेडिकल स्टोर", "Medical Store")
+      : kind === "hospital"
+        ? facilityType === "nursing_home"
+          ? t("नर्सिंग होम", "Nursing Home")
+          : t("अस्पताल", "Hospital")
+        : kind === "lab"
+          ? t("पैथोलॉजी लैब", "Pathology Lab")
+          : kind === "clinic"
+            ? t("क्लिनिक", "Clinic")
+            : kind === "ambulance"
+              ? t("एम्बुलेंस सेवा", "Ambulance Service")
+              : categoryConfig.labelHi;
+  const is24x7 = shop.openingHours === "00:00-23:59";
+  const openLabel = is24x7 ? t("24 घंटे खुला", "Open 24x7") : shop.openNow ? t("अभी खुला है", "Open now") : t("अभी बंद है", "Closed now");
+  const cleanAddress = `${formatCleanAddress(shop.address, shop.area)}${
+    shop.pincode && !formatCleanAddress(shop.address, shop.area).includes(shop.pincode) ? ` - ${shop.pincode}` : ""
+  }`;
+  const doctorsCount = apptDoctors.length || ((shop.profile?.doctors as unknown[] | undefined)?.length ?? 0);
+
+  const badges: StoreBadge[] = [];
+  if (kind === "pharmacy" && shop.homeDelivery) badges.push({ label: t("होम डिलीवरी", "Home delivery"), tone: "ok" });
+  if (Boolean(shop.liveStatus?.emergencyOpen)) badges.push({ label: t("इमरजेंसी चालू", "Emergency open"), tone: "danger" });
+  if (medicalInfo?.pharmacistName) badges.push({ label: t("फ़ार्मासिस्ट मौजूद", "Pharmacist on duty"), tone: "info" });
+
+  const callAction: StoreAction = { key: "call", label: t("कॉल करें", "Call"), icon: "call", href: `tel:+${shop.phone}` };
+  const waAction: StoreAction = {
+    key: "whatsapp",
+    label: kind === "pharmacy" ? t("WhatsApp ऑर्डर", "Order on WhatsApp") : "WhatsApp",
+    icon: "whatsapp",
+    href: `https://wa.me/${shop.phone}?text=${encodeURIComponent(`नमस्ते ${shop.name}, मुझे जानकारी/ऑर्डर करना है।`)}`,
+    external: true,
+  };
+  const dirAction: StoreAction = { key: "directions", label: t("रास्ता देखें", "Directions"), icon: "directions", href: directionsUrl, external: true };
+  const bookAction: StoreAction | null = bookingAllowed
+    ? {
+        key: "book",
+        label: kind === "lab" ? t("सैंपल बुक करें", "Book sample") : t("अपॉइंटमेंट", "Appointment"),
+        icon: "book",
+        onClick: () => setBookingOpen(true),
+        primary: true,
+      }
+    : null;
+  const inquiryAction: StoreAction | null =
+    categoryConfig.publicPage.primaryCta === "inquiry" && canUseInquiryForm
+      ? { key: "inquiry", label: t("पूछताछ", "Enquiry"), icon: "inquiry", onClick: () => setInquiryOpen(true) }
+      : null;
+
+  const heroActions: StoreAction[] = (
+    kind === "pharmacy"
+      ? [waAction, callAction, dirAction]
+      : [bookAction, callAction, inquiryAction || waAction, dirAction]
+  ).filter((a): a is StoreAction => Boolean(a));
+  if (theme.hero === "night" && kind !== "pharmacy" && categoryConfig.publicPage.sections.includes("emergency_108_banner")) {
+    heroActions.push({ key: "108", label: t("108 एम्बुलेंस", "Call 108"), icon: "emergency", href: "tel:108" });
+  }
+  const barActions: StoreAction[] = (
+    bookAction
+      ? [bookAction, callAction, dirAction]
+      : theme.hero === "night" || kind !== "pharmacy"
+        ? [callAction, inquiryAction || waAction, dirAction]
+        : [waAction, callAction, dirAction]
+  ).filter((a): a is StoreAction => Boolean(a));
+
+  const tagline =
+    kind === "pharmacy"
+      ? t("उपलब्ध दवाएँ देखें, दाम जाँचें और WhatsApp पर सीधे ऑर्डर भेजें।", "See medicines in stock, check prices and order on WhatsApp.")
+      : kind === "lab"
+        ? t("टेस्ट की लिस्ट, रेट और घर से सैंपल कलेक्शन की जानकारी।", "Tests, rates and home sample collection.")
+        : kind === "ambulance"
+          ? t("ज़रूरत पड़ने पर सीधे कॉल करें। जान का ख़तरा हो तो 108 पर कॉल करें।", "Call directly when needed. In a life-threatening emergency, call 108.")
+          : kind === "hospital" || kind === "clinic"
+            ? shop.serviceProfile?.specialization ||
+              t("OPD समय, डॉक्टर और सुविधाओं की जानकारी, सीधे कॉल या अपॉइंटमेंट।", "OPD timings, doctors and facilities. Call or book directly.")
+            : t("सीधे मालिक से बात करें, कोई बिचौलिया नहीं।", "Talk directly to the owner.");
+
+  const stats: StoreStat[] =
+    kind === "pharmacy"
+      ? [
+          {
+            label: shop.homeDelivery ? t("होम डिलीवरी", "Home delivery") : t("काउंटर पिकअप", "Store pickup"),
+            value: shop.homeDelivery ? `${shop.deliveryRadiusKm} km` : t("तुरंत", "Quick"),
+          },
+          { label: t("दवाएँ लिस्ट में", "Medicines listed"), value: String(availableItems.length) },
+          { label: t("सत्यापित लाइसेंस", "Verified licences"), value: String(verifiedDocsCount) },
+        ]
+      : [
+          { label: t("डॉक्टर", "Doctors"), value: doctorsCount ? String(doctorsCount) : "—" },
+          { label: t("समय", "Hours"), value: is24x7 ? "24x7" : shop.openNow ? t("खुला", "Open") : t("बंद", "Closed") },
+          { label: t("सत्यापित लाइसेंस", "Verified licences"), value: String(verifiedDocsCount) },
+        ];
+
+  const langToggle = (
+    <button
+      type="button"
+      onClick={() => setLang(lang === "hi" ? "en" : "hi")}
+      className={cx(
+        "shrink-0 px-3 py-1.5 text-xs font-bold cursor-pointer",
+        theme.hero === "care" || theme.hero === "clinic" || theme.hero === "trust"
+          ? "rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25"
+          : cx(theme.btnRadiusCls === "rounded-none" ? "rounded-full" : theme.btnRadiusCls, theme.secondaryBtnCls)
+      )}
+    >
+      {lang === "hi" ? "English" : "हिंदी"}
+    </button>
+  );
+
+  const showSearch = !isServiceType && availableItems.length > 0;
+  const searchBox = showSearch ? (
+    <label className={cx("flex items-center gap-2 px-3 py-2.5 text-sm", theme.inputCls, theme.btnRadiusCls === "rounded-none" ? "" : "rounded-2xl")}>
+      <Search className={cx("w-4 h-4 shrink-0", theme.mutedCls)} aria-hidden />
+      <input
+        value={itemSearch}
+        onChange={(e) => setItemSearch(e.target.value)}
+        placeholder={t("दवा का नाम खोजें...", "Search a medicine...")}
+        className="w-full bg-transparent outline-none"
+      />
+    </label>
+  ) : null;
+
+  const licenceEntries: LicenceEntry[] = documents.map((doc) => ({
+    id: doc.id,
+    title: getDocTypeLabelHi(doc.docType, doc.title),
+    number: doc.docNumber,
+    authority: doc.issuingAuthority || null,
+    validTill: doc.validTill,
+    verified: doc.verified,
+    statusLabel: lang === "hi" ? doc.statusLabelHi : doc.statusLabelEn,
+    fileUrl: doc.fileUrl,
+  }));
+
+  const catalogEntries: CatalogEntry[] = filteredItems.map((item) => {
+    const hasDiscount = item.price !== null && item.mrp !== null && item.price < item.mrp;
+    const pct = hasDiscount ? Math.round(((item.mrp! - item.price!) / item.mrp!) * 100) : 0;
+    return {
+      key: item.catalogItemId,
+      title: lang === "hi" ? item.nameHi : item.nameEn,
+      sub: `${item.size} • ${lang === "hi" ? item.lastUpdatedHi : item.lastUpdatedEn}`,
+      price: item.price,
+      mrp: item.mrp,
+      badge: item.maybeAvailable
+        ? { label: t("शायद उपलब्ध", "Maybe"), tone: "warn" }
+        : pct > 0
+          ? { label: `-${pct}%`, tone: "danger" }
+          : { label: t("उपलब्ध", "In stock"), tone: "ok" },
+      href: `https://wa.me/${shop.phone}?text=${encodeURIComponent(`नमस्ते ${shop.name}, मुझे "${item.nameHi} (${item.size})" चाहिए।`)}`,
+      hrefLabel: t("WhatsApp पर मँगाएँ", "Order on WhatsApp"),
+      icon: "pill",
+    };
+  });
+
+  const serviceEntries: CatalogEntry[] = (shop.serviceProfile?.servicesList || []).map((svc) => ({
+    key: svc.id,
+    title: svc.name,
+    sub: svc.note || "",
+    priceLabel: svc.rate,
+    href: `https://wa.me/${shop.phone}?text=${encodeURIComponent(`नमस्ते ${shop.name}, मुझे "${svc.name}" (${svc.rate}) के बारे में जानना है।`)}`,
+    hrefLabel: t("बुक / पूछें", "Book / Ask"),
+    icon: kind === "lab" ? "test" : "service",
+  }));
+
+  const licencePanel = (
+    <LicencePanel
+      theme={theme}
+      entries={licenceEntries}
+      heading={t("लाइसेंस और सर्टिफ़िकेट", "Licences & Certificates")}
+      emptyText={t("अभी कोई पब्लिक दस्तावेज़ नहीं जोड़ा गया है।", "No public certificates added yet.")}
+      note={t("आधार, PAN जैसे निजी नंबर इस पेज पर कभी नहीं दिखाए जाते।", "Private IDs like Aadhaar and PAN are never shown on this page.")}
+    />
+  );
+
+  const medicalSection = medicalInfo ? (
+    <SectionCard
+      theme={theme}
+      title={t("फ़ार्मासिस्ट और ड्रग लाइसेंस जानकारी", "Pharmacist & Drug Licence Details")}
+      icon={<Stethoscope className={cx("w-5 h-5", theme.accentTextCls)} aria-hidden />}
+      right={
+        <span className={cx("text-[11px] font-bold px-2.5 py-1 rounded-full", medicalInfo.weeklyUpdateDue ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800")}>
+          {medicalInfo.weeklyUpdateDue ? t("साप्ताहिक स्टॉक अपडेट बाकी", "Weekly stock update due") : t("स्टॉक ताज़ा अपडेट", "Stock up to date")}
+        </span>
+      }
+    >
+      <div className="flex flex-col sm:flex-row gap-3 items-start">
+        {medicalInfo.pharmacistPhotoUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={medicalInfo.pharmacistPhotoUrl}
+            alt={medicalInfo.pharmacistName || "Pharmacist"}
+            className="w-20 h-20 rounded-2xl object-cover border border-black/5 bg-white shrink-0"
+          />
+        )}
+        <div className="flex-1 w-full">
+          <InfoTiles
+            theme={theme}
+            items={[
+              { label: t("फ़ार्मासिस्ट का नाम", "Pharmacist name"), value: medicalInfo.pharmacistName || t("दर्ज नहीं", "Not provided") },
+              { label: t("फ़ार्मासिस्ट रजिस्ट्रेशन नं.", "Pharmacist reg. no."), value: medicalInfo.pharmacistRegNo || t("दर्ज नहीं", "Not provided"), mono: true },
+              {
+                label: t("लाइसेंस धारक / प्रकार", "Licence holder / type"),
+                value: `${medicalInfo.licenceHolderName || shop.name} (${medicalInfo.pharmacyType === "hospital" ? t("अस्पताल फ़ार्मेसी", "Hospital") : t("रिटेल फ़ार्मेसी", "Retail")})`,
+              },
+            ]}
+          />
+        </div>
+      </div>
+      <p className={cx("text-[11px]", theme.mutedCls)}>
+        {t("स्टॉक अपडेट:", "Stock updated:")} {lang === "hi" ? medicalInfo.lastStockUpdatedLabel.hi : medicalInfo.lastStockUpdatedLabel.en}
+      </p>
+      {medicalInfo.hospitalPriceList && medicalInfo.hospitalPriceList.length > 0 && (
+        <div className={cx(theme.tileCls, "rounded-xl p-3 space-y-2")}>
+          <div className={cx("text-xs font-bold", theme.titleCls)}>
+            {t("अस्पताल फ़ार्मेसी मूल्य सूची — PTR व PTC/MRP", "Hospital Pharmacy Price List — PTR & PTC (MRP)")}
+          </div>
+          <div className="overflow-x-auto">
+            <table className={cx("w-full text-left text-xs", theme.bodyCls)}>
+              <thead className={cx("border-b", theme.dividerCls, theme.mutedCls)}>
+                <tr>
+                  <th className="py-1.5 pr-3">{t("ब्रांड / जेनेरिक", "Brand / Generic")}</th>
+                  <th className="py-1.5 pr-3">{t("निर्माता", "Manufacturer")}</th>
+                  <th className="py-1.5 pr-3">PTR ₹</th>
+                  <th className="py-1.5 pr-3">PTC / MRP ₹</th>
+                  <th className="py-1.5">{t("स्टॉक", "Stock")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {medicalInfo.hospitalPriceList.map((row, idx) => (
+                  <tr key={`${row.brandName}-${idx}`} className={cx("border-b last:border-0", theme.dividerCls)}>
+                    <td className="py-1.5 pr-3 font-medium">
+                      <div>{row.brandName}</div>
+                      <div className={cx("text-[11px]", theme.mutedCls)}>{row.genericName}</div>
+                    </td>
+                    <td className="py-1.5 pr-3">{row.manufacturer}</td>
+                    <td className="py-1.5 pr-3 font-mono">₹{row.ptr}</td>
+                    <td className="py-1.5 pr-3 font-mono font-bold">₹{row.mrp}</td>
+                    <td className="py-1.5">{row.inStock ? t("उपलब्ध", "In stock") : t("समाप्त", "Out")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </SectionCard>
+  ) : null;
+
+  const catalogSection = isServiceType ? (
+    serviceEntries.length > 0 || categoryConfig.id === "other" ? (
+      <SectionCard
+        theme={theme}
+        title={lang === "hi" ? bizProfile.publicSectionTitleHi : bizProfile.publicSectionTitleEn}
+        right={shop.serviceProfile?.serviceAreas ? <span className={cx("text-xs font-semibold", theme.mutedCls)}>📍 {shop.serviceProfile.serviceAreas}</span> : null}
+      >
+        {serviceEntries.length === 0 ? (
+          <p className={cx("text-xs", theme.mutedCls)}>{t("रेट और बुकिंग के लिए ऊपर कॉल या WhatsApp बटन से संपर्क करें।", "Call or WhatsApp for rates & booking.")}</p>
+        ) : (
+          <CatalogView theme={theme} entries={serviceEntries} />
+        )}
+      </SectionCard>
+    ) : null
+  ) : (
+    <SectionCard
+      theme={theme}
+      title={t(`उपलब्ध दवाएँ (${filteredItems.length})`, `Medicines in stock (${filteredItems.length})`)}
+    >
+      {itemCategories.length > 1 && (
+        <FilterChips
+          theme={theme}
+          active={activeCatTab}
+          onPick={setActiveCatTab}
+          options={[{ id: "ALL", label: t("सभी", "All") }, ...itemCategories.map((c) => ({ id: c, label: c }))]}
+        />
+      )}
+      {catalogEntries.length === 0 ? (
+        <p className={cx("text-xs", theme.mutedCls)}>
+          {availableItems.length === 0
+            ? t("अभी दवाएँ नहीं जोड़ी गई हैं। सीधे WhatsApp पर पूछें।", "No medicines listed yet. Ask on WhatsApp.")
+            : t("इस खोज में कोई दवा नहीं मिली।", "No matching medicines.")}
+        </p>
+      ) : (
+        <CatalogView theme={theme} entries={catalogEntries} />
+      )}
+    </SectionCard>
+  );
+
   return (
     <div
       style={categoryConfig.accent.cssVars as React.CSSProperties}
-      className={`max-w-5xl mx-auto space-y-5 pb-28 md:pb-8 ${theme.shellCls}`}
+      className={cx("max-w-5xl mx-auto space-y-4 pb-28 md:pb-8", theme.pageCls)}
     >
-      {/* Top 108 Emergency Banner for health / ambulance */}
+      {/* 108 emergency banner for hospitals / ambulances */}
       {categoryConfig.publicPage.sections.includes("emergency_108_banner") &&
         (() => {
           const Banner = PUBLIC_SECTION_REGISTRY.emergency_108_banner;
           return <Banner shop={shop} categoryConfig={categoryConfig} featureFlags={featureFlags} />;
         })()}
-      {/* Slim owner preview bar (template changes are done cleanly inside Shopkeeper Settings) */}
+
+      {isDesignPreview && (
+        <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs font-semibold text-amber-900">
+          {t("डिज़ाइन प्रीव्यू:", "Design preview:")} {lang === "hi" ? theme.labelHi : theme.labelEn}.{" "}
+          {t("यह सिर्फ़ झलक है, सेव नहीं हुआ है।", "This is only a preview, nothing is saved.")}
+        </div>
+      )}
+
+      {/* Owner preview bar (template is changed in the dashboard settings) */}
       {data.isOwner && (
-        <div className="bg-white rounded-2xl border border-[#DCE4F0] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-card">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-[#0B2454]">{t("आपकी शॉप वेबसाइट", "Your Shop Website")}</span>
+        <div className="bg-white rounded-2xl border border-[#D4E6EC] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-card text-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-bold text-[#0A5A72]">{t("आपका पब्लिक पेज", "Your public page")}</span>
+            <span className="px-2 py-0.5 rounded-full bg-[#E7F3F6] text-[#0A5A72] font-semibold text-[11px]">
+              {t("डिज़ाइन:", "Design:")} {lang === "hi" ? theme.labelHi : theme.labelEn}
+            </span>
             {data.isOwnerPreview && data.previewMessageHi && (
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold text-[11px]">
-                {data.previewMessageHi}
-              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold text-[11px]">{data.previewMessageHi}</span>
             )}
           </div>
-          <Link
-            href="/shopkeeper"
-            className="inline-flex items-center gap-1.5 font-bold text-[#0B2454] hover:underline"
-          >
+          <Link href="/shopkeeper?tab=settings" className="inline-flex items-center gap-1.5 font-bold text-[#0A5A72] hover:underline">
             <Settings className="w-3.5 h-3.5" />
-            {t("टेम्पलेट / सेटिंग्स बदलें →", "Change Template in Settings →")}
+            {t("डिज़ाइन बदलें →", "Change design →")}
           </Link>
         </div>
       )}
 
-      {/* Storefront Top Bar (PharmaCare-style clean header + search + direct contact) */}
-      <div className={`${theme.cardCls} rounded-3xl border shadow-card overflow-hidden`}>
-        <div className="p-4 sm:px-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className={`w-11 h-11 rounded-2xl ${theme.accentBtnCls} flex items-center justify-center font-extrabold text-lg shrink-0`}>
-              {shop.name.slice(0, 1).toUpperCase()}
-            </span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 translate="no" className={`text-lg sm:text-xl font-extrabold truncate ${theme.titleCls}`}>
-                  {shop.name}
-                </h1>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${shop.openNow ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}>
-                  {shop.openingHours === "00:00-23:59" ? "24 घंटे खुला" : shop.openNow ? t("अभी खुली", "Open now") : t("बंद", "Closed")}
-                </span>
-                {typeof shop.reviewsCount === "number" && shop.reviewsCount >= 3 && shop.rating !== null && (
-                  <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">
-                    ★ {shop.rating} ({shop.reviewsCount})
-                  </span>
-                )}
-              </div>
-              <p className={`text-[11px] truncate ${theme.mutedCls}`}>
-                {categoryConfig.labelHi} • {formatCleanAddress(shop.address, shop.area)}
-                {shop.pincode && !formatCleanAddress(shop.address, shop.area).includes(shop.pincode)
-                  ? ` - ${shop.pincode}`
-                  : ""}
-              </p>
+      <StoreHero
+        theme={theme}
+        kind={kind}
+        name={shop.name}
+        kindLabel={kindLabel}
+        address={cleanAddress}
+        hoursLabel={formatHoursHi(shop.openingHours)}
+        open={is24x7 || shop.openNow}
+        openLabel={openLabel}
+        tagline={tagline}
+        badges={badges}
+        actions={heroActions}
+        stats={stats}
+        verifiedCount={verifiedDocsCount}
+        rating={typeof shop.reviewsCount === "number" && shop.rating != null ? { value: shop.rating, count: shop.reviewsCount } : null}
+        topRight={langToggle}
+        search={searchBox}
+      />
+
+      {theme.trustFirst && licencePanel}
+      {theme.trustFirst && medicalSection}
+
+      {/* Booking banner for non-health categories when booking is on */}
+      {categoryConfig.id !== "health" && bookingAllowed && effectiveSpec && (
+        <SectionCard theme={theme}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className={cx("font-bold text-base", theme.titleCls)}>{effectiveSpec.dashboardLabelHi} उपलब्ध है</p>
+              <p className={cx("text-xs", theme.mutedCls)}>ऑनलाइन समय चुनें और तुरंत अनुरोध भेजें</p>
             </div>
-          </div>
-
-          {!isServiceType && (
-            <label className="flex-1 min-w-[200px] max-w-sm flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
-              <Search className="w-4 h-4 text-slate-400 shrink-0" />
-              <input
-                value={itemSearch}
-                onChange={(e) => setItemSearch(e.target.value)}
-                placeholder={t("दुकान में सामान खोजें...", "Search products in store...")}
-                className="w-full bg-transparent outline-none text-slate-900 placeholder:text-slate-400"
-              />
-            </label>
-          )}
-
-          <div className="flex items-center gap-2 text-xs font-bold shrink-0">
             <button
               type="button"
-              onClick={() => setLang(lang === "hi" ? "en" : "hi")}
-              className="px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 cursor-pointer"
+              onClick={() => setBookingOpen(true)}
+              className={cx("min-h-[48px] px-5 font-bold text-sm cursor-pointer", theme.btnRadiusCls, theme.accentBtnCls)}
             >
-              {lang === "hi" ? "English" : "हिंदी"}
+              अभी बुक करें
             </button>
-            <a href={`tel:+${shop.phone}`} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 hover:bg-slate-50">
-              <Phone className="w-3.5 h-3.5" /> {t("कॉल", "Call")}
-            </a>
-            <a href={`https://wa.me/${shop.phone}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#16B83A] hover:bg-[#11932E] text-white">
-              <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
-            </a>
           </div>
-        </div>
+        </SectionCard>
+      )}
 
-        <div className={`${theme.topStripCls} px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold`}>
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5" /> {formatCleanAddress(shop.address, shop.area)}
-          </span>
-          <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" /> {formatHoursHi(shop.openingHours)}
-            </span>
-            {verifiedDocsCount > 0 && (
-              <a href="#licences" className="inline-flex items-center gap-1 text-emerald-800 font-bold hover:underline">
-                <ShieldCheck className="w-3.5 h-3.5" /> ✓ {verifiedDocsCount} दस्तावेज़ सत्यापित
-              </a>
-            )}
-          </div>
-        </div>
+      {catalogSection}
+
+      {!theme.trustFirst && medicalSection}
+
+      <div className={cx("grid grid-cols-1 gap-4", theme.trustFirst ? "" : "md:grid-cols-2")}>
+        {!theme.trustFirst && licencePanel}
+        <MapCard theme={theme} title={shop.name} embedUrl={osmEmbed} directionsUrl={directionsUrl} />
       </div>
 
-      {/* Category-specific Hero for Health, Service Pro, or legacy Storefront Hero */}
-      {categoryConfig.id === "health" ? (
-        <section className="rounded-3xl bg-white border border-stone-200 p-5 sm:p-6 shadow-card space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-bold">
-              {shop.profile?.facilityType === "hospital"
-                ? "अस्पताल"
-                : shop.profile?.facilityType === "nursing_home"
-                  ? "नर्सिंग होम"
-                  : shop.profile?.facilityType === "lab"
-                    ? "पैथोलॉजी लैब"
-                    : "क्लिनिक"}
-            </span>
-            <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold">
-              {formatHoursHi(shop.openingHours)}
-            </span>
-            {Boolean(shop.liveStatus?.emergencyOpen) && (
-              <span className="px-3 py-1 rounded-full bg-red-100 text-red-900 text-xs font-bold">
-                इमरजेंसी सेवा चालू
-              </span>
-            )}
-          </div>
-          <h2 translate="no" className="text-2xl sm:text-3xl font-extrabold text-stone-900">
-            {shop.name}
-          </h2>
-          <div className="flex flex-wrap gap-2.5">
-            {bookingAllowed && (
-              <button
-                type="button"
-                onClick={() => setBookingOpen(true)}
-                className="min-h-[48px] px-5 py-2.5 rounded-2xl bg-sky-700 hover:bg-sky-800 text-white text-sm font-bold shadow-card"
-              >
-                {shop.profile?.facilityType === "lab" ? "सैंपल कलेक्शन बुक करें" : "अपॉइंटमेंट बुक करें"}
-              </button>
-            )}
-            <a
-              href={`tel:${shop.phone}`}
-              className="min-h-[48px] px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-sm font-bold inline-flex items-center gap-1.5"
-            >
-              <Phone className="w-4 h-4" /> कॉल करें
-            </a>
-            <a
-              href={directionsUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="min-h-[48px] px-4 py-2.5 rounded-2xl bg-stone-100 text-stone-900 text-sm font-bold inline-flex items-center gap-1.5"
-            >
-              <MapPin className="w-4 h-4" /> रास्ता देखें
-            </a>
-          </div>
-        </section>
-      ) : isLegacyConfig ? (
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className={`lg:col-span-2 rounded-3xl ${theme.heroCls} p-6 sm:p-8 shadow-card flex flex-col justify-between gap-4`}>
-          <div className="space-y-2">
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-black/10 text-[11px] font-bold">
-              <Sparkles className="w-3.5 h-3.5" />
-              {isServiceType
-                ? t("सत्यापित लोकल सेवा प्रोफ़ाइल", "Verified Local Service")
-                : bizProfile.archetype === "pharmacy"
-                  ? t("विश्वसनीय मेडिकल स्टोर • ताज़ा स्टॉक", "Trusted Pharmacy • Fresh Stock")
-                  : t("सीधे नज़दीकी दुकान से ताज़ा सामान", "Direct From Your Local Store")}
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold leading-tight">
-              {isServiceType
-                ? shop.serviceProfile?.specialization || `${shop.name} — ${shop.category}`
-                : bizProfile.archetype === "pharmacy"
-                  ? t(`${shop.name} — आपकी भरोसेमंद फ़ार्मेसी`, `${shop.name} — Your Trusted Pharmacy`)
-                  : t(`${shop.name} में आपका स्वागत है`, `Welcome to ${shop.name}`)}
-            </h2>
-            <p className={`text-xs sm:text-sm ${theme.subTextCls} max-w-xl`}>
-              {isServiceType
-                ? shop.serviceProfile?.serviceAreas
-                  ? `${t("सेवा क्षेत्र:", "Service Areas:")} ${shop.serviceProfile.serviceAreas}`
-                  : `${shop.address}, ${shop.area}`
-                : t(
-                    "सीधे दुकानदार से बात करें, उपलब्ध सामान देखें और घर बैठे WhatsApp पर ऑर्डर भेजें।",
-                    "Browse in-stock items, check latest prices, and order directly on WhatsApp."
-                  )}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2.5 pt-1">
-            <a
-              href={`https://wa.me/${shop.phone}?text=${encodeURIComponent(`नमस्ते ${shop.name}, मुझे जानकारी/ऑर्डर करना है।`)}`}
-              target="_blank"
-              rel="noreferrer"
-              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold shadow-card ${theme.accentBtnCls}`}
-            >
-              <MessageCircle className="w-4 h-4" />
-              {isServiceType ? t("WhatsApp पर बुक करें", "Book on WhatsApp") : t("WhatsApp पर ऑर्डर करें", "Order on WhatsApp")}
-            </a>
-            <a
-              href={directionsUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/90 text-slate-900 text-xs sm:text-sm font-bold hover:bg-white"
-            >
-              <MapPin className="w-4 h-4" /> {t("रास्ता देखें", "Directions")}
-            </a>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
-          <div className={`${theme.promo1Cls} rounded-3xl p-5 flex flex-col justify-between gap-2 shadow-card`}>
-            <div className="text-[11px] font-bold uppercase tracking-wider opacity-80">
-              {isServiceType ? t("चार्ज व अनुभव", "Fees & Experience") : t("स्टोर सुविधा", "Store Highlights")}
-            </div>
-            <div className="text-lg font-extrabold">
-              {isServiceType
-                ? shop.serviceProfile?.visitingFee !== null && shop.serviceProfile?.visitingFee !== undefined
-                  ? `${lang === "hi" ? bizProfile.feeLabelHi : bizProfile.feeLabelEn}: ₹${shop.serviceProfile.visitingFee}`
-                  : t("तुरंत सेवा उपलब्ध", "Quick Service Available")
-                : shop.homeDelivery
-                  ? t(`होम डिलीवरी (${shop.deliveryRadiusKm} km)`, `Home Delivery (${shop.deliveryRadiusKm} km)`)
-                  : t("तेज़ काउंटर पिकअप", "Fast Store Pickup")}
-            </div>
-            <div className="text-xs opacity-80">
-              {isServiceType
-                ? shop.serviceProfile?.experienceYears || t("सीधे कॉल पर बुकिंग", "Book directly on call")
-                : `${t("खुलने का समय:", "Hours:")} ${shop.openingHours}`}
-            </div>
-          </div>
-
-          <div className={`${theme.promo2Cls} rounded-3xl p-5 flex flex-col justify-between gap-2 shadow-card`}>
-            <div className="text-[11px] font-bold uppercase tracking-wider opacity-85">
-              {medicalInfo ? t("फ़ार्मेसी सत्यापन", "Pharmacy Trust") : t("मेडिकल भरोसा", "Verified Local Business")}
-            </div>
-            <div className="text-lg font-extrabold">
-              {medicalInfo
-                ? medicalInfo.pharmacistName || t("फ़ार्मासिस्ट निगरानी", "Pharmacist Supervised")
-                : t(`${documents.length} पब्लिक दस्तावेज़`, `${documents.length} Public Certificates`)}
-            </div>
-            <div className="text-xs opacity-85">
-              {medicalInfo
-                ? `${t("स्टॉक अपडेट:", "Updated:")} ${lang === "hi" ? medicalInfo.lastStockUpdatedLabel.hi : medicalInfo.lastStockUpdatedLabel.en}`
-                : t("सीधे मालिक से संपर्क, कोई बिचौलिया नहीं", "Direct owner contact, zero middlemen")}
-            </div>
-          </div>
-        </div>
-      </section>
-      ) : null}
-
-      {/* Booking CTA banner for non-health categories when canBook is true */}
-      {categoryConfig.id !== "health" && bookingAllowed && effectiveSpec && (
-        <section className="rounded-2xl bg-white border border-stone-200 p-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="font-bold text-base text-stone-900">{effectiveSpec.dashboardLabelHi} उपलब्ध है</p>
-            <p className="text-xs text-stone-500">ऑनलाइन समय चुनें और तुरंत अनुरोध भेजें</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setBookingOpen(true)}
-            className="min-h-[48px] px-5 rounded-xl bg-stone-900 text-white font-bold text-sm"
-          >
-            अभी बुक करें
-          </button>
-        </section>
-      )}
-
-      {/* Main Catalog / Services Showcase (4-col Product Grid OR Service Rate Card Grid) */}
-      {isServiceType ? (
-        (shop.serviceProfile?.servicesList?.length ||
-          categoryConfig.id === "other") && (
-          <section className={`${theme.cardCls} rounded-3xl border shadow-card p-5 space-y-4`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className={`font-extrabold text-base ${theme.titleCls}`}>
-              {lang === "hi" ? bizProfile.publicSectionTitleHi : bizProfile.publicSectionTitleEn}
-            </h2>
-            {shop.serviceProfile?.serviceAreas && (
-              <span className={`text-xs font-semibold ${theme.mutedCls}`}>
-                📍 {shop.serviceProfile.serviceAreas}
-              </span>
-            )}
-          </div>
-          {!shop.serviceProfile?.servicesList?.length ? (
-            <p className={`text-xs ${theme.mutedCls}`}>
-              {t("रेट और बुकिंग के लिए ऊपर दिए गए कॉल या WhatsApp बटन से सीधे संपर्क करें।", "Call or WhatsApp directly for rates & booking.")}
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {shop.serviceProfile.servicesList.map((svc) => (
-                <div key={svc.id} className="rounded-2xl border border-current/10 p-4 flex flex-col justify-between gap-3">
-                  <div>
-                    <div className={`font-bold text-sm ${theme.titleCls}`}>{svc.name}</div>
-                    <div className={`text-base font-extrabold mt-1 ${theme.accentTextCls}`}>{svc.rate}</div>
-                  </div>
-                  <a
-                    href={`https://wa.me/${shop.phone}?text=${encodeURIComponent(`नमस्ते ${shop.name}, मुझे "${svc.name}" (${svc.rate}) बुक करना है।`)}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={`w-full text-center py-2 rounded-xl text-xs font-bold ${theme.accentBtnCls}`}
-                  >
-                    {t("बुक करें", "Book Now")}
-                  </a>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-        )
-      ) : (
-        <section className={`${theme.cardCls} rounded-3xl border shadow-card p-5 space-y-4`}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className={`font-extrabold text-base ${theme.titleCls}`}>
-              {t(`उपलब्ध सामान (${filteredItems.length})`, `Store Products (${filteredItems.length})`)}
-            </h2>
-            {itemCategories.length > 1 && (
-              <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setActiveCatTab("ALL")}
-                  className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer ${
-                    activeCatTab === "ALL" ? theme.accentBtnCls : "bg-slate-100 text-slate-700"
-                  }`}
-                >
-                  {t("सभी", "All")}
-                </button>
-                {itemCategories.map((catName) => (
-                  <button
-                    key={catName}
-                    type="button"
-                    onClick={() => setActiveCatTab(catName)}
-                    className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer ${
-                      activeCatTab === catName ? theme.accentBtnCls : "bg-slate-100 text-slate-700"
-                    }`}
-                  >
-                    {catName}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {filteredItems.length === 0 ? (
-            <p className={`text-xs ${theme.mutedCls}`}>
-              {availableItems.length === 0
-                ? t("दुकानदार ने अभी सामान नहीं जोड़ा है। सीधे WhatsApp पर पूछें।", "No items listed yet. Ask directly on WhatsApp.")
-                : t("इस खोज में कोई सामान नहीं मिला।", "No matching items found.")}
-            </p>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {filteredItems.map((item) => {
-                const displayPrice = item.price ?? item.mrp;
-                const hasDiscount = item.price !== null && item.mrp !== null && item.price < item.mrp;
-                const discountPct = hasDiscount ? Math.round(((item.mrp! - item.price!) / item.mrp!) * 100) : 0;
-                return (
-                  <div
-                    key={item.catalogItemId}
-                    className="rounded-2xl border border-current/10 p-3 flex flex-col justify-between gap-2.5 hover:shadow-card transition"
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${item.maybeAvailable ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800"}`}>
-                          {item.maybeAvailable ? t("शायद उपलब्ध", "Maybe") : t("उपलब्ध", "In Stock")}
-                        </span>
-                        {hasDiscount && discountPct > 0 && (
-                          <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">
-                            -{discountPct}%
-                          </span>
-                        )}
-                      </div>
-                      <div className="h-16 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400">
-                        {bizProfile.archetype === "pharmacy" ? (
-                          <Stethoscope className="w-7 h-7 text-emerald-600/70" />
-                        ) : (
-                          <ShoppingBag className="w-7 h-7 text-slate-400" />
-                        )}
-                      </div>
-                      <div>
-                        <div className={`font-bold text-xs leading-snug line-clamp-2 ${theme.titleCls}`}>
-                          {lang === "hi" ? item.nameHi : item.nameEn}
-                        </div>
-                        <div className={`text-[11px] mt-0.5 ${theme.mutedCls}`}>
-                          {item.size} • {lang === "hi" ? item.lastUpdatedHi : item.lastUpdatedEn}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2 pt-1">
-                      {displayPrice !== null && (
-                        <div className="flex items-baseline gap-1.5">
-                          <span className={`font-extrabold text-sm ${theme.accentTextCls}`}>₹{displayPrice}</span>
-                          {hasDiscount && (
-                            <span className="text-[11px] line-through text-slate-400">₹{item.mrp}</span>
-                          )}
-                        </div>
-                      )}
-                      <a
-                        href={`https://wa.me/${shop.phone}?text=${encodeURIComponent(`नमस्ते ${shop.name}, मुझे "${item.nameHi} (${item.size})" चाहिए।`)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={`block w-full text-center py-2 rounded-xl text-[11px] font-bold ${theme.accentBtnCls}`}
-                      >
-                        {t("WhatsApp पर मँगाएँ", "Order on WhatsApp")}
-                      </a>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* Medical Shop Special Section (UP FSDA Compliance) */}
-      {medicalInfo && (
-        <section className="bg-teal-50 border border-teal-200 rounded-3xl p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-bold text-sm text-teal-950 flex items-center gap-2">
-              <Stethoscope className="w-4 h-4 text-teal-700" />
-              {t("मेडिकल दुकान और फ़ार्मासिस्ट जानकारी (UP FSDA)", "Medical Store & Pharmacist Details (UP FSDA)")}
-            </h2>
-            <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${medicalInfo.weeklyUpdateDue ? "bg-amber-200 text-amber-950" : "bg-emerald-200 text-emerald-950"}`}>
-              {medicalInfo.weeklyUpdateDue
-                ? t("साप्ताहिक स्टॉक अपडेट बाकी", "Weekly stock update due")
-                : t("ताज़ा साप्ताहिक स्टॉक अपडेट", "Weekly stock up to date")}
-            </span>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 items-start">
-            {medicalInfo.pharmacistPhotoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={medicalInfo.pharmacistPhotoUrl}
-                alt={medicalInfo.pharmacistName || "Pharmacist"}
-                className="w-20 h-20 rounded-2xl object-cover border border-teal-200 bg-white shrink-0"
-              />
-            )}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-teal-950 flex-1 w-full">
-              <div className="bg-white rounded-2xl p-3 border border-teal-100">
-                <div className="text-muted text-[11px]">{t("फ़ार्मासिस्ट का नाम", "Pharmacist Name")}</div>
-                <div className="font-bold mt-0.5">{medicalInfo.pharmacistName || t("दर्ज नहीं", "Not provided")}</div>
-              </div>
-              <div className="bg-white rounded-2xl p-3 border border-teal-100">
-                <div className="text-muted text-[11px]">{t("फ़ार्मासिस्ट रजिस्ट्रेशन नं.", "Pharmacist Reg. No.")}</div>
-                <div className="font-bold mt-0.5 font-mono">{medicalInfo.pharmacistRegNo || t("दर्ज नहीं", "Not provided")}</div>
-              </div>
-              <div className="bg-white rounded-2xl p-3 border border-teal-100">
-                <div className="text-muted text-[11px]">{t("लाइसेंस धारक / प्रकार", "Licence Holder / Type")}</div>
-                <div className="font-bold mt-0.5">
-                  {medicalInfo.licenceHolderName || shop.name}{" "}
-                  <span className="text-[10px] font-semibold text-teal-700">
-                    ({medicalInfo.pharmacyType === "hospital" ? t("अस्पताल फ़ार्मेसी", "Hospital") : t("रिटेल फ़ार्मेसी", "Retail")})
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {medicalInfo.hospitalPriceList && medicalInfo.hospitalPriceList.length > 0 && (
-            <div className="bg-white rounded-2xl border border-teal-100 p-3 space-y-2">
-              <div className="text-xs font-bold text-teal-950">
-                {t("अस्पताल फ़ार्मेसी मूल्य सूची — PTR (रिटेलर खरीद मूल्य) व PTC/MRP (ग्राहक मूल्य)", "Hospital Pharmacy Price List — PTR & PTC (MRP)")}
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-teal-100 text-muted">
-                    <tr>
-                      <th className="py-1.5 pr-3">{t("ब्रांड / जेनेरिक", "Brand / Generic")}</th>
-                      <th className="py-1.5 pr-3">{t("निर्माता", "Manufacturer")}</th>
-                      <th className="py-1.5 pr-3">{t("PTR ₹", "PTR ₹")}</th>
-                      <th className="py-1.5 pr-3">{t("PTC / MRP ₹", "PTC / MRP ₹")}</th>
-                      <th className="py-1.5">{t("स्टॉक", "Stock")}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-teal-50">
-                    {medicalInfo.hospitalPriceList.map((row, idx) => (
-                      <tr key={`${row.brandName}-${idx}`}>
-                        <td className="py-1.5 pr-3 font-medium">
-                          <div>{row.brandName}</div>
-                          <div className="text-[11px] text-muted">{row.genericName}</div>
-                        </td>
-                        <td className="py-1.5 pr-3">{row.manufacturer}</td>
-                        <td className="py-1.5 pr-3 font-mono">₹{row.ptr}</td>
-                        <td className="py-1.5 pr-3 font-mono font-bold">₹{row.mrp}</td>
-                        <td className="py-1.5">{row.inStock ? t("उपलब्ध", "In stock") : t("समाप्त", "Out")}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* Map + Licenses in clean 2-column footer section */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <section className={`${theme.cardCls} rounded-3xl border shadow-card overflow-hidden`}>
-          <div className="px-4 py-3 flex items-center justify-between border-b border-current/10">
-            <h2 className={`font-bold text-sm ${theme.titleCls}`}>{t("नक्शा", "Location Map")}</h2>
-            <a href={directionsUrl} target="_blank" rel="noreferrer" className={`text-xs ${theme.accentTextCls} font-semibold inline-flex items-center gap-1 hover:underline`}>
-              Google Maps <ExternalLink className="w-3 h-3" />
-            </a>
-          </div>
-          <iframe title={shop.name} src={osmEmbed} className="w-full h-56 border-0" loading="lazy" />
-        </section>
-
-        <section id="licences" className={`${theme.cardCls} rounded-3xl border shadow-card p-4 space-y-3`}>
-          <h2 className={`font-bold text-sm flex items-center gap-2 ${theme.titleCls}`}>
-            <ShieldCheck className="w-4 h-4 text-teal-600" />
-            {t("लाइसेंस और सर्टिफ़िकेट", "Licenses & Certificates")}
-          </h2>
-          {documents.length === 0 ? (
-            <p className={`text-xs ${theme.mutedCls}`}>
-              {t("दुकानदार ने अभी कोई पब्लिक दस्तावेज़ नहीं जोड़ा है।", "No public certificates added yet.")}
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {documents.map((doc) => (
-                <div key={doc.id} className="rounded-2xl border border-current/10 p-3 space-y-1 text-xs">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className={`font-bold ${theme.titleCls}`}>{getDocTypeLabelHi(doc.docType, doc.title)}</div>
-                    <span className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${doc.verified ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>
-                      <FileCheck2 className="w-3 h-3" />
-                      {lang === "hi" ? doc.statusLabelHi : doc.statusLabelEn}
-                    </span>
-                  </div>
-                  <div className={`font-mono text-[11px] ${theme.mutedCls}`}>{t("नंबर:", "No.:")} {doc.docNumber}</div>
-                  {doc.fileUrl && (
-                    <a href={doc.fileUrl} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 ${theme.accentTextCls} font-semibold hover:underline`}>
-                      {t("फ़ाइल देखें", "View file")} <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-          <p className={`text-[11px] ${theme.mutedCls}`}>
-            {t("सुरक्षा सूचना: आधार, PAN जैसे निजी नंबर कभी भी इस पब्लिक पेज पर नहीं दिखाए जाते।", "Privacy notice: Private IDs like Aadhaar and PAN are never shown on public pages.")}
-          </p>
-        </section>
-      </div>
-
-      {/* Category-configured public sections via PublicSection registry */}
+      {/* Category sections (doctors, facilities, fleet, offers...) */}
       <div className="space-y-4">
         {categoryConfig.publicPage.sections
           .filter((secId) => !["emergency_108_banner", "items", "licences", "map"].includes(secId))
@@ -864,70 +714,7 @@ function PublicShopInner() {
           })}
       </div>
 
-      {/* Mobile sticky bottom action bar */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-stone-200 px-3 py-2 flex items-center gap-2 shadow-lg">
-        {bookingAllowed && (
-          <button
-            type="button"
-            onClick={() => setBookingOpen(true)}
-            className="flex-1 min-h-[48px] rounded-xl bg-sky-700 text-white font-bold text-sm inline-flex items-center justify-center"
-          >
-            {categoryConfig.id === "health" ? "अपॉइंटमेंट बुक करें" : "बुक करें"}
-          </button>
-        )}
-        {(bookingAllowed
-          ? categoryConfig.publicPage.secondaryCtas.slice(0, 2)
-          : [categoryConfig.publicPage.primaryCta, ...categoryConfig.publicPage.secondaryCtas.slice(0, 2)]
-        ).map(
-          (cta, idx) => {
-            const resolvedCta = cta === "inquiry" && !canUseInquiryForm ? "call" : cta;
-            const isPrimary = !bookingAllowed && idx === 0;
-            const cls = isPrimary
-              ? "flex-1 min-h-[48px] rounded-xl bg-stone-900 text-white font-bold text-sm inline-flex items-center justify-center gap-1.5"
-              : "min-h-[48px] px-3.5 rounded-xl bg-stone-100 text-stone-900 font-semibold text-sm inline-flex items-center justify-center gap-1";
-
-            if (resolvedCta === "call") {
-              return (
-                <a key={`${cta}-${idx}`} href={`tel:${shop.phone}`} className={cls}>
-                  <Phone className="w-4 h-4" /> कॉल
-                </a>
-              );
-            }
-            if (resolvedCta === "whatsapp") {
-              return (
-                <a
-                  key={`${cta}-${idx}`}
-                  href={`https://wa.me/${shop.phone}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={cls}
-                >
-                  <MessageCircle className="w-4 h-4" /> WhatsApp
-                </a>
-              );
-            }
-            if (resolvedCta === "directions") {
-              return (
-                <a key={`${cta}-${idx}`} href={directionsUrl} target="_blank" rel="noreferrer" className={cls}>
-                  <MapPin className="w-4 h-4" /> रास्ता
-                </a>
-              );
-            }
-            if (resolvedCta === "inquiry") {
-              return (
-                <button key={`${cta}-${idx}`} type="button" onClick={() => setInquiryOpen(true)} className={cls}>
-                  पूछताछ
-                </button>
-              );
-            }
-            return (
-              <a key={`${cta}-${idx}`} href={`#`} className={cls}>
-                मेनू
-              </a>
-            );
-          }
-        )}
-      </div>
+      <MobileActionBar theme={theme} actions={barActions} />
 
       {/* Guardrailed Inquiry Modal */}
       {inquiryOpen && (
@@ -941,12 +728,12 @@ function PublicShopInner() {
             className="w-full max-w-md bg-white rounded-3xl p-5 space-y-3 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-stone-900">
+              <h3 className="text-lg font-bold text-slate-900">
                 {categoryConfig.id === "health"
                     ? "OPD / अपॉइंटमेंट पूछताछ"
                     : "सीधी पूछताछ भेजें"}
               </h3>
-              <button type="button" onClick={() => setInquiryOpen(false)} className="text-sm text-stone-500 font-semibold">
+              <button type="button" onClick={() => setInquiryOpen(false)} className="text-sm text-slate-500 font-semibold">
                 बंद करें
               </button>
             </div>
@@ -955,20 +742,20 @@ function PublicShopInner() {
               value={inqName}
               onChange={(e) => setInqName(e.target.value)}
               placeholder="आपका नाम *"
-              className="w-full min-h-[48px] px-3.5 rounded-xl border border-stone-300 text-base"
+              className="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 text-base"
             />
             <input
               required
               value={inqPhone}
               onChange={(e) => setInqPhone(e.target.value)}
               placeholder="मोबाइल नंबर *"
-              className="w-full min-h-[48px] px-3.5 rounded-xl border border-stone-300 text-base"
+              className="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 text-base"
             />
             <input
               value={inqTime}
               onChange={(e) => setInqTime(e.target.value)}
               placeholder="पसंदीदा समय (जैसे सुबह 11 बजे)"
-              className="w-full min-h-[48px] px-3.5 rounded-xl border border-stone-300 text-base"
+              className="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 text-base"
             />
             <textarea
               maxLength={200}
@@ -980,13 +767,13 @@ function PublicShopInner() {
                   ? "अतिरिक्त नोट (बीमारी या लक्षण न लिखें)"
                   : "संदेश (अधिकतम 200 अक्षर)"
               }
-              className="w-full p-3 rounded-xl border border-stone-300 text-base"
+              className="w-full p-3 rounded-xl border border-slate-300 text-base"
             />
             {inqMsg && <p className="text-sm font-semibold text-teal-800">{inqMsg}</p>}
             <button
               type="submit"
               disabled={inqBusy}
-              className="w-full min-h-[48px] rounded-xl bg-stone-900 text-white font-bold text-base"
+              className="w-full min-h-[48px] rounded-xl bg-slate-900 text-white font-bold text-base"
             >
               {inqBusy ? "भेजा जा रहा है..." : "पूछताछ भेजें"}
             </button>

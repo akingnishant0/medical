@@ -40,7 +40,7 @@ export function FlagsSection() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-stone-500">
+              <tr className="text-left text-slate-500">
                 <th className="py-1.5 font-semibold">फ़्लैग</th>
                 <th className="py-1.5 font-semibold">काम</th>
                 <th className="py-1.5 font-semibold">अभी</th>
@@ -48,7 +48,7 @@ export function FlagsSection() {
             </thead>
             <tbody>
               {(data?.flags || []).map((f) => (
-                <tr key={f.key} className="border-t border-stone-100">
+                <tr key={f.key} className="border-t border-slate-100">
                   <td className="py-2 pr-2 font-mono text-xs break-all">{f.key}</td>
                   <td className="py-2 pr-2">{f.labelHi}</td>
                   <td className="py-2">
@@ -99,17 +99,17 @@ export function ModerationSection({ notify, onOpenLegacyDocs }: { notify: (m: st
         </Card>
         <Card title="अनक्लेम्ड लिस्टिंग">
           <p className="text-2xl font-bold">{data?.unclaimedListings ?? "—"}</p>
-          <p className="text-xs text-stone-500">क्लेम की कतार अभी कोड में नहीं है।</p>
+          <p className="text-xs text-slate-500">क्लेम की कतार अभी कोड में नहीं है।</p>
         </Card>
       </div>
       <Card title="रिव्यू">
-        <ul className="divide-y divide-stone-100">
+        <ul className="divide-y divide-slate-100">
           {(data?.reviews || []).map((r) => (
             <li key={r.id} className="py-2.5 flex flex-wrap items-start gap-2">
               <div className="flex-1 min-w-[180px]">
                 <p className="font-semibold">{r.shopName} • {"★".repeat(r.rating)}</p>
-                {r.comment && <p className="text-sm text-stone-700 break-words">{r.comment}</p>}
-                <p className="text-xs text-stone-500">{dateHi(r.createdAt)}</p>
+                {r.comment && <p className="text-sm text-slate-700 break-words">{r.comment}</p>}
+                <p className="text-xs text-slate-500">{dateHi(r.createdAt)}</p>
               </div>
               {r.hidden && <Pill tone="warn">छिपा</Pill>}
               <button type="button" className={r.hidden ? btn : btnDanger} onClick={() => setPending({ id: r.id, hide: !r.hidden })}>
@@ -117,7 +117,7 @@ export function ModerationSection({ notify, onOpenLegacyDocs }: { notify: (m: st
               </button>
             </li>
           ))}
-          {data && data.reviews.length === 0 && <li className="py-2.5 text-sm text-stone-500">अभी कोई रिव्यू नहीं।</li>}
+          {data && data.reviews.length === 0 && <li className="py-2.5 text-sm text-slate-500">अभी कोई रिव्यू नहीं।</li>}
         </ul>
       </Card>
       <Card title="बुकिंग (पिछले 14 दिन, सिर्फ़ गिनती)">
@@ -125,7 +125,7 @@ export function ModerationSection({ notify, onOpenLegacyDocs }: { notify: (m: st
           {(data?.bookingsByDay || []).map((b) => (
             <li key={`${b.day}-${b.categoryId}`}>{dateHi(b.day)} • {b.categoryId}: {b.count}</li>
           ))}
-          {data && data.bookingsByDay.length === 0 && <li className="text-stone-500">कोई बुकिंग नहीं।</li>}
+          {data && data.bookingsByDay.length === 0 && <li className="text-slate-500">कोई बुकिंग नहीं।</li>}
         </ul>
         <details>
           <summary className="cursor-pointer text-sm font-semibold">हाल की बुकिंग (फ़ोन छिपा हुआ)</summary>
@@ -137,7 +137,7 @@ export function ModerationSection({ notify, onOpenLegacyDocs }: { notify: (m: st
         </details>
       </Card>
       <Card title="अभी बाकी कतारें">
-        <ul className="text-sm list-disc pl-5 space-y-1 text-stone-600">
+        <ul className="text-sm list-disc pl-5 space-y-1 text-slate-600">
           {Object.values(data?.todo || {}).map((t) => (
             <li key={t}>{t.replace(/^TODO:\s*/, "")}</li>
           ))}
@@ -183,11 +183,11 @@ export function IntegrationsSection({ canEdit, notify }: { canEdit: boolean; not
   return (
     <div className="space-y-4">
       <Card title="इंटीग्रेशन (API keys और टोकन कभी नहीं दिखते)">
-        <ul className="divide-y divide-stone-100">
+        <ul className="divide-y divide-slate-100">
           {(data?.rows || []).map((r) => (
             <li key={r.shopId} className="py-3 space-y-2">
               <p className="font-semibold">{r.shopName}</p>
-              <p className="text-xs text-stone-600">
+              <p className="text-xs text-slate-600">
                 WhatsApp: {WA[r.whatsappStatus]} • आख़िरी संदेश {dateHi(r.whatsappLastInboundAt)} • चालू API keys {r.activeApiKeys} • वेबहुक फ़ेल {r.webhookFailures}
               </p>
               {canEdit && (
@@ -202,7 +202,7 @@ export function IntegrationsSection({ canEdit, notify }: { canEdit: boolean; not
               )}
             </li>
           ))}
-          {data && data.rows.length === 0 && <li className="py-3 text-sm text-stone-500">किसी दुकान ने अभी API या WhatsApp नहीं जोड़ा।</li>}
+          {data && data.rows.length === 0 && <li className="py-3 text-sm text-slate-500">किसी दुकान ने अभी API या WhatsApp नहीं जोड़ा।</li>}
         </ul>
       </Card>
       {pending && (
@@ -227,7 +227,7 @@ export function LeadsSection() {
         {(data?.cells || []).map((c) => (
           <li key={`${c.categoryId}-${c.stage}`}>{c.categoryId} • {c.stage}: {c.count}</li>
         ))}
-        {data && data.cells.length === 0 && <li className="text-stone-500">अभी कोई लीड नहीं।</li>}
+        {data && data.cells.length === 0 && <li className="text-slate-500">अभी कोई लीड नहीं।</li>}
       </ul>
     </Card>
   );

@@ -38,7 +38,7 @@ export const healthConfig: CategoryConfig = {
   labelEn: "Hospital & Clinic",
   emoji: "🏥",
   group: "health",
-  defaultTheme: "medical",
+  defaultTheme: "clinic",
   aliases: [
     "health",
     "hospital",

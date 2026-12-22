@@ -367,6 +367,8 @@ export interface Wholesaler {
   deletedAt?: string | null;
   /** Drug licence, GSTIN and photos. Shown publicly only after an admin verifies them. */
   compliance?: WholesalerCompliance;
+  /** Public page template id (see src/lib/shop-themes.ts). Null = default. */
+  uiTheme?: string | null;
 }
 
 export type WholesalerComplianceStatus = "not_submitted" | "submitted" | "verified" | "rejected";

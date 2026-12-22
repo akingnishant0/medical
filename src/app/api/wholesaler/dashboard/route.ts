@@ -8,7 +8,9 @@ import {
   updateWholesalerComplianceRepo,
   updateWholesalerDeliveryRepo,
   updateWholesalerLocationRepo,
+  updateWholesalerUiThemeRepo,
 } from "@/lib/repo";
+import { SHOP_THEME_IDS, normalizeTemplateId } from "@/lib/shop-themes";
 import {
   emptyWholesalerCompliance,
   missingComplianceItems,
@@ -42,6 +44,7 @@ export async function GET(req: NextRequest) {
     minOrder: w.minOrder ?? 0,
     delivers: w.delivers ?? true,
     publicShopUrl: `/w/${w.id}`,
+    uiTheme: normalizeTemplateId(w.uiTheme, "wholesaler"),
     qrUrl: `/api/wholesaler/qr`,
   };
 
@@ -140,6 +143,11 @@ const updateDeliverySchema = z.object({
   delivers: z.boolean(),
 });
 
+const updateUiThemeSchema = z.object({
+  action: z.literal("update_ui_theme"),
+  uiTheme: z.enum(SHOP_THEME_IDS),
+});
+
 const optText = (max: number) => z.string().max(max).nullable().optional();
 const saveComplianceSchema = z.object({
   action: z.literal("save_compliance"),
@@ -213,6 +221,19 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) return NextResponse.json({ error: "सही विकल्प चुनें।" }, { status: 400 });
     await updateWholesalerDeliveryRepo(auth.wholesaler.id, parsed.data.delivers);
     return NextResponse.json({ ok: true, delivers: parsed.data.delivers });
+  }
+
+  if (body.action === "update_ui_theme") {
+    const parsed = updateUiThemeSchema.safeParse(body);
+    if (!parsed.success) return NextResponse.json({ error: "सही डिज़ाइन चुनें।" }, { status: 400 });
+    const saved = await updateWholesalerUiThemeRepo(auth.wholesaler.id, parsed.data.uiTheme);
+    if (!saved) {
+      return NextResponse.json(
+        { error: "डिज़ाइन अभी सेव नहीं हो सकता। Supabase में wholesaler_ui_theme वाली SQL फ़ाइल चलानी है।" },
+        { status: 503 }
+      );
+    }
+    return NextResponse.json({ ok: true, uiTheme: parsed.data.uiTheme });
   }
 
   const state = getStore();

@@ -75,12 +75,12 @@ export function ModulesSection({
       {data && (
         <Card title={`${data.shopName}: मॉड्यूल`}>
           {!canEdit && <Pill tone="warn">मॉड्यूल सिर्फ़ मालिक बदल सकते हैं</Pill>}
-          <ul className="divide-y divide-stone-100">
+          <ul className="divide-y divide-slate-100">
             {data.modules.map((m) => (
               <li key={m.moduleId} className="py-2.5 flex flex-wrap items-center gap-2">
                 <span className="flex-1 min-w-[140px] font-semibold">{m.moduleId}</span>
                 <Pill tone={m.status === "on" ? "good" : m.status === "locked" ? "warn" : "neutral"}>{STATUS_HI[m.status]}</Pill>
-                <span className="text-xs text-stone-500">
+                <span className="text-xs text-slate-500">
                   क्यों: {REASON_HI[m.reason]}
                   {m.adminReason ? ` (${m.adminReason})` : ""}
                 </span>

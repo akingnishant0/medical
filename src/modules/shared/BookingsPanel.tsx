@@ -98,9 +98,9 @@ export function BookingsPanel({ shop, categoryConfig, onUpdateProfile, onToast }
   return (
     <div className="space-y-4">
       {/* Header + Controls */}
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-stone-900">
+          <h2 className="text-lg font-bold text-slate-900">
             {isLab ? "🧪 सैंपल कलेक्शन" : categoryConfig.bookingSpec?.dashboardLabelHi || "बुकिंग"}
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -108,7 +108,7 @@ export function BookingsPanel({ shop, categoryConfig, onUpdateProfile, onToast }
               type="button"
               onClick={() => onUpdateProfile({ bookingEnabled: !bookingEnabled })}
               className={`min-h-[44px] px-3.5 rounded-xl text-sm font-bold ${
-                bookingEnabled ? "bg-emerald-600 text-white" : "bg-stone-200 text-stone-800"
+                bookingEnabled ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-800"
               }`}
             >
               {bookingEnabled ? "ऑनलाइन बुकिंग चालू ✓" : "ऑनलाइन बुकिंग बंद"}
@@ -117,7 +117,7 @@ export function BookingsPanel({ shop, categoryConfig, onUpdateProfile, onToast }
               type="button"
               onClick={() => onUpdateProfile({ bookingPausedToday: !bookingPausedToday })}
               className={`min-h-[44px] px-3.5 rounded-xl text-sm font-bold ${
-                bookingPausedToday ? "bg-red-600 text-white" : "bg-stone-100 text-stone-800"
+                bookingPausedToday ? "bg-red-600 text-white" : "bg-slate-100 text-slate-800"
               }`}
             >
               {bookingPausedToday ? "आज बुकिंग बंद है" : "आज बुकिंग बंद करें"}
@@ -139,7 +139,7 @@ export function BookingsPanel({ shop, categoryConfig, onUpdateProfile, onToast }
               type="button"
               onClick={() => setView(t.id)}
               className={`min-h-[44px] px-4 rounded-xl text-sm font-bold ${
-                view === t.id ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-700"
+                view === t.id ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"
               }`}
             >
               {t.label}
@@ -149,11 +149,11 @@ export function BookingsPanel({ shop, categoryConfig, onUpdateProfile, onToast }
       </div>
 
       {isLab && (
-        <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2.5">
-          <p className="text-sm font-bold text-stone-900">कलेक्शन समय विंडो (Collection Windows)</p>
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+          <p className="text-sm font-bold text-slate-900">कलेक्शन समय विंडो (Collection Windows)</p>
           <div className="space-y-1.5">
             {windows.map((w, idx) => (
-              <div key={idx} className="flex items-center justify-between text-xs bg-stone-50 px-3 py-2 rounded-xl">
+              <div key={idx} className="flex items-center justify-between text-xs bg-slate-50 px-3 py-2 rounded-xl">
                 <span className="font-semibold">
                   {w.label} ({w.start}–{w.end})
                 </span>
@@ -176,19 +176,19 @@ export function BookingsPanel({ shop, categoryConfig, onUpdateProfile, onToast }
               value={newWinLabel}
               onChange={(e) => setNewWinLabel(e.target.value)}
               placeholder="लेबल (जैसे सुबह 7–10)"
-              className="min-h-[40px] rounded-xl border border-stone-300 px-3 text-xs"
+              className="min-h-[40px] rounded-xl border border-slate-300 px-3 text-xs"
             />
             <input
               type="time"
               value={newWinStart}
               onChange={(e) => setNewWinStart(e.target.value)}
-              className="min-h-[40px] rounded-xl border border-stone-300 px-3 text-xs"
+              className="min-h-[40px] rounded-xl border border-slate-300 px-3 text-xs"
             />
             <input
               type="time"
               value={newWinEnd}
               onChange={(e) => setNewWinEnd(e.target.value)}
-              className="min-h-[40px] rounded-xl border border-stone-300 px-3 text-xs"
+              className="min-h-[40px] rounded-xl border border-slate-300 px-3 text-xs"
             />
             <button
               type="button"
@@ -199,7 +199,7 @@ export function BookingsPanel({ shop, categoryConfig, onUpdateProfile, onToast }
                 setNewWinLabel("");
                 void onUpdateProfile({ windows: next });
               }}
-              className="min-h-[40px] rounded-xl bg-stone-900 text-white text-xs font-bold"
+              className="min-h-[40px] rounded-xl bg-slate-900 text-white text-xs font-bold"
             >
               + विंडो जोड़ें
             </button>
@@ -224,32 +224,32 @@ export function BookingsPanel({ shop, categoryConfig, onUpdateProfile, onToast }
       {loading ? (
         <div className="space-y-2.5">
           {[1, 2].map((n) => (
-            <div key={n} className="h-28 rounded-2xl bg-stone-100 animate-pulse" />
+            <div key={n} className="h-28 rounded-2xl bg-slate-100 animate-pulse" />
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-stone-200 p-6 text-center space-y-1.5">
-          <p className="text-base font-semibold text-stone-800">इस टैब में कोई बुकिंग नहीं है</p>
-          <p className="text-sm text-stone-500">जब ग्राहक नया समय बुक करेंगे, तो वह यहाँ दिखेगा।</p>
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-1.5">
+          <p className="text-base font-semibold text-slate-800">इस टैब में कोई बुकिंग नहीं है</p>
+          <p className="text-sm text-slate-500">जब ग्राहक नया समय बुक करेंगे, तो वह यहाँ दिखेगा।</p>
         </div>
       ) : (
         <div className="space-y-3">
           {bookings.map((b) => (
-            <div key={b.id} className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
+            <div key={b.id} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-base font-bold text-stone-900">{b.contactName}</p>
-                  <p className="text-sm text-stone-600">
+                  <p className="text-base font-bold text-slate-900">{b.contactName}</p>
+                  <p className="text-sm text-slate-600">
                     {b.resourceNameSnapshot ? `${b.resourceNameSnapshot} • ` : ""}
                     {b.bookingDate || ""} {b.slotStart || b.windowLabel || ""}
                   </p>
                   {b.locality && (
-                    <p className="text-xs text-stone-500 mt-0.5">
+                    <p className="text-xs text-slate-500 mt-0.5">
                       📍 {b.locality} {b.landmark ? `(${b.landmark})` : ""}
                     </p>
                   )}
                 </div>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-stone-100 text-stone-800">
+                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-800">
                   {STATUS_LABEL_HI[b.status] || b.status}
                 </span>
               </div>
@@ -265,7 +265,7 @@ export function BookingsPanel({ shop, categoryConfig, onUpdateProfile, onToast }
                   <button
                     type="button"
                     onClick={() => act(b.id, "confirm")}
-                    className="min-h-[48px] px-4 rounded-xl bg-stone-900 text-white font-bold text-sm inline-flex items-center gap-1.5"
+                    className="min-h-[48px] px-4 rounded-xl bg-slate-900 text-white font-bold text-sm inline-flex items-center gap-1.5"
                   >
                     <CheckCircle2 className="w-4 h-4" /> पक्का करें
                   </button>
@@ -291,7 +291,7 @@ export function BookingsPanel({ shop, categoryConfig, onUpdateProfile, onToast }
                     <button
                       type="button"
                       onClick={() => act(b.id, "no_show")}
-                      className="min-h-[48px] px-4 rounded-xl bg-stone-100 text-stone-700 font-bold text-sm inline-flex items-center gap-1.5"
+                      className="min-h-[48px] px-4 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm inline-flex items-center gap-1.5"
                     >
                       <Clock className="w-4 h-4" /> नहीं आए
                     </button>

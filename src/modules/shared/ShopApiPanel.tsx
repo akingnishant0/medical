@@ -52,12 +52,12 @@ export function ShopApiPanel({ shop, onUpdateProfile, onToast, saving }: ModuleP
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
-        <h2 className="text-lg font-bold text-[#0B2454]">🔑 Shop API Keys</h2>
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+        <h2 className="text-lg font-bold text-[#0A5A72]">🔑 Shop API Keys</h2>
         {newRawKey && (
           <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs space-y-1">
             <p className="font-bold text-amber-950">यह API Key केवल एक बार दिख रही है — सुरक्षित सहेजें:</p>
-            <code className="block break-all font-mono font-bold text-stone-900">{newRawKey}</code>
+            <code className="block break-all font-mono font-bold text-slate-900">{newRawKey}</code>
           </div>
         )}
         <div className="flex gap-2">
@@ -65,7 +65,7 @@ export function ShopApiPanel({ shop, onUpdateProfile, onToast, saving }: ModuleP
             value={keyName}
             onChange={(e) => setKeyName(e.target.value)}
             placeholder="Key नाम (जैसे CRM Sync)"
-            className="flex-1 min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm"
+            className="flex-1 min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
           />
           <button
             type="button"
@@ -86,7 +86,7 @@ export function ShopApiPanel({ shop, onUpdateProfile, onToast, saving }: ModuleP
                 await load();
               }
             }}
-            className="min-h-[42px] px-4 rounded-xl bg-[#0B2454] text-white text-xs font-bold cursor-pointer"
+            className="min-h-[42px] px-4 rounded-xl bg-[#0A5A72] text-white text-xs font-bold cursor-pointer"
           >
             + नई Key बनाएँ
           </button>
@@ -94,12 +94,12 @@ export function ShopApiPanel({ shop, onUpdateProfile, onToast, saving }: ModuleP
 
         <div className="space-y-2">
           {keys.map((k) => (
-            <div key={k.id} className="p-3 rounded-xl border border-stone-200 flex items-center justify-between text-xs">
+            <div key={k.id} className="p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
               <div>
                 <p className="font-bold">
                   {k.name} (dyk_{k.prefix}••••)
                 </p>
-                <p className="text-stone-500">
+                <p className="text-slate-500">
                   {k.scopes.join(", ")} • {k.revokedAt ? "रद्द" : k.lastUsedAt ? `अंतिम उपयोग: ${k.lastUsedAt.slice(0, 16)}` : "अभी उपयोग नहीं"}
                 </p>
               </div>
@@ -120,8 +120,8 @@ export function ShopApiPanel({ shop, onUpdateProfile, onToast, saving }: ModuleP
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
-        <h3 className="text-base font-bold text-[#0B2454]">🪝 Webhooks (HTTPS)</h3>
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+        <h3 className="text-base font-bold text-[#0A5A72]">🪝 Webhooks (HTTPS)</h3>
         {newWhSecret && (
           <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs">
             <p className="font-bold">HMAC Secret (केवल एक बार):</p>
@@ -133,7 +133,7 @@ export function ShopApiPanel({ shop, onUpdateProfile, onToast, saving }: ModuleP
             value={whUrl}
             onChange={(e) => setWhUrl(e.target.value)}
             placeholder="https://example.com/webhook"
-            className="flex-1 min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm"
+            className="flex-1 min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
           />
           <button
             type="button"
@@ -154,14 +154,14 @@ export function ShopApiPanel({ shop, onUpdateProfile, onToast, saving }: ModuleP
                 await load();
               }
             }}
-            className="min-h-[42px] px-4 rounded-xl bg-[#16B83A] text-white text-xs font-bold cursor-pointer"
+            className="min-h-[42px] px-4 rounded-xl bg-[#0FA67A] text-white text-xs font-bold cursor-pointer"
           >
             + जोड़ें
           </button>
         </div>
 
         {webhooks.map((w) => (
-          <div key={w.id} className="p-2.5 rounded-xl border border-stone-200 flex justify-between text-xs">
+          <div key={w.id} className="p-2.5 rounded-xl border border-slate-200 flex justify-between text-xs">
             <span className="truncate">{w.url}</span>
             <button
               type="button"
@@ -177,7 +177,7 @@ export function ShopApiPanel({ shop, onUpdateProfile, onToast, saving }: ModuleP
         ))}
 
         {deliveries.length > 0 && (
-          <div className="text-[11px] text-stone-600 space-y-1 pt-2 border-t border-stone-100">
+          <div className="text-[11px] text-slate-600 space-y-1 pt-2 border-t border-slate-100">
             <p className="font-bold">हाल की डिलीवरी:</p>
             {deliveries.slice(0, 5).map((d) => (
               <p key={d.id}>
@@ -188,11 +188,11 @@ export function ShopApiPanel({ shop, onUpdateProfile, onToast, saving }: ModuleP
         )}
       </div>
 
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-bold text-[#0B2454]">🧾 Marg ERP — GST Billing व स्टॉक सिंक</h3>
-            <p className="text-xs text-stone-600">
+            <h3 className="text-base font-bold text-[#0A5A72]">🧾 Marg ERP — GST Billing व स्टॉक सिंक</h3>
+            <p className="text-xs text-slate-600">
               अपने Marg ERP GST Billing सॉफ़्टवेयर को ऊपर दी गई Shop API Key से जोड़ें — स्टॉक पुश और GST बिल CSV/JSON एक्सपोर्ट दोनों उपलब्ध हैं।
             </p>
           </div>
@@ -202,31 +202,31 @@ export function ShopApiPanel({ shop, onUpdateProfile, onToast, saving }: ModuleP
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">Marg Company Code</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Marg Company Code</label>
             <input
               value={margCompany}
               onChange={(e) => setMargCompany(e.target.value)}
               placeholder="जैसे: MARG01"
-              className="w-full min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm"
+              className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">Branch Code</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Branch Code</label>
             <input
               value={margBranch}
               onChange={(e) => setMargBranch(e.target.value)}
               placeholder="जैसे: MAIN"
-              className="w-full min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm"
+              className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">GSTIN (वैकल्पिक)</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">GSTIN (वैकल्पिक)</label>
             <input
               value={margGstin}
               onChange={(e) => setMargGstin(e.target.value.toUpperCase())}
               placeholder="09AAAAA0000A1Z5"
               maxLength={15}
-              className="w-full min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm font-mono"
+              className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm font-mono"
             />
           </div>
         </div>
@@ -243,13 +243,13 @@ export function ShopApiPanel({ shop, onUpdateProfile, onToast, saving }: ModuleP
             });
             if (ok) onToast("Marg ERP कॉन्फ़िगरेशन सेव हो गया!", "success");
           }}
-          className="min-h-[42px] px-4 rounded-xl bg-[#0B2454] hover:bg-[#071838] text-white text-xs font-bold cursor-pointer"
+          className="min-h-[42px] px-4 rounded-xl bg-[#0A5A72] hover:bg-[#074457] text-white text-xs font-bold cursor-pointer"
         >
           {saving ? "सेव हो रहा है..." : "Marg ERP सेटिंग सेव करें"}
         </button>
       </div>
 
-      <div className="bg-stone-900 text-stone-100 rounded-2xl p-4 text-xs font-mono space-y-1 overflow-x-auto">
+      <div className="bg-slate-900 text-slate-100 rounded-2xl p-4 text-xs font-mono space-y-1 overflow-x-auto">
         <p className="font-bold text-emerald-300"># cURL उदाहरण (Marg ERP / CRM Sync)</p>
         <p>curl -H &quot;x-api-key: YOUR_KEY&quot; https://your-domain/api/v1/bills?format=csv</p>
         <p>curl -X POST -H &quot;x-api-key: YOUR_KEY&quot; -H &quot;Content-Type: application/json&quot; -d &apos;&#123;&quot;items&quot;:[&#123;&quot;itemName&quot;:&quot;Dolo 650&quot;,&quot;qty&quot;:20,&quot;rate&quot;:30&#125;]&#125;&apos; https://your-domain/api/v1/stock</p>

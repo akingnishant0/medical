@@ -55,7 +55,7 @@ export function DashboardShell({
   return (
     <div
       style={categoryConfig.accent.cssVars as React.CSSProperties}
-      className="min-h-screen bg-stone-50 text-stone-900 pb-24 lg:pb-8 text-[16px]"
+      className="min-h-screen bg-slate-50 text-slate-900 pb-24 lg:pb-8 text-[16px]"
     >
       {/* Toast banner */}
       {toast && (
@@ -98,7 +98,7 @@ export function DashboardShell({
             <button
               type="button"
               onClick={onOpenQr}
-              className="min-h-[48px] px-3.5 rounded-xl bg-white/95 text-stone-900 text-sm font-bold inline-flex items-center gap-1.5 shadow-xs"
+              className="min-h-[48px] px-3.5 rounded-xl bg-white/95 text-slate-900 text-sm font-bold inline-flex items-center gap-1.5 shadow-xs"
             >
               <QrCode className="w-4 h-4" /> QR
             </button>
@@ -124,7 +124,7 @@ export function DashboardShell({
 
       {/* Desktop sidebar + Main content */}
       <div className="lg:grid lg:grid-cols-[240px_1fr] lg:gap-5 items-start">
-        <aside className="hidden lg:flex flex-col gap-1.5 bg-white rounded-3xl border border-stone-200 p-3 sticky top-4">
+        <aside className="hidden lg:flex flex-col gap-1.5 bg-white rounded-3xl border border-slate-200 p-3 sticky top-4">
           {modules.map((mod) => {
             const Icon = mod.icon;
             const active = activeModule === mod.id;
@@ -142,7 +142,7 @@ export function DashboardShell({
                     : undefined
                 }
                 className={`min-h-[48px] px-3.5 rounded-2xl text-left flex items-center gap-3 text-[15px] font-semibold transition ${
-                  active ? "shadow-xs" : "text-stone-700 hover:bg-stone-100"
+                  active ? "shadow-xs" : "text-slate-700 hover:bg-slate-100"
                 }`}
               >
                 <Icon className="w-5 h-5 shrink-0" />
@@ -158,7 +158,7 @@ export function DashboardShell({
       {/* Mobile Bottom Nav (< 1024px): 4 items (आज, first 2 modules, और) */}
       <nav
         aria-label="मोबाइल नेविगेशन"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-stone-200 px-2 py-1.5 grid grid-cols-4 gap-1 shadow-lg"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 gap-1 shadow-lg"
       >
         {aajMod && (
           <button
@@ -169,7 +169,7 @@ export function DashboardShell({
                 ? { color: categoryConfig.accent.text, backgroundColor: categoryConfig.accent.soft }
                 : undefined
             }
-            className="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-stone-700"
+            className="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-slate-700"
           >
             <aajMod.icon className="w-5 h-5" />
             <span>{aajMod.labelHi}</span>
@@ -190,7 +190,7 @@ export function DashboardShell({
                   ? { color: categoryConfig.accent.text, backgroundColor: categoryConfig.accent.soft }
                   : undefined
               }
-              className="relative min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-stone-700"
+              className="relative min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-slate-700"
             >
               <Icon className="w-5 h-5" />
               <span className="truncate max-w-full px-1">{mod.labelHi}</span>
@@ -206,7 +206,7 @@ export function DashboardShell({
         <button
           type="button"
           onClick={() => setMoreOpen(true)}
-          className="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-stone-700"
+          className="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-slate-700"
         >
           <MoreHorizontal className="w-5 h-5" />
           <span>और ({bottomMore.length})</span>
@@ -221,11 +221,11 @@ export function DashboardShell({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-stone-900">सभी विकल्प</h3>
+              <h3 className="text-base font-bold text-slate-900">सभी विकल्प</h3>
               <button
                 type="button"
                 onClick={() => setMoreOpen(false)}
-                className="min-h-[48px] min-w-[48px] flex items-center justify-center rounded-xl bg-stone-100"
+                className="min-h-[48px] min-w-[48px] flex items-center justify-center rounded-xl bg-slate-100"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -247,7 +247,7 @@ export function DashboardShell({
                         ? { color: categoryConfig.accent.text, backgroundColor: categoryConfig.accent.soft }
                         : undefined
                     }
-                    className="min-h-[48px] px-3 rounded-2xl border border-stone-200 flex items-center gap-2.5 text-sm font-semibold text-stone-800 text-left"
+                    className="min-h-[48px] px-3 rounded-2xl border border-slate-200 flex items-center gap-2.5 text-sm font-semibold text-slate-800 text-left"
                   >
                     <Icon className="w-4 h-4 shrink-0" />
                     <span className="truncate">{mod.labelHi}</span>

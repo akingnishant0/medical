@@ -38,7 +38,7 @@ export default function PrivacyPage() {
           <Shield className="w-6 h-6" />
           <h1 className="text-xl font-bold">{t("गोपनीयता व डेटा सुरक्षा (DPDP Act)", "Privacy & Data Protection (DPDP Act)")}</h1>
         </div>
-        <ul className="text-sm text-stone-700 space-y-2 list-disc list-inside leading-relaxed">
+        <ul className="text-sm text-slate-700 space-y-2 list-disc list-inside leading-relaxed">
           <li>{t("हर ग्राहक, दुकानदार और थोक व्यापारी से स्पष्ट सहमति ली जाती है और समय दर्ज किया जाता है।", "Explicit consent is collected and timestamped for buyers, shopkeepers, and wholesalers.")}</li>
           <li>{t("ग्राहक की सटीक लोकेशन केवल लाइव खोज के लिए उपयोग होती है; लॉग में केवल मोटा इलाका / ग्रिड सेल रहता है।", "Precise location is only used for live search; logs store coarse area/grid cell only.")}</li>
           <li>{t("किसी दुकान की बिक्री, स्टॉक संख्या और उधार खाता कभी भी दूसरी दुकान या थोक व्यापारी को नहीं दिखता।", "A shop's sales, exact stock counts, and khata are never visible to other shops or wholesalers.")}</li>
@@ -51,14 +51,14 @@ export default function PrivacyPage() {
           <Trash2 className="w-5 h-5" />
           <h2 className="font-bold text-base">{t("मेरा डेटा हटाएँ (Delete My Data)", "Delete My Data")}</h2>
         </div>
-        <p className="text-xs text-stone-600">
+        <p className="text-xs text-slate-600">
           {t(
             "दुकानदार/थोक व्यापारी WhatsApp पर भी 'मेरा डेटा हटाओ' लिखकर डेटा हटा सकते हैं।",
             "Shopkeepers/wholesalers can also send 'delete my data' / 'मेरा डेटा हटाओ' on WhatsApp."
           )}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-          <select value={userType} onChange={(e) => setUserType(e.target.value as typeof userType)} className="rounded-xl border border-stone-300 px-3 py-2">
+          <select value={userType} onChange={(e) => setUserType(e.target.value as typeof userType)} className="rounded-xl border border-slate-300 px-3 py-2">
             <option value="buyer">{t("ग्राहक (Buyer)", "Buyer")}</option>
             <option value="shopkeeper">{t("दुकानदार (Shopkeeper)", "Shopkeeper")}</option>
             <option value="wholesaler">{t("थोक व्यापारी (Wholesaler)", "Wholesaler")}</option>
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
             placeholder={t("फ़ोन नंबर या आईडी", "Phone number or ID")}
-            className="rounded-xl border border-stone-300 px-3 py-2"
+            className="rounded-xl border border-slate-300 px-3 py-2"
             required
           />
         </div>
