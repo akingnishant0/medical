@@ -1,0 +1,229 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { MapPin, Phone, MessageCircle, Navigation, ShieldCheck, Star } from "lucide-react";
+import { getCategoryConfig } from "@/config/categories";
+
+export interface ShopCardPropsData {
+  id: string;
+  slug?: string;
+  name: string;
+  category: string;
+  categoryId?: string;
+  area: string;
+  address?: string;
+  phone?: string;
+  photoUrl?: string | null;
+  openingHours?: string;
+  openNow?: boolean;
+  homeDelivery?: boolean;
+  distanceKm?: number;
+  verifiedDocsCount?: number;
+  verified?: boolean;
+  rating?: number | null;
+  reviewsCount?: number;
+  unclaimed?: boolean;
+  isWholesaler?: boolean;
+  href?: string;
+  createdAt?: string;
+  location?: { lat: number; lng: number } | null;
+}
+
+export function formatIstHoursChip(
+  openingHours?: string,
+  nowUtc = new Date()
+): { label: string; open: boolean } {
+  const raw = (openingHours || "").trim();
+  if (!raw || raw === "00:00-23:59" || /24\s*[x*×/]?\s*7|24\s*घंटे/i.test(raw)) {
+    return { label: raw ? "24 घंटे खुला" : "समय उपलब्ध नहीं", open: Boolean(raw) };
+  }
+  const m = raw.match(/^(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})$/);
+  if (!m) {
+    return { label: raw, open: true };
+  }
+  const openMin = Number(m[1]) * 60 + Number(m[2]);
+  const closeMin = Number(m[3]) * 60 + Number(m[4]);
+
+  // Convert UTC to Asia/Kolkata (+05:30)
+  const istMs = nowUtc.getTime() + 330 * 60 * 1000;
+  const ist = new Date(istMs);
+  const curMin = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+
+  const fmtTime = (h: number, min: number) => {
+    const period = h >= 12 ? (h >= 20 ? "रात" : h >= 16 ? "शाम" : "दोपहर") : "सुबह";
+    const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+    return `${period} ${h12}${min ? `:${String(min).padStart(2, "0")}` : ""}`;
+  };
+
+  const isOpen =
+    closeMin > openMin
+      ? curMin >= openMin && curMin < closeMin
+      : curMin >= openMin || curMin < closeMin;
+
+  if (isOpen) {
+    return { label: `अभी खुली, ${fmtTime(Number(m[3]), Number(m[4]))} तक`, open: true };
+  }
+  return { label: `बंद, ${fmtTime(Number(m[1]), Number(m[2]))} बजे खुलेगी`, open: false };
+}
+
+export function isShopNew(createdAt?: string, nowMs = Date.now()): boolean {
+  if (!createdAt) return false;
+  const ts = new Date(createdAt).getTime();
+  if (!Number.isFinite(ts)) return false;
+  return nowMs - ts < 30 * 86_400_000;
+}
+
+export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
+  const cfg = getCategoryConfig(shop.categoryId || shop.category, shop.name);
+  const status = formatIstHoursChip(shop.openingHours);
+  const docsCount = shop.verifiedDocsCount ?? (shop.verified ? 1 : 0);
+  const isNew = isShopNew(shop.createdAt);
+  const showStars =
+    typeof shop.reviewsCount === "number" && shop.reviewsCount >= 3 && shop.rating !== null && shop.rating !== undefined;
+  const cleanPhone = (shop.phone || "").replace(/\D/g, "");
+  const mapUrl = shop.location
+    ? `https://www.google.com/maps/search/?api=1&query=${shop.location.lat},${shop.location.lng}`
+    : shop.address || shop.area
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.name} ${shop.address || shop.area}`)}`
+      : null;
+
+  const cardHref = shop.href
+    ? shop.href
+    : shop.unclaimed
+      ? `/vendor?claim=${encodeURIComponent(shop.name)}`
+      : `/s/${shop.slug || shop.id}`;
+
+  return (
+    <article className="bg-[var(--surface)] rounded-[var(--radius-card)] border border-[var(--border)] shadow-[var(--shadow-card)] p-4 space-y-3 hover:border-[var(--navy)]/30 transition-colors">
+      <Link href={cardHref} className="block space-y-3 group">
+        <div className="flex items-start gap-3">
+          {shop.photoUrl ? (
+            <div className="relative w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-[var(--border)]">
+              <Image
+                src={shop.photoUrl}
+                alt={shop.name}
+                fill
+                sizes="56px"
+                className="object-cover"
+              />
+            </div>
+          ) : (
+            <div
+              className="w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center text-xl font-bold bg-[var(--navy-soft)] text-[var(--navy)] border border-[var(--border)]"
+              aria-hidden
+            >
+              {shop.name.trim().charAt(0).toUpperCase() || cfg.emoji}
+            </div>
+          )}
+
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <span
+                translate="no"
+                className="font-bold text-base text-[var(--navy)] group-hover:underline block truncate"
+              >
+                {shop.name}
+              </span>
+              <span className="shrink-0 text-xs font-bold text-[var(--navy)]/80 group-hover:text-[var(--navy)]">
+                विवरण →
+              </span>
+            </div>
+            <p className="text-[13px] text-[var(--muted)] flex items-center gap-1.5 flex-wrap">
+              <span>{shop.isWholesaler ? "थोक विक्रेता (Wholesaler)" : cfg.labelHi}</span>
+              <span>•</span>
+              <span className="inline-flex items-center gap-0.5">
+                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                {shop.area}
+              </span>
+              {typeof shop.distanceKm === "number" && (
+                <>
+                  <span>•</span>
+                  <span className="tabular-nums font-semibold text-[var(--foreground)]">
+                    {shop.distanceKm} किमी
+                  </span>
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+
+        {/* Status & Trust Chips */}
+        <div className="flex flex-wrap gap-1.5 text-[13px]">
+          <span
+            className={`px-2.5 py-0.5 rounded-full font-semibold ${
+              status.open
+                ? "bg-[var(--emerald-soft)] text-[var(--emerald-dark)]"
+                : "bg-slate-100 text-slate-700"
+            }`}
+          >
+            {status.label}
+          </span>
+          {docsCount > 0 && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald-dark)] font-semibold">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span className="tabular-nums">{docsCount}</span> दस्तावेज़ जाँचे
+            </span>
+          )}
+          {isNew && (
+            <span className="px-2.5 py-0.5 rounded-full bg-[var(--navy-soft)] text-[var(--navy)] font-semibold">
+              नया जुड़ा
+            </span>
+          )}
+          {showStars && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 font-semibold tabular-nums">
+              <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+              {shop.rating} ({shop.reviewsCount})
+            </span>
+          )}
+          {shop.isWholesaler && (
+            <span className="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-900 font-semibold">
+              🚛 थोक / डिस्ट्रीब्यूटर
+            </span>
+          )}
+          {shop.unclaimed && (
+            <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">
+              दुकानदार ने अभी दावा नहीं किया
+            </span>
+          )}
+        </div>
+      </Link>
+
+      {/* Equal 48px action buttons (only when data exists) */}
+      {(cleanPhone || mapUrl) && (
+        <div className="grid grid-cols-3 gap-2 pt-1">
+          {cleanPhone ? (
+            <a
+              href={`tel:${cleanPhone}`}
+              className="min-h-[48px] rounded-xl bg-[var(--navy-soft)] text-[var(--navy)] text-[13px] font-bold inline-flex items-center justify-center gap-1.5 tap-scale"
+            >
+              <Phone className="w-4 h-4" /> कॉल
+            </a>
+          ) : null}
+
+          {!shop.unclaimed && cleanPhone ? (
+            <a
+              href={`https://wa.me/${cleanPhone}`}
+              target="_blank"
+              rel="noreferrer"
+              className="min-h-[48px] rounded-xl bg-[var(--emerald)] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5 tap-scale"
+            >
+              <MessageCircle className="w-4 h-4" /> WhatsApp
+            </a>
+          ) : null}
+
+          {mapUrl ? (
+            <a
+              href={mapUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="min-h-[48px] rounded-xl border border-[var(--border)] bg-white text-[var(--foreground)] text-[13px] font-bold inline-flex items-center justify-center gap-1.5 tap-scale"
+            >
+              <Navigation className="w-4 h-4" /> रास्ता
+            </a>
+          ) : null}
+        </div>
+      )}
+    </article>
+  );
+}

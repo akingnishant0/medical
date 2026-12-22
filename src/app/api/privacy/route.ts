@@ -1,0 +1,104 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { getStore, saveStore, makeId } from "@/lib/store";
+import { normalizePhone } from "@/lib/security";
+
+const consentSchema = z.object({
+  action: z.literal("consent"),
+  userType: z.enum(["buyer", "shopkeeper", "wholesaler"]),
+  phone: z.string().optional(),
+});
+
+const deleteSchema = z.object({
+  action: z.literal("delete"),
+  userType: z.enum(["buyer", "shopkeeper", "wholesaler"]),
+  identifier: z.string().min(3).max(80),
+});
+
+export async function POST(req: NextRequest) {
+  const raw = await req.json();
+  const state = getStore();
+  const now = new Date().toISOString();
+
+  if (raw?.action === "consent") {
+    const parsed = consentSchema.safeParse(raw);
+    if (!parsed.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+
+    if (parsed.data.userType === "buyer") {
+      const buyer = {
+        id: makeId("buyer"),
+        phone: parsed.data.phone ? normalizePhone(parsed.data.phone) : null,
+        consentAt: now,
+        createdAt: now,
+      };
+      state.buyers.push(buyer);
+      saveStore(state);
+      return NextResponse.json({ ok: true, consentAt: now, buyerId: buyer.id });
+    }
+    return NextResponse.json({ ok: true, consentAt: now });
+  }
+
+  if (raw?.action === "delete") {
+    const parsed = deleteSchema.safeParse(raw);
+    if (!parsed.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+    const id = parsed.data.identifier;
+    const norm = normalizePhone(id);
+
+    if (parsed.data.userType === "buyer") {
+      state.buyers = state.buyers.filter((b) => b.id !== id && (!norm || b.phone !== norm));
+      state.searchLogs = state.searchLogs.filter((l) => l.buyerId !== id);
+      state.couponClaims = state.couponClaims.filter((c) => c.buyerId !== id);
+      if (norm) {
+        state.serviceRequests = (state.serviceRequests || []).filter(
+          (sr) => sr.customerPhone !== norm
+        );
+        state.customerListOrders = (state.customerListOrders || []).filter(
+          (lo) => lo.buyerPhone !== norm && lo.buyerId !== id
+        );
+      } else {
+        state.customerListOrders = (state.customerListOrders || []).filter(
+          (lo) => lo.buyerId !== id
+        );
+      }
+    } else if (parsed.data.userType === "shopkeeper") {
+      const shop = state.shops.find((s) => s.id === id || normalizePhone(s.phone) === norm);
+      if (shop) {
+        shop.status = "deleted";
+        shop.planStatus = "expired";
+        shop.consentAt = null;
+        shop.pharmacistPhotoPath = null;
+        state.shopStock = state.shopStock.filter((st) => st.shopId !== shop.id);
+        state.bills = state.bills.filter((b) => b.shopId !== shop.id);
+        state.khataEntries = state.khataEntries.filter((k) => k.shopId !== shop.id);
+        state.shopDocuments = (state.shopDocuments || []).filter((d) => d.shopId !== shop.id);
+        state.paymentSubmissions = (state.paymentSubmissions || []).filter((p) => p.shopId !== shop.id);
+        state.catalogSubmissions = (state.catalogSubmissions || []).filter((c) => c.shopId !== shop.id);
+        state.otpChallenges = (state.otpChallenges || []).filter((o) => o.phone !== normalizePhone(shop.phone));
+        state.customerListOrders = (state.customerListOrders || []).filter((lo) => lo.shopId !== shop.id);
+      }
+    } else if (parsed.data.userType === "wholesaler") {
+      const ws = state.wholesalers.find((w) => w.id === id || normalizePhone(w.phone) === norm);
+      if (ws) {
+        ws.consentAt = null;
+        state.wholesaleRates = state.wholesaleRates.filter((r) => r.wholesalerId !== ws.id);
+        state.otpChallenges = (state.otpChallenges || []).filter((o) => o.phone !== normalizePhone(ws.phone));
+      }
+    }
+
+    state.deletionRequests.push({
+      id: makeId("del"),
+      userType: parsed.data.userType,
+      identifier: id,
+      status: "completed",
+      createdAt: now,
+    });
+    saveStore(state);
+    return NextResponse.json({
+      ok: true,
+      messageHi: "DPDP नियम के अनुसार आपका डेटा हटा दिया गया है।",
+      messageEn: "Your data has been deleted per DPDP Act requirements.",
+    });
+  }
+
+  return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+}

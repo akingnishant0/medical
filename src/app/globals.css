@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+/*
+ * Medical — Official Design System
+ * Deep Navy (#0B2454) + Emerald Green (#16B83A) + Light Slate (#F6F8FB).
+ * Brand: "DUKAAN YAAR — हर दुकान, हर सेवा, हर शहर का डिजिटल साथी।"
+ * Hindi-first: Noto Sans Devanagari with Inter for Latin/numbers.
+ */
+:root {
+  --background: #f6f8fb;
+  --foreground: #253247;
+  --navy: #0b2454;
+  --navy-dark: #071838;
+  --navy-soft: #eef2f9;
+  --emerald: #16b83a;
+  --emerald-dark: #11932e;
+  --emerald-soft: #e9f9ed;
+  /* Legacy aliases mapped cleanly to official palette */
+  --brand: #0b2454;
+  --brand-dark: #071838;
+  --brand-soft: #eef2f9;
+  --trust: #16b83a;
+  --trust-soft: #e9f9ed;
+  --haldi: #f59e0b;
+  --surface: #ffffff;
+  --border: #e3e8f0;
+  --muted: #64748b;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --radius-card: 16px;
+  --radius-sheet: 24px;
+  --space-unit: 8px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-navy: var(--navy);
+  --color-navy-dark: var(--navy-dark);
+  --color-navy-soft: var(--navy-soft);
+  --color-emerald-brand: var(--emerald);
+  --color-emerald-soft: var(--emerald-soft);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-soft: var(--brand-soft);
+  --color-trust: var(--trust);
+  --color-trust-soft: var(--trust-soft);
+  --color-haldi: var(--haldi);
+  --color-line: var(--border);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-noto-devanagari), var(--font-inter), system-ui, sans-serif;
+  --radius-card: 16px;
+  --radius-sheet: 24px;
+  --spacing-unit: 8px;
+  --shadow-card: 0 1px 2px rgb(11 36 84 / 0.05), 0 8px 24px -12px rgb(11 36 84 / 0.14);
+  --shadow-lift: 0 4px 10px rgb(11 36 84 / 0.08), 0 18px 36px -16px rgb(11 36 84 / 0.24);
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-pop: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  --animate-float: float 5s ease-in-out infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* Nothing may make the page wider than the phone screen: mobile browsers would zoom out
+   and leave an empty band on the right of every page. clip (not hidden) keeps sticky headers working. */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-noto-devanagari), var(--font-inter), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabular-nums {
+  font-family: var(--font-inter), var(--font-noto-devanagari), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.tap-scale:active {
+  transform: scale(0.98);
+}
+
+.reveal-section {
+  animation: var(--animate-rise);
+}
+
+/* Subtle architectural grid overlay for hero areas */
+.bg-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.16) 1.2px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e8edf5 25%, #f3f6fa 50%, #e8edf5 75%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid rgb(22 184 58 / 0.45);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
