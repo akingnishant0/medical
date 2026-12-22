@@ -19,7 +19,7 @@ export function PageHeader({
   return (
     <div className="flex items-end justify-between gap-3 animate-rise">
       <div className="min-w-0">
-        <h1 className="text-[1.45rem] sm:text-2xl font-bold text-stone-900 leading-tight flex items-center gap-2">
+        <h1 className="text-[1.45rem] sm:text-2xl font-bold text-slate-900 leading-tight flex items-center gap-2">
           {emoji && <span aria-hidden className="text-2xl">{emoji}</span>}
           <span>{title}</span>
         </h1>
@@ -39,7 +39,7 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <h2 className="font-bold text-[1.05rem] text-stone-900">{children}</h2>
+      <h2 className="font-bold text-[1.05rem] text-slate-900">{children}</h2>
       {action}
     </div>
   );
@@ -63,8 +63,8 @@ export function Chip({
       aria-pressed={active}
       className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition cursor-pointer border ${
         active
-          ? "bg-stone-900 text-white border-stone-900 shadow-card"
-          : "bg-white text-stone-700 border-line hover:border-orange-300"
+          ? "bg-slate-900 text-white border-slate-900 shadow-card"
+          : "bg-white text-slate-700 border-line hover:border-teal-300"
       } ${className}`}
     >
       {children}
@@ -90,10 +90,10 @@ export function OpenBadge({ open, lang }: { open: boolean; lang: string }) {
   return (
     <span
       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
-        open ? "bg-trust-soft text-trust" : "bg-stone-100 text-stone-500"
+        open ? "bg-trust-soft text-trust" : "bg-slate-100 text-slate-500"
       }`}
     >
-      <span className={`w-1.5 h-1.5 rounded-full ${open ? "bg-trust animate-pulse" : "bg-stone-400"}`} />
+      <span className={`w-1.5 h-1.5 rounded-full ${open ? "bg-trust animate-pulse" : "bg-slate-400"}`} />
       {open ? (lang === "hi" ? "अभी खुली" : "Open now") : lang === "hi" ? "बंद" : "Closed"}
     </span>
   );
@@ -103,7 +103,7 @@ export function DemoTag({ lang }: { lang: string }) {
   return (
     <span
       title={lang === "hi" ? "नमूना जानकारी, असली लिस्टिंग नहीं" : "Sample data, not a real listing"}
-      className="px-1.5 py-0.5 rounded-md bg-stone-100 text-stone-500 text-[10px] font-bold tracking-wide"
+      className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-bold tracking-wide"
     >
       {lang === "hi" ? "डेमो" : "DEMO"}
     </span>
@@ -147,11 +147,11 @@ export function EmptyState({
   actionLabel?: string;
 }) {
   return (
-    <div className="text-center py-10 px-6 rounded-3xl border-2 border-dashed border-orange-200 bg-white/60 animate-pop">
+    <div className="text-center py-10 px-6 rounded-3xl border-2 border-dashed border-teal-200 bg-white/60 animate-pop">
       <div className="text-5xl mb-3 animate-float inline-block" aria-hidden>
         {emoji}
       </div>
-      <h3 className="font-bold text-stone-900">{title}</h3>
+      <h3 className="font-bold text-slate-900">{title}</h3>
       {body && <p className="text-sm text-muted mt-1 max-w-sm mx-auto">{body}</p>}
       {actionHref && actionLabel && (
         <Link
@@ -168,8 +168,8 @@ export function EmptyState({
 /** Coloured round tile with an emoji or initial, used as a shop "logo". */
 export function ShopAvatar({ name, emoji, className = "" }: { name: string; emoji?: string; className?: string }) {
   const palettes = [
-    "from-orange-400 to-rose-500",
-    "from-amber-400 to-orange-500",
+    "from-teal-400 to-rose-500",
+    "from-amber-400 to-teal-500",
     "from-emerald-400 to-teal-600",
     "from-sky-400 to-indigo-500",
     "from-fuchsia-400 to-purple-600",
@@ -190,7 +190,7 @@ export function ShopAvatar({ name, emoji, className = "" }: { name: string; emoj
 export function KmPill({ km, lang }: { km: number; lang: string }) {
   const walkMin = Math.max(1, Math.round((km / 4.5) * 60));
   return (
-    <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-stone-700">
+    <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-slate-700">
       📍 {km} km
       {km <= 2 && (
         <span className="text-muted font-normal">

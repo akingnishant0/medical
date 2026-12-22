@@ -58,7 +58,7 @@ export function PlanPanel({ onToast }: ModulePanelProps) {
     };
   }, []);
 
-  if (loading) return <div className="p-4 text-sm text-stone-500">प्लान लोड हो रहे हैं…</div>;
+  if (loading) return <div className="p-4 text-sm text-slate-500">प्लान लोड हो रहे हैं…</div>;
 
   return (
     <div className="space-y-4">
@@ -69,7 +69,7 @@ export function PlanPanel({ onToast }: ModulePanelProps) {
               ? "bg-amber-50 border-amber-300 text-amber-950"
               : currentPlan.status === "active"
                 ? "bg-emerald-50 border-emerald-300 text-emerald-950"
-                : "bg-white border-stone-200 text-stone-800"
+                : "bg-white border-slate-200 text-slate-800"
           }`}
         >
           <p className="font-bold">
@@ -94,7 +94,7 @@ export function PlanPanel({ onToast }: ModulePanelProps) {
           type="button"
           onClick={() => setPeriod("monthly")}
           className={`min-h-[40px] px-4 rounded-xl text-xs font-bold border cursor-pointer ${
-            period === "monthly" ? "bg-[#0B2454] text-white border-[#0B2454]" : "bg-white border-stone-300"
+            period === "monthly" ? "bg-[#0A5A72] text-white border-[#0A5A72]" : "bg-white border-slate-300"
           }`}
         >
           मासिक (Monthly)
@@ -103,7 +103,7 @@ export function PlanPanel({ onToast }: ModulePanelProps) {
           type="button"
           onClick={() => setPeriod("yearly")}
           className={`min-h-[40px] px-4 rounded-xl text-xs font-bold border cursor-pointer ${
-            period === "yearly" ? "bg-[#0B2454] text-white border-[#0B2454]" : "bg-white border-stone-300"
+            period === "yearly" ? "bg-[#0A5A72] text-white border-[#0A5A72]" : "bg-white border-slate-300"
           }`}
         >
           वार्षिक (2 माह मुफ़्त)
@@ -120,17 +120,17 @@ export function PlanPanel({ onToast }: ModulePanelProps) {
               type="button"
               onClick={() => setSelectedPlanId(p.id)}
               className={`text-left rounded-2xl border-2 p-4 space-y-2 cursor-pointer transition ${
-                active ? "border-[#0B2454] bg-[#EEF2F9]" : "border-stone-200 bg-white"
+                active ? "border-[#0A5A72] bg-[#E7F3F6]" : "border-slate-200 bg-white"
               }`}
             >
-              <p className="font-bold text-base text-[#0B2454]">{p.nameHi}</p>
-              <p className="text-xl font-extrabold text-stone-900">
-                ₹{amt} <span className="text-xs font-semibold text-stone-500">GST अलग</span>
+              <p className="font-bold text-base text-[#0A5A72]">{p.nameHi}</p>
+              <p className="text-xl font-extrabold text-slate-900">
+                ₹{amt} <span className="text-xs font-semibold text-slate-500">GST अलग</span>
               </p>
-              <p className="text-xs text-stone-600">
+              <p className="text-xs text-slate-600">
                 मॉड्यूल: {p.modules.join(", ")}
               </p>
-              <p className="text-[11px] text-stone-500">
+              <p className="text-[11px] text-slate-500">
                 सीमाएँ: {Object.entries(p.limits).map(([k, v]) => `${k}: ${v}`).join(" • ")}
               </p>
             </button>
@@ -139,15 +139,15 @@ export function PlanPanel({ onToast }: ModulePanelProps) {
       </div>
 
       {plans.length > 0 && (
-        <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2.5">
-          <p className="text-sm font-bold text-[#0B2454]">UPI भुगतान व UTR दर्ज करें</p>
-          {upiId && <p className="text-xs font-semibold text-stone-700">UPI ID: {upiId}</p>}
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+          <p className="text-sm font-bold text-[#0A5A72]">UPI भुगतान व UTR दर्ज करें</p>
+          {upiId && <p className="text-xs font-semibold text-slate-700">UPI ID: {upiId}</p>}
           <div className="flex flex-wrap gap-2">
             <input
               value={utr}
               onChange={(e) => setUtr(e.target.value)}
               placeholder="12 अंकों का UTR नंबर"
-              className="flex-1 min-w-[180px] min-h-[44px] rounded-xl border border-stone-300 px-3 text-sm"
+              className="flex-1 min-w-[180px] min-h-[44px] rounded-xl border border-slate-300 px-3 text-sm"
             />
             <button
               type="button"
@@ -169,7 +169,7 @@ export function PlanPanel({ onToast }: ModulePanelProps) {
                   await load();
                 }
               }}
-              className="min-h-[44px] px-5 rounded-xl bg-[#16B83A] text-white text-sm font-bold cursor-pointer"
+              className="min-h-[44px] px-5 rounded-xl bg-[#0FA67A] text-white text-sm font-bold cursor-pointer"
             >
               UTR सबमिट करें
             </button>

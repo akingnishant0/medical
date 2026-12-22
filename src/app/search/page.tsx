@@ -199,14 +199,14 @@ function SearchInner() {
     <div className="space-y-5">
       {/* Category switcher: list search is for medicines; other categories open the nearby listing */}
       <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
-        <span className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-semibold bg-stone-900 text-white">
+        <span className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-semibold bg-slate-900 text-white">
           💊 {t("दवा की लिस्ट", "Medicine list")}
         </span>
         {CATEGORIES.filter((c) => c.id !== "medical").map((c) => (
           <Link
             key={c.id}
             href={`/shops?cat=${c.id}`}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-semibold bg-white border border-line text-stone-700 hover:border-orange-300"
+            className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-semibold bg-white border border-line text-slate-700 hover:border-teal-300"
           >
             {c.emoji} {lang === "hi" ? c.hi : c.en}
           </Link>
@@ -216,7 +216,7 @@ function SearchInner() {
       <form onSubmit={runSearch} className="bg-white rounded-[2rem] border border-line shadow-card p-4 sm:p-5 space-y-4 animate-rise">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-stone-900 leading-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">
               {t("आपकी शॉपिंग लिस्ट 📝", "Your shopping list 📝")}
             </h1>
             <p className="text-[13px] text-muted mt-0.5">
@@ -235,14 +235,14 @@ function SearchInner() {
               "जैसे: 2 डोलो 650, 1 ORS, विक्स, डाइजीन...",
               "e.g. 2 Dolo 650, 1 ORS, Vicks, Digene..."
             )}
-            className="w-full rounded-3xl border-2 border-orange-100 focus:border-orange-400 bg-orange-50/40 p-4 pr-10 text-[16px] leading-relaxed outline-none transition resize-none"
+            className="w-full rounded-3xl border-2 border-teal-100 focus:border-teal-400 bg-teal-50/40 p-4 pr-10 text-[16px] leading-relaxed outline-none transition resize-none"
           />
           {rawList && (
             <button
               type="button"
               onClick={() => setRawList("")}
               aria-label={t("लिस्ट साफ़ करें", "Clear list")}
-              className="absolute top-3 right-3 w-7 h-7 rounded-full bg-white border border-line text-stone-500 flex items-center justify-center cursor-pointer"
+              className="absolute top-3 right-3 w-7 h-7 rounded-full bg-white border border-line text-slate-500 flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -252,7 +252,7 @@ function SearchInner() {
         {items.length > 0 && (
           <div className="flex flex-wrap gap-1.5" aria-label={t("लिस्ट के सामान", "List items")}>
             {items.map((it, i) => (
-              <span key={i} className="text-[12.5px] font-semibold px-2.5 py-1 rounded-full bg-orange-100/70 text-orange-900">
+              <span key={i} className="text-[12.5px] font-semibold px-2.5 py-1 rounded-full bg-teal-100/70 text-teal-900">
                 {it}
               </span>
             ))}
@@ -263,7 +263,7 @@ function SearchInner() {
           <button
             type="submit"
             disabled={loading}
-            className="h-13 inline-flex items-center justify-center gap-2 px-5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold text-[15px] shadow-card hover:shadow-lift disabled:opacity-70 cursor-pointer transition"
+            className="h-13 inline-flex items-center justify-center gap-2 px-5 rounded-2xl bg-gradient-to-r from-teal-500 to-rose-500 text-white font-bold text-[15px] shadow-card hover:shadow-lift disabled:opacity-70 cursor-pointer transition"
           >
             <Search className="w-5 h-5" />
             {loading ? t("खोज रहे हैं…", "Searching…") : t("दुकानें खोजें", "Find shops")}
@@ -273,14 +273,14 @@ function SearchInner() {
             onClick={handleVoiceInput}
             aria-label={t("बोलें", "Speak")}
             className={`h-13 w-13 rounded-2xl border-2 flex items-center justify-center cursor-pointer transition ${
-              listening ? "bg-red-500 border-red-500 text-white animate-pulse" : "bg-white border-orange-200 text-brand hover:bg-orange-50"
+              listening ? "bg-red-500 border-red-500 text-white animate-pulse" : "bg-white border-teal-200 text-brand hover:bg-teal-50"
             }`}
           >
             <Mic className="w-5 h-5" />
           </button>
           <label
             aria-label={t("पर्ची फ़ोटो", "List photo")}
-            className="h-13 w-13 rounded-2xl border-2 border-orange-200 bg-white text-brand flex items-center justify-center cursor-pointer hover:bg-orange-50"
+            className="h-13 w-13 rounded-2xl border-2 border-teal-200 bg-white text-brand flex items-center justify-center cursor-pointer hover:bg-teal-50"
           >
             <Camera className="w-5 h-5" />
             <input ref={photoRef} type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
@@ -302,7 +302,7 @@ function SearchInner() {
             onChange={(e) => setAreaQuery(e.target.value)}
             placeholder={t("पिनकोड या शहर लिखें", "Enter pincode or city")}
             aria-label={t("पिनकोड या इलाका", "Pincode or area")}
-            className="mt-2 w-36 rounded-full border border-line bg-stone-50 px-3 py-1.5 text-[12px] outline-none focus:border-orange-300"
+            className="mt-2 w-36 rounded-full border border-line bg-slate-50 px-3 py-1.5 text-[12px] outline-none focus:border-teal-300"
           />
           {locStatus && <p className="w-full text-[12px] text-trust">{locStatus}</p>}
         </div>
@@ -311,7 +311,7 @@ function SearchInner() {
       {/* Loading */}
       {loading && (
         <div className="space-y-3" aria-live="polite">
-          <p className="text-sm font-semibold text-stone-600 text-center">🔎 {t("पास की दुकानों में देख रहे हैं…", "Checking nearby shops…")}</p>
+          <p className="text-sm font-semibold text-slate-600 text-center">🔎 {t("पास की दुकानों में देख रहे हैं…", "Checking nearby shops…")}</p>
           <Skeleton className="h-32 rounded-3xl" />
           <Skeleton className="h-20 rounded-3xl" />
           <Skeleton className="h-20 rounded-3xl" />
@@ -334,10 +334,10 @@ function SearchInner() {
         <div className="space-y-5 animate-rise">
           {/* Score line */}
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-bold text-lg text-stone-900">
+            <h2 className="font-bold text-lg text-slate-900">
               {t(`${result.perItem.length} में से ${foundCount} सामान मिले`, `${foundCount} of ${result.perItem.length} items found`)}
             </h2>
-            <div className="h-2 w-24 rounded-full bg-orange-100 overflow-hidden" aria-hidden>
+            <div className="h-2 w-24 rounded-full bg-teal-100 overflow-hidden" aria-hidden>
               <div
                 className="h-full bg-gradient-to-r from-emerald-400 to-teal-600 rounded-full"
                 style={{ width: `${result.perItem.length ? (foundCount / result.perItem.length) * 100 : 0}%` }}
@@ -351,10 +351,10 @@ function SearchInner() {
                 <span className="px-2 py-0.5 rounded-md bg-amber-300/70 text-amber-950 text-[10px] font-bold mr-2">
                   {t("प्रायोजित", "Sponsored")}
                 </span>
-                <span className="font-bold text-stone-900">{lang === "hi" ? ad.titleHi || ad.title : ad.title}</span>
-                <p className="text-stone-600 mt-0.5">{ad.body} — {ad.sponsorName}</p>
+                <span className="font-bold text-slate-900">{lang === "hi" ? ad.titleHi || ad.title : ad.title}</span>
+                <p className="text-slate-600 mt-0.5">{ad.body} — {ad.sponsorName}</p>
               </div>
-              <Link href={ad.ctaUrl} className="px-3 py-2 rounded-xl bg-stone-900 text-white font-semibold shrink-0">
+              <Link href={ad.ctaUrl} className="px-3 py-2 rounded-xl bg-slate-900 text-white font-semibold shrink-0">
                 {ad.ctaLabel}
               </Link>
             </div>
@@ -400,7 +400,7 @@ function SearchInner() {
                         shopName: result.singleShop!.name,
                       });
                     }}
-                    className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-[#0B2454] text-white text-[14px] font-bold hover:bg-[#071838] cursor-pointer transition"
+                    className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-[#0A5A72] text-white text-[14px] font-bold hover:bg-[#074457] cursor-pointer transition"
                   >
                     <PackageCheck className="w-5 h-5" />
                     {t("ऐप में भेजें (पैक करवाएँ)", "Send in app to pack")}
@@ -419,7 +419,7 @@ function SearchInner() {
             </div>
           ) : result.bestCombo.length > 0 ? (
             <div className="space-y-2.5">
-              <h3 className="font-bold text-[15px] text-stone-900">
+              <h3 className="font-bold text-[15px] text-slate-900">
                 {t(`🧩 ${result.bestCombo.length} दुकानें मिलकर पूरी लिस्ट`, `🧩 ${result.bestCombo.length} shops cover your list`)}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -428,12 +428,12 @@ function SearchInner() {
                     <div className="flex items-start gap-3">
                       <div className="relative">
                         <ShopAvatar name={shop.name} />
-                        <span className="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full bg-stone-900 text-white text-[12px] font-bold flex items-center justify-center ring-2 ring-white">
+                        <span className="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full bg-slate-900 text-white text-[12px] font-bold flex items-center justify-center ring-2 ring-white">
                           {idx + 1}
                         </span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <Link href={`/shops/${shop.shopId}`} className="font-bold text-stone-900 hover:text-brand leading-snug">
+                        <Link href={`/shops/${shop.shopId}`} className="font-bold text-slate-900 hover:text-brand leading-snug">
                           {shop.name}
                         </Link>
                         <div className="text-[12px] text-muted mt-0.5 flex flex-wrap gap-x-2">
@@ -453,7 +453,7 @@ function SearchInner() {
                           setPackNeedsLogin(false);
                           setPackTarget({ shopId: shop.shopId, shopName: shop.name });
                         }}
-                        className="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-2xl bg-[#0B2454] hover:bg-[#071838] text-white text-[12.5px] font-bold cursor-pointer"
+                        className="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-2xl bg-[#0A5A72] hover:bg-[#074457] text-white text-[12.5px] font-bold cursor-pointer"
                       >
                         <PackageCheck className="w-4 h-4" /> {t("पैक करवाएँ", "Pack in app")}
                       </button>
@@ -480,7 +480,7 @@ function SearchInner() {
 
           {/* Item by item */}
           <div className="space-y-2.5">
-            <h3 className="font-bold text-[15px] text-stone-900">{t("हर सामान का हाल", "Item by item")}</h3>
+            <h3 className="font-bold text-[15px] text-slate-900">{t("हर सामान का हाल", "Item by item")}</h3>
             {result.perItem.map((row, idx) => {
               const prices = row.shops.map((s) => s.price).filter((p): p is number => p !== null);
               const best = prices.length ? Math.min(...prices) : null;
@@ -500,10 +500,10 @@ function SearchInner() {
                       {row.shops.length ? "✅" : "❌"}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="font-bold text-[15px] text-stone-900 truncate">
+                      <div className="font-bold text-[15px] text-slate-900 truncate">
                         {lang === "hi" ? row.parsed.nameHi : row.parsed.nameEn}
                         {row.parsed.packSize && (
-                          <span className="text-[12.5px] font-medium text-stone-500 ml-1.5">
+                          <span className="text-[12.5px] font-medium text-slate-500 ml-1.5">
                             ({row.parsed.packSize})
                           </span>
                         )}
@@ -518,14 +518,14 @@ function SearchInner() {
                         {best !== null && <span className="text-trust font-bold"> • {t("सबसे सस्ता", "Lowest")} ₹{best}</span>}
                       </div>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-stone-400 transition group-open:rotate-90" />
+                    <ChevronRight className="w-5 h-5 text-slate-400 transition group-open:rotate-90" />
                   </summary>
                   {row.shops.length > 0 && (
                     <div className="px-4 pb-3 divide-y divide-line/70 border-t border-line/70">
                       {row.shops.map((s) => (
                         <div key={s.shopId} className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-[13px]">
                           <div className="min-w-0">
-                            <Link href={`/shops/${s.shopId}`} className="font-semibold text-stone-800 hover:text-brand">
+                            <Link href={`/shops/${s.shopId}`} className="font-semibold text-slate-800 hover:text-brand">
                               {s.shopName}
                             </Link>
                             <div className="text-[11.5px] text-muted">
@@ -537,7 +537,7 @@ function SearchInner() {
                             {s.price !== null && (
                               <span
                                 className={`font-bold px-2 py-0.5 rounded-lg ${
-                                  s.price === best ? "bg-trust text-white" : "text-stone-900"
+                                  s.price === best ? "bg-trust text-white" : "text-slate-900"
                                 }`}
                               >
                                 ₹{s.price}
@@ -557,13 +557,13 @@ function SearchInner() {
 
       {/* Confirmation banner after sending list */}
       {packSuccess && (
-        <div className="bg-[#E9F9ED] border border-[#16B83A]/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs sm:text-sm font-semibold text-[#11932E]">
+        <div className="bg-[#E3F6EF] border border-[#0FA67A]/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs sm:text-sm font-semibold text-[#0B8763]">
             ✅ {packSuccess.messageHi}
           </div>
           <Link
             href="/account"
-            className="px-3.5 py-2 rounded-xl bg-[#0B2454] text-white text-xs font-bold shrink-0"
+            className="px-3.5 py-2 rounded-xl bg-[#0A5A72] text-white text-xs font-bold shrink-0"
           >
             {t("स्टेटस देखें →", "Track status →")}
           </Link>
@@ -579,7 +579,7 @@ function SearchInner() {
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="font-bold text-base text-[#0B2454]">
+                <h3 className="font-bold text-base text-[#0A5A72]">
                   {t("दुकानदार को पैकिंग लिस्ट भेजें", "Send Packing List to Shop")}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">{packTarget.shopName}</p>
@@ -594,7 +594,7 @@ function SearchInner() {
               </button>
             </div>
 
-            <div className="bg-[#F6F8FB] rounded-xl p-3 text-xs text-[#253247] max-h-28 overflow-y-auto whitespace-pre-wrap">
+            <div className="bg-[#F3F8F9] rounded-xl p-3 text-xs text-[#1E3440] max-h-28 overflow-y-auto whitespace-pre-wrap">
               {rawList}
             </div>
 
@@ -604,8 +604,8 @@ function SearchInner() {
                 onClick={() => setPackFulfillment("pickup")}
                 className={`py-2.5 rounded-xl border cursor-pointer ${
                   packFulfillment === "pickup"
-                    ? "bg-[#0B2454] text-white border-[#0B2454]"
-                    : "bg-white text-slate-700 border-[#DCE4F0]"
+                    ? "bg-[#0A5A72] text-white border-[#0A5A72]"
+                    : "bg-white text-slate-700 border-[#D4E6EC]"
                 }`}
               >
                 🚶 {t("दुकान से पिकअप", "Store Pickup")}
@@ -615,8 +615,8 @@ function SearchInner() {
                 onClick={() => setPackFulfillment("delivery")}
                 className={`py-2.5 rounded-xl border cursor-pointer ${
                   packFulfillment === "delivery"
-                    ? "bg-[#0B2454] text-white border-[#0B2454]"
-                    : "bg-white text-slate-700 border-[#DCE4F0]"
+                    ? "bg-[#0A5A72] text-white border-[#0A5A72]"
+                    : "bg-white text-slate-700 border-[#D4E6EC]"
                 }`}
               >
                 🛵 {t("होम डिलीवरी", "Home Delivery")}
@@ -624,26 +624,26 @@ function SearchInner() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#0B2454] mb-1">
+              <label className="block text-xs font-bold text-[#0A5A72] mb-1">
                 {t("आप कब पहुँचेंगे / कब चाहिए?", "When will you pick up / need it?")}
               </label>
               <input
                 value={packEta}
                 onChange={(e) => setPackEta(e.target.value)}
                 placeholder="जैसे: 30 मिनट में"
-                className="w-full rounded-xl border border-[#DCE4F0] px-3 py-2 text-sm outline-none focus:border-[#16B83A]"
+                className="w-full rounded-xl border border-[#D4E6EC] px-3 py-2 text-sm outline-none focus:border-[#0FA67A]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#0B2454] mb-1">
+              <label className="block text-xs font-bold text-[#0A5A72] mb-1">
                 {t("कोई खास निर्देश (वैकल्पिक)", "Special note (optional)")}
               </label>
               <input
                 value={packNote}
                 onChange={(e) => setPackNote(e.target.value)}
                 placeholder={t("जैसे: 15 गोली वाला पत्ता दें", "e.g. Give the strip of 15")}
-                className="w-full rounded-xl border border-[#DCE4F0] px-3 py-2 text-sm outline-none focus:border-[#16B83A]"
+                className="w-full rounded-xl border border-[#D4E6EC] px-3 py-2 text-sm outline-none focus:border-[#0FA67A]"
               />
             </div>
 
@@ -653,7 +653,7 @@ function SearchInner() {
                 {packNeedsLogin && (
                   <Link
                     href="/account?next=/search"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0B2454] text-white font-bold"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0A5A72] text-white font-bold"
                   >
                     {t("ग्राहक लॉगिन करें →", "Customer Login →")}
                   </Link>
@@ -664,7 +664,7 @@ function SearchInner() {
             <button
               type="submit"
               disabled={packBusy}
-              className="w-full py-3 rounded-xl bg-[#16B83A] hover:bg-[#11932E] disabled:opacity-60 text-white text-sm font-bold cursor-pointer"
+              className="w-full py-3 rounded-xl bg-[#0FA67A] hover:bg-[#0B8763] disabled:opacity-60 text-white text-sm font-bold cursor-pointer"
             >
               {packBusy
                 ? t("भेज रहे हैं…", "Sending…")

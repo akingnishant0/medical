@@ -20,7 +20,7 @@ export function planStatusInfo(planStatus?: string | null): { labelHi: string; t
 
 export const PLAN_TONE_CLASS: Record<PlanStatusTone, string> = {
   live: "bg-emerald-100 text-emerald-900 border-emerald-200",
-  waiting: "bg-stone-100 text-stone-800 border-stone-200",
+  waiting: "bg-slate-100 text-slate-800 border-slate-200",
   action: "bg-amber-100 text-amber-900 border-amber-200",
   rejected: "bg-red-100 text-red-900 border-red-200",
 };

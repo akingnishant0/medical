@@ -155,7 +155,7 @@ export default function AssistantSimulatorPage() {
           <select
             value={selectedPhone}
             onChange={(e) => setSelectedPhone(e.target.value)}
-            className="rounded-xl border border-white/40 px-3 py-1.5 text-xs bg-white text-stone-800 max-w-full"
+            className="rounded-xl border border-white/40 px-3 py-1.5 text-xs bg-white text-slate-800 max-w-full"
           >
             {roleTab === "shopkeeper"
               ? data?.shops.map((s) => (
@@ -188,7 +188,7 @@ export default function AssistantSimulatorPage() {
         {/* Chat Window */}
         <div className="lg:col-span-2 flex flex-col rounded-[1.75rem] overflow-hidden border border-line shadow-card bg-[#EFEAE2] min-h-[480px]">
           <div className="bg-[#075E54] text-white px-4 py-3 flex items-center gap-3 text-xs font-semibold">
-            <span className="w-9 h-9 rounded-full bg-gradient-to-br from-orange-400 to-rose-500 flex items-center justify-center text-base font-bold" aria-hidden>द</span>
+            <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#0A5A72] to-[#0FA67A] flex items-center justify-center text-base font-bold" aria-hidden>+</span>
             <span className="flex-1 min-w-0">
               <span className="block text-[14px]">{t("मेडिकल सहायक", "Medical Assistant")}</span>
               <span className="block text-[11px] font-normal text-emerald-100">{sending ? t("लिख रहा है…", "typing…") : t("ऑनलाइन", "online")}</span>
@@ -198,7 +198,7 @@ export default function AssistantSimulatorPage() {
 
           <div className="flex-1 p-3 space-y-2.5 overflow-y-auto max-h-[380px]">
             {data?.messages.length === 0 && (
-              <div className="text-center text-xs text-stone-500 py-8">
+              <div className="text-center text-xs text-slate-500 py-8">
                 {t("बात शुरू करने के लिए नीचे से कोई संदेश भेजें।", "Send a message below to start.")}
               </div>
             )}
@@ -210,8 +210,8 @@ export default function AssistantSimulatorPage() {
                 <div
                   className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-[13px] leading-relaxed whitespace-pre-wrap shadow-xs ${
                     m.direction === "inbound"
-                      ? "bg-[#D9FDD3] text-stone-900 rounded-tr-xs"
-                      : "bg-white text-stone-900 rounded-tl-xs"
+                      ? "bg-[#D9FDD3] text-slate-900 rounded-tr-xs"
+                      : "bg-white text-slate-900 rounded-tl-xs"
                   }`}
                 >
                   {m.messageType === "audio" && (
@@ -220,7 +220,7 @@ export default function AssistantSimulatorPage() {
                     </div>
                   )}
                   {m.messageType === "image" && (
-                    <div className="text-[10px] text-orange-700 font-semibold mb-0.5 flex items-center gap-1">
+                    <div className="text-[10px] text-teal-700 font-semibold mb-0.5 flex items-center gap-1">
                       <Camera className="w-3 h-3" /> रेट लिस्ट फ़ोटो (OCR)
                     </div>
                   )}
@@ -231,7 +231,7 @@ export default function AssistantSimulatorPage() {
           </div>
 
           {/* Quick chips */}
-          <div className="px-3 py-2 bg-[#F7F3EE] border-t border-stone-200 flex gap-1.5 overflow-x-auto">
+          <div className="px-3 py-2 bg-[#F7F3EE] border-t border-slate-200 flex gap-1.5 overflow-x-auto">
             {activeChips.map((chip) => (
               <button
                 key={chip}
@@ -250,9 +250,9 @@ export default function AssistantSimulatorPage() {
               e.preventDefault();
               sendMessage();
             }}
-            className="bg-white p-2 flex items-center gap-2 border-t border-stone-200"
+            className="bg-white p-2 flex items-center gap-2 border-t border-slate-200"
           >
-            <div className="flex rounded-lg border border-stone-200 p-0.5 bg-stone-50">
+            <div className="flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
               {(["text", "audio", "image"] as const).map((m) => (
                 <button
                   key={m}
@@ -260,7 +260,7 @@ export default function AssistantSimulatorPage() {
                   onClick={() => setMode(m)}
                   title={m}
                   className={`p-1.5 rounded text-xs cursor-pointer ${
-                    mode === m ? "bg-[#075E54] text-white" : "text-stone-500"
+                    mode === m ? "bg-[#075E54] text-white" : "text-slate-500"
                   }`}
                 >
                   {m === "text" ? "Aa" : m === "audio" ? <Mic className="w-3.5 h-3.5" /> : <Camera className="w-3.5 h-3.5" />}
@@ -277,7 +277,7 @@ export default function AssistantSimulatorPage() {
                     ? t("फ़ोटो रेट लिस्ट का टेक्स्ट लिखें...", "Simulated rate-list photo text...")
                     : t("हिंदी या Hinglish में संदेश लिखें...", "Type in Hindi or Hinglish...")
               }
-              className="flex-1 min-w-0 text-[14px] rounded-full border border-stone-200 bg-stone-50 px-4 py-2.5 outline-none focus:border-emerald-400"
+              className="flex-1 min-w-0 text-[14px] rounded-full border border-slate-200 bg-slate-50 px-4 py-2.5 outline-none focus:border-emerald-400"
             />
             <button
               type="submit"
@@ -292,31 +292,31 @@ export default function AssistantSimulatorPage() {
         {/* Side Live Ledger (Private to this shop) */}
         <div className="space-y-3">
           <div className="bg-white rounded-3xl border border-line shadow-card p-4">
-            <div className="flex items-center gap-1.5 font-bold text-[13px] text-stone-800 mb-2">
-              <Receipt className="w-4 h-4 text-orange-600" />
+            <div className="flex items-center gap-1.5 font-bold text-[13px] text-slate-800 mb-2">
+              <Receipt className="w-4 h-4 text-teal-600" />
               {t("ताज़ा बिल (निजी)", "Recent Bills (Private)")}
             </div>
             {data?.recentBills.length ? (
               <div className="space-y-2 text-xs">
                 {data.recentBills.map((b) => (
-                  <div key={b.id} className="p-2 rounded-lg bg-stone-50 border border-stone-200">
+                  <div key={b.id} className="p-2 rounded-lg bg-slate-50 border border-slate-200">
                     <div className="flex justify-between font-semibold">
                       <span>#{b.id}</span>
                       <span>₹{b.total} ({b.payment})</span>
                     </div>
-                    <div className="text-[11px] text-stone-600 mt-0.5">
+                    <div className="text-[11px] text-slate-600 mt-0.5">
                       {b.lines.map((l) => `${l.itemName} × ${l.quantity}`).join(", ")}
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-[11px] text-stone-400">{t("कोई बिल नहीं।", "No bills yet.")}</p>
+              <p className="text-[11px] text-slate-400">{t("कोई बिल नहीं।", "No bills yet.")}</p>
             )}
           </div>
 
           <div className="bg-white rounded-3xl border border-line shadow-card p-4">
-            <div className="flex items-center gap-1.5 font-bold text-[13px] text-stone-800 mb-2">
+            <div className="flex items-center gap-1.5 font-bold text-[13px] text-slate-800 mb-2">
               <BookOpen className="w-4 h-4 text-teal-700" />
               {t("उधार खाता (निजी)", "Khata Ledger (Private)")}
             </div>
@@ -330,12 +330,12 @@ export default function AssistantSimulatorPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-[11px] text-stone-400">{t("कोई उधार प्रविष्टि नहीं।", "No khata entries.")}</p>
+              <p className="text-[11px] text-slate-400">{t("कोई उधार प्रविष्टि नहीं।", "No khata entries.")}</p>
             )}
           </div>
 
           <div className="bg-white rounded-3xl border border-line shadow-card p-4">
-            <div className="flex items-center gap-1.5 font-bold text-[13px] text-stone-800 mb-2">
+            <div className="flex items-center gap-1.5 font-bold text-[13px] text-slate-800 mb-2">
               <Truck className="w-4 h-4 text-amber-700" />
               {t("थोक ऑर्डर", "Wholesale Orders")}
             </div>
@@ -349,7 +349,7 @@ export default function AssistantSimulatorPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-[11px] text-stone-400">{t("कोई ऑर्डर नहीं।", "No orders yet.")}</p>
+              <p className="text-[11px] text-slate-400">{t("कोई ऑर्डर नहीं।", "No orders yet.")}</p>
             )}
           </div>
         </div>

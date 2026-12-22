@@ -10,14 +10,14 @@ import type { ModulePanelProps } from "../types";
 export function TimingsPanel({ shop, onUpdateProfile, saving }: ModulePanelProps) {
   const [hours, setHours] = useState(shop.openingHours || "09:00-21:00");
   return (
-    <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-4">
-      <h2 className="text-lg font-bold text-stone-900">खुलने व बंद होने का समय</h2>
+    <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
+      <h2 className="text-lg font-bold text-slate-900">खुलने व बंद होने का समय</h2>
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-stone-700">समय (उदा. 09:00-21:00 या 00:00-23:59)</label>
+        <label className="block text-sm font-medium text-slate-700">समय (उदा. 09:00-21:00 या 00:00-23:59)</label>
         <input
           value={hours}
           onChange={(e) => setHours(e.target.value)}
-          className="w-full min-h-[48px] px-3.5 rounded-xl border border-stone-300 text-base"
+          className="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 text-base"
         />
         <div className="flex flex-wrap gap-2">
           {["08:00-22:00", "09:00-21:00", "00:00-23:59"].map((preset) => (
@@ -25,7 +25,7 @@ export function TimingsPanel({ shop, onUpdateProfile, saving }: ModulePanelProps
               key={preset}
               type="button"
               onClick={() => setHours(preset)}
-              className="min-h-[40px] px-3 rounded-xl bg-stone-100 text-sm text-stone-800 font-medium"
+              className="min-h-[40px] px-3 rounded-xl bg-slate-100 text-sm text-slate-800 font-medium"
             >
               {preset === "00:00-23:59" ? "24×7 खुला" : preset}
             </button>
@@ -36,7 +36,7 @@ export function TimingsPanel({ shop, onUpdateProfile, saving }: ModulePanelProps
         type="button"
         disabled={saving}
         onClick={() => onUpdateProfile({}, { openingHours: hours })}
-        className="w-full min-h-[48px] rounded-xl bg-stone-900 text-white font-semibold text-base"
+        className="w-full min-h-[48px] rounded-xl bg-slate-900 text-white font-semibold text-base"
       >
         समय सेव करें
       </button>
@@ -47,20 +47,20 @@ export function TimingsPanel({ shop, onUpdateProfile, saving }: ModulePanelProps
 export function NoticesPanel({ shop, onUpdateLiveStatus, saving }: ModulePanelProps) {
   const [notice, setNotice] = useState(String(shop.liveStatus?.notice || ""));
   return (
-    <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-4">
-      <h2 className="text-lg font-bold text-stone-900">ताज़ा नोटिस / सूचना</h2>
+    <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
+      <h2 className="text-lg font-bold text-slate-900">ताज़ा नोटिस / सूचना</h2>
       <textarea
         rows={3}
         value={notice}
         onChange={(e) => setNotice(e.target.value)}
         placeholder="ग्राहकों के लिए कोई ज़रूरी सूचना लिखें..."
-        className="w-full p-3.5 rounded-xl border border-stone-300 text-base"
+        className="w-full p-3.5 rounded-xl border border-slate-300 text-base"
       />
       <button
         type="button"
         disabled={saving}
         onClick={() => onUpdateLiveStatus({ notice })}
-        className="w-full min-h-[48px] rounded-xl bg-stone-900 text-white font-semibold text-base"
+        className="w-full min-h-[48px] rounded-xl bg-slate-900 text-white font-semibold text-base"
       >
         नोटिस प्रकाशित करें
       </button>
@@ -82,25 +82,25 @@ export function GalleryPanel({ shop, onUpdateProfile, saving }: ModulePanelProps
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-4">
-      <h2 className="text-lg font-bold text-stone-900">फ़ोटो गैलरी</h2>
+    <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
+      <h2 className="text-lg font-bold text-slate-900">फ़ोटो गैलरी</h2>
       <div className="space-y-2">
         <input
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="फ़ोटो लिंक (https://...)"
-          className="w-full min-h-[48px] px-3.5 rounded-xl border border-stone-300 text-base"
+          className="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 text-base"
         />
         <input
           value={caption}
           onChange={(e) => setCaption(e.target.value)}
           placeholder="कैप्शन (वैकल्पिक)"
-          className="w-full min-h-[48px] px-3.5 rounded-xl border border-stone-300 text-base"
+          className="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 text-base"
         />
         <button
           type="button"
           onClick={addPhoto}
-          className="min-h-[48px] px-4 rounded-xl bg-stone-100 text-stone-900 font-semibold text-base"
+          className="min-h-[48px] px-4 rounded-xl bg-slate-100 text-slate-900 font-semibold text-base"
         >
           + फ़ोटो जोड़ें
         </button>
@@ -108,10 +108,10 @@ export function GalleryPanel({ shop, onUpdateProfile, saving }: ModulePanelProps
       {items.length > 0 && (
         <div className="space-y-2">
           {items.map((item, idx) => (
-            <div key={idx} className="flex items-center justify-between p-2.5 rounded-xl border border-stone-200 text-sm">
+            <div key={idx} className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 text-sm">
               <div className="min-w-0">
                 <p className="font-medium truncate">{item.caption || item.url}</p>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-slate-500">
                   {item.approved ? "✓ स्वीकृत" : "एडमिन अप्रूवल बाकी"}
                 </p>
               </div>
@@ -130,7 +130,7 @@ export function GalleryPanel({ shop, onUpdateProfile, saving }: ModulePanelProps
         type="button"
         disabled={saving}
         onClick={() => onUpdateProfile({ gallery: items })}
-        className="w-full min-h-[48px] rounded-xl bg-stone-900 text-white font-semibold text-base"
+        className="w-full min-h-[48px] rounded-xl bg-slate-900 text-white font-semibold text-base"
       >
         गैलरी सेव करें
       </button>
@@ -212,19 +212,19 @@ export function ProfileSummaryPanel({ shop, categoryConfig, onToast }: ModulePan
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2">
-        <h2 className="text-lg font-bold text-stone-900">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+        <h2 className="text-lg font-bold text-slate-900">
           {categoryConfig.emoji} {categoryConfig.labelHi} — प्रोफ़ाइल सारांश
         </h2>
-        <p className="text-base text-stone-700">
+        <p className="text-base text-slate-700">
           दुकान / संस्थान का नाम: <strong>{shop.name}</strong>
         </p>
-        <p className="text-sm text-stone-500">श्रेणी ID: {categoryConfig.id}</p>
+        <p className="text-sm text-slate-500">श्रेणी ID: {categoryConfig.id}</p>
       </div>
 
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-stone-900 flex items-center gap-1.5">
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-1.5">
             <MapPin className="w-4 h-4 text-emerald-700" />
             <span>दुकान / पंप की लोकेशन व मैप पिन</span>
           </h3>
@@ -232,26 +232,26 @@ export function ProfileSummaryPanel({ shop, categoryConfig, onToast }: ModulePan
             type="button"
             disabled={locBusy}
             onClick={captureGps}
-            className="min-h-[44px] px-3.5 rounded-xl bg-[#0B2454] hover:bg-[#071838] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-3.5 rounded-xl bg-[#0A5A72] hover:bg-[#074457] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <LocateFixed className="w-4 h-4 text-[#16B83A]" />
+            <LocateFixed className="w-4 h-4 text-[#0FA67A]" />
             <span>{locBusy ? "GPS ले रहे हैं..." : "मेरी अभी की लोकेशन लें (GPS)"}</span>
           </button>
         </div>
 
         <div className="space-y-2">
-          <label className="block text-xs font-semibold text-stone-700">पूरा पता</label>
+          <label className="block text-xs font-semibold text-slate-700">पूरा पता</label>
           <input
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="जैसे: मेन हाईवे रोड, पेट्रोल पंप के पास"
-            className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-sm"
+            className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">ज़िला / क्षेत्र</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">ज़िला / क्षेत्र</label>
             <select
               value={UP_DISTRICTS.find((d) => d.nameEn === area)?.slug || ""}
               onChange={(e) => {
@@ -263,7 +263,7 @@ export function ProfileSummaryPanel({ shop, categoryConfig, onToast }: ModulePan
                   setLng(dist.lng);
                 }
               }}
-              className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
+              className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
             >
               <option value="">ज़िला चुनें ({area || "—"})</option>
               {UP_DISTRICTS.map((d) => (
@@ -274,37 +274,37 @@ export function ProfileSummaryPanel({ shop, categoryConfig, onToast }: ModulePan
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">पिनकोड (6 अंक)</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">पिनकोड (6 अंक)</label>
             <input
               value={pincode}
               maxLength={6}
               inputMode="numeric"
               onChange={(e) => setPincode(e.target.value.replace(/\D/g, ""))}
               placeholder="पिनकोड"
-              className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-sm"
+              className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">Latitude</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Latitude</label>
             <input
               type="number"
               step="0.00001"
               value={lat}
               onChange={(e) => setLat(Number(e.target.value))}
-              className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-sm"
+              className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">Longitude</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Longitude</label>
             <input
               type="number"
               step="0.00001"
               value={lng}
               onChange={(e) => setLng(Number(e.target.value))}
-              className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-sm"
+              className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
         </div>

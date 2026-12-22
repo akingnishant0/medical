@@ -96,13 +96,13 @@ export function CategoriesSection({ onOpenModules }: { onOpenModules: (shopId: s
         </button>
         <Card title={s.name} right={<Pill tone={toneFor(s.listStatus)}>{STATUS_LABEL_HI[s.listStatus] || s.listStatus}</Pill>}>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <dt className="text-stone-500">कैटेगरी</dt>
+            <dt className="text-slate-500">कैटेगरी</dt>
             <dd>{s.categoryLabelHi}{s.subcategory ? ` • ${s.subcategory}` : ""}</dd>
-            <dt className="text-stone-500">इलाका</dt>
+            <dt className="text-slate-500">इलाका</dt>
             <dd>{[s.area, s.district, s.pincode].filter(Boolean).join(", ")}</dd>
-            <dt className="text-stone-500">फ़ोन</dt>
+            <dt className="text-slate-500">फ़ोन</dt>
             <dd>{s.phoneMasked}</dd>
-            <dt className="text-stone-500">प्लान</dt>
+            <dt className="text-slate-500">प्लान</dt>
             <dd>{s.planStatus || "—"} • {dateHi(s.paidUntil)} तक</dd>
           </dl>
           <button type="button" className={btn} onClick={() => onOpenModules(s.id)}>
@@ -110,7 +110,7 @@ export function CategoriesSection({ onOpenModules }: { onOpenModules: (shopId: s
           </button>
         </Card>
         <Card title={`दस्तावेज़ (${detail.documents.length})`}>
-          {detail.documents.length === 0 && <p className="text-sm text-stone-500">कोई दस्तावेज़ नहीं।</p>}
+          {detail.documents.length === 0 && <p className="text-sm text-slate-500">कोई दस्तावेज़ नहीं।</p>}
           <ul className="text-sm space-y-1">
             {detail.documents.map((d) => (
               <li key={d.id} className="flex justify-between gap-2">
@@ -121,7 +121,7 @@ export function CategoriesSection({ onOpenModules }: { onOpenModules: (shopId: s
           </ul>
         </Card>
         <Card title="प्लान इतिहास">
-          {detail.planHistory.length === 0 && <p className="text-sm text-stone-500">अभी कोई पेड प्लान नहीं।</p>}
+          {detail.planHistory.length === 0 && <p className="text-sm text-slate-500">अभी कोई पेड प्लान नहीं।</p>}
           <ul className="text-sm space-y-1">
             {detail.planHistory.map((p) => (
               <li key={p.id}>
@@ -132,7 +132,7 @@ export function CategoriesSection({ onOpenModules }: { onOpenModules: (shopId: s
           </ul>
         </Card>
         <Card title="एडमिन बदलाव (इतिहास)">
-          {detail.history.length === 0 && <p className="text-sm text-stone-500">कोई बदलाव दर्ज नहीं।</p>}
+          {detail.history.length === 0 && <p className="text-sm text-slate-500">कोई बदलाव दर्ज नहीं।</p>}
           <ul className="text-sm space-y-1">
             {detail.history.map((h) => (
               <li key={h.id}>
@@ -158,12 +158,12 @@ export function CategoriesSection({ onOpenModules }: { onOpenModules: (shopId: s
               setF(next);
               void load(next);
             }}
-            className={`text-left bg-white rounded-2xl border p-3 hover:border-orange-300 ${
-              f.category === c.categoryId ? "border-orange-500" : "border-stone-200"
+            className={`text-left bg-white rounded-2xl border p-3 hover:border-teal-300 ${
+              f.category === c.categoryId ? "border-teal-500" : "border-slate-200"
             }`}
           >
-            <p className="font-bold text-stone-900">{label(c.categoryId)}</p>
-            <p className="text-xs text-stone-600 mt-1">
+            <p className="font-bold text-slate-900">{label(c.categoryId)}</p>
+            <p className="text-xs text-slate-600 mt-1">
               कुल {c.total} • चालू {c.active} • सत्यापन बाकी {c.verificationPending} • अनक्लेम्ड {c.unclaimed}
             </p>
             <p className="text-xs mt-0.5">
@@ -172,7 +172,7 @@ export function CategoriesSection({ onOpenModules }: { onOpenModules: (shopId: s
             </p>
           </button>
         ))}
-        {data && data.counts.length === 0 && <p className="text-sm text-stone-500">अभी कोई दुकान नहीं जुड़ी।</p>}
+        {data && data.counts.length === 0 && <p className="text-sm text-slate-500">अभी कोई दुकान नहीं जुड़ी।</p>}
       </div>
 
       <Card title={`दुकानें (${data?.total ?? 0})`}>
@@ -184,7 +184,7 @@ export function CategoriesSection({ onOpenModules }: { onOpenModules: (shopId: s
           }}
         >
           <div className="col-span-2 lg:col-span-2 relative">
-            <Search className="w-4 h-4 absolute left-3 top-3.5 text-stone-400" />
+            <Search className="w-4 h-4 absolute left-3 top-3.5 text-slate-400" />
             <input className={`${input} pl-9`} placeholder="नाम, इलाका, पिनकोड…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
           </div>
           <select className={input} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} aria-label="कैटेगरी">
@@ -221,17 +221,17 @@ export function CategoriesSection({ onOpenModules }: { onOpenModules: (shopId: s
             खोजें
           </button>
         </form>
-        <ul className="divide-y divide-stone-100">
+        <ul className="divide-y divide-slate-100">
           {(data?.shops || []).map((s) => (
             <li key={s.id}>
-              <button type="button" onClick={() => openShop(s.id)} className="w-full text-left py-3 flex flex-wrap items-center gap-2 hover:bg-stone-50 rounded-xl px-1">
-                <span className="font-semibold text-stone-900 flex-1 min-w-[160px]">{s.name}</span>
-                <span className="text-xs text-stone-500">{label(s.categoryId)} • {s.area}{s.district ? `, ${s.district}` : ""}</span>
+              <button type="button" onClick={() => openShop(s.id)} className="w-full text-left py-3 flex flex-wrap items-center gap-2 hover:bg-slate-50 rounded-xl px-1">
+                <span className="font-semibold text-slate-900 flex-1 min-w-[160px]">{s.name}</span>
+                <span className="text-xs text-slate-500">{label(s.categoryId)} • {s.area}{s.district ? `, ${s.district}` : ""}</span>
                 <Pill tone={toneFor(s.listStatus)}>{STATUS_LABEL_HI[s.listStatus] || s.listStatus}</Pill>
               </button>
             </li>
           ))}
-          {data && data.shops.length === 0 && <li className="py-3 text-sm text-stone-500">इन फ़िल्टर से कोई दुकान नहीं मिली।</li>}
+          {data && data.shops.length === 0 && <li className="py-3 text-sm text-slate-500">इन फ़िल्टर से कोई दुकान नहीं मिली।</li>}
         </ul>
       </Card>
     </div>

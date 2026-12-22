@@ -27,6 +27,7 @@ import { formatRadiusHi } from "@/lib/search-radius";
 import { ConsentBanner } from "./ConsentBanner";
 import { LocationSheet } from "./ui/LocationSheet";
 import { RadiusSheet } from "./ui/RadiusSheet";
+import { BrandMark } from "./brand/BrandMark";
 
 interface AuthStatus {
   role: "buyer" | "shopkeeper" | "wholesaler" | "admin" | null;
@@ -90,10 +91,10 @@ function DesktopNav({ auth, isAdminMode }: { auth: AuthStatus; isAdminMode: bool
 
   if (isAdminMode) {
     return (
-      <nav className="hidden md:flex items-center gap-1 bg-[#F6F8FB] border border-[#E3E8F0] rounded-2xl p-1 whitespace-nowrap shrink-0">
+      <nav className="hidden md:flex items-center gap-1 bg-[#F3F8F9] border border-[#DDEAEF] rounded-2xl p-1 whitespace-nowrap shrink-0">
         <Link
           href="/admin"
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-[#0B2454] text-white shadow-card"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-[#0A5A72] text-white shadow-card"
         >
           <ShieldCheck className="w-4 h-4" />
           <span>{t("एडमिन और ऑप्स पैनल", "Admin & Ops Panel")}</span>
@@ -105,11 +106,11 @@ function DesktopNav({ auth, isAdminMode }: { auth: AuthStatus; isAdminMode: bool
   if (auth.role === "shopkeeper" || auth.role === "wholesaler") {
     const dashHref = auth.role === "shopkeeper" ? "/shopkeeper" : "/wholesaler";
     return (
-      <nav className="hidden md:flex items-center gap-1 bg-[#F6F8FB] border border-[#E3E8F0] rounded-2xl p-1 whitespace-nowrap shrink-0">
+      <nav className="hidden md:flex items-center gap-1 bg-[#F3F8F9] border border-[#DDEAEF] rounded-2xl p-1 whitespace-nowrap shrink-0">
         <Link
           href={dashHref}
           className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-semibold transition ${
-            isActive(dashHref) ? "bg-[#0B2454] text-white shadow-card" : "text-[#253247] hover:bg-white"
+            isActive(dashHref) ? "bg-[#0A5A72] text-white shadow-card" : "text-[#1E3440] hover:bg-white"
           }`}
         >
           <LayoutDashboard className="w-4 h-4" />
@@ -119,7 +120,7 @@ function DesktopNav({ auth, isAdminMode }: { auth: AuthStatus; isAdminMode: bool
           <Link
             href={`/s/${auth.shopSlug}`}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-semibold transition ${
-              isActive("/s/") ? "bg-[#0F766E] text-white shadow-card" : "text-[#253247] hover:bg-white"
+              isActive("/s/") ? "bg-[#0F766E] text-white shadow-card" : "text-[#1E3440] hover:bg-white"
             }`}
           >
             <ExternalLink className="w-4 h-4" />
@@ -130,7 +131,7 @@ function DesktopNav({ auth, isAdminMode }: { auth: AuthStatus; isAdminMode: bool
           <Link
             href={`/w/${auth.userId}`}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-semibold transition ${
-              isActive("/w/") ? "bg-[#0F766E] text-white shadow-card" : "text-[#253247] hover:bg-white"
+              isActive("/w/") ? "bg-[#0F766E] text-white shadow-card" : "text-[#1E3440] hover:bg-white"
             }`}
           >
             <ExternalLink className="w-4 h-4" />
@@ -142,7 +143,7 @@ function DesktopNav({ auth, isAdminMode }: { auth: AuthStatus; isAdminMode: bool
   }
 
   return (
-    <nav className="hidden md:flex items-center gap-1 bg-[#F6F8FB] border border-[#E3E8F0] rounded-2xl p-1">
+    <nav className="hidden md:flex items-center gap-1 bg-[#F3F8F9] border border-[#DDEAEF] rounded-2xl p-1">
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
         const active = isActive(item.href);
@@ -151,7 +152,7 @@ function DesktopNav({ auth, isAdminMode }: { auth: AuthStatus; isAdminMode: bool
             key={item.href}
             href={item.href}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-semibold transition ${
-              active ? "bg-[#0B2454] text-white shadow-card" : "text-[#253247] hover:bg-white"
+              active ? "bg-[#0A5A72] text-white shadow-card" : "text-[#1E3440] hover:bg-white"
             }`}
           >
             <Icon className="w-4 h-4" />
@@ -365,7 +366,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
 
   if (isStorefrontSite) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F6F8FB]">
+      <div className="min-h-screen flex flex-col bg-[#F3F8F9]">
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5">{children}</main>
         <footer className="py-4 text-center text-[11px] text-slate-400">
           Powered by <Link href="/" className="font-semibold text-slate-500 hover:underline">Medical</Link>
@@ -419,14 +420,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
               href={isAdminMode ? "/admin" : isVendorMode ? accountHref : "/"}
               className="min-h-[48px] flex items-center gap-1.5 sm:gap-2 shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--navy)] rounded-xl"
             >
-              <span
-                className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${
-                  isVendorMode ? "bg-[#0F766E]" : "bg-[var(--navy)]"
-                } text-white flex items-center justify-center font-bold text-base sm:text-lg shadow-card`}
-              >
-                द
-                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[var(--emerald)] border-2 border-white" />
-              </span>
+              <BrandMark vendor={isVendorMode} />
               <div className={`leading-tight ${!isAdminMode && !isVendorMode ? "max-sm:hidden" : ""}`}>
                 <div className="font-bold text-[0.95rem] sm:text-[1.05rem] text-[var(--navy)] tracking-tight whitespace-nowrap">
                   {isAdminMode ? (
@@ -438,7 +432,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
                   )}
                 </div>
                 {isAdminMode && (
-                  <div className="text-[13px] font-semibold text-orange-700 truncate max-w-[160px]">
+                  <div className="text-[13px] font-semibold text-teal-700 truncate max-w-[160px]">
                     {auth.name || "Admin & Ops"}
                   </div>
                 )}
@@ -603,7 +597,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
       </main>
 
       {isAdminMode ? (
-        <footer className="bg-[#0F172A] text-slate-300 pb-8 pt-5 mt-6">
+        <footer className="bg-[#062F3C] text-slate-300 pb-8 pt-5 mt-6">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="font-bold text-white">
               {t("मेडिकल — एडमिन और ऑप्स", "Medical — Admin & Ops")}
@@ -614,7 +608,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
           </div>
         </footer>
       ) : isVendorMode ? (
-        <footer className="bg-[#0F172A] text-slate-300 pb-20 md:pb-6 pt-5 mt-6">
+        <footer className="bg-[#062F3C] text-slate-300 pb-20 md:pb-6 pt-5 mt-6">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="font-bold text-white">
               {t("मेडिकल — विक्रेता ऐप", "Medical — Vendor App")} • {auth.name}
@@ -635,7 +629,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
           </div>
         </footer>
       ) : (
-        <footer className="bg-[var(--navy)] text-slate-200 pb-24 md:pb-8 pt-8 mt-6">
+        <footer className="bg-gradient-to-b from-[var(--navy-dark)] to-[#05303F] text-slate-200 pb-24 md:pb-8 pt-8 mt-6">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-[13px]">
             <div className="space-y-2">
               <div className="font-bold text-base text-white">
@@ -713,7 +707,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F6F8FB]">{children}</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#F3F8F9]">{children}</div>}>
       <AppShellConnected>{children}</AppShellConnected>
     </Suspense>
   );

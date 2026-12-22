@@ -31,9 +31,9 @@ export function WhatsappConnectPanel({ onToast }: ModulePanelProps) {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
-        <h2 className="text-lg font-bold text-[#0B2454]">💬 WhatsApp जोड़ें (स्वयं का Cloud API खाता)</h2>
-        <p className="text-xs text-stone-600">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+        <h2 className="text-lg font-bold text-[#0A5A72]">💬 WhatsApp जोड़ें (स्वयं का Cloud API खाता)</h2>
+        <p className="text-xs text-slate-600">
           Meta के संदेश शुल्क सीधे आपके अपने WhatsApp Business खाते से कटेंगे; मेडिकल कोई शुल्क नहीं लेता। बिना ग्राहक opt-in के कोई संदेश नहीं भेजा जाता।
         </p>
 
@@ -49,20 +49,20 @@ export function WhatsappConnectPanel({ onToast }: ModulePanelProps) {
             value={phoneNumberId}
             onChange={(e) => setPhoneNumberId(e.target.value)}
             placeholder="Phone Number ID"
-            className="min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm"
+            className="min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
           />
           <input
             value={wabaId}
             onChange={(e) => setWabaId(e.target.value)}
             placeholder="WABA ID"
-            className="min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm"
+            className="min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
           />
           <input
             type="password"
             value={accessToken}
             onChange={(e) => setAccessToken(e.target.value)}
             placeholder="Permanent Access Token (एन्क्रिप्टेड सेव होगा)"
-            className="min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm"
+            className="min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
           />
           <button
             type="button"
@@ -80,7 +80,7 @@ export function WhatsappConnectPanel({ onToast }: ModulePanelProps) {
                 onToast("WhatsApp Cloud API सुरक्षित जुड़ गया।");
               }
             }}
-            className="min-h-[44px] rounded-xl bg-[#16B83A] text-white text-sm font-bold cursor-pointer"
+            className="min-h-[44px] rounded-xl bg-[#0FA67A] text-white text-sm font-bold cursor-pointer"
           >
             WhatsApp खाता सेव करें
           </button>

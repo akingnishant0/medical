@@ -238,9 +238,9 @@ export function AppointmentSheet({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sheet Header */}
-        <div className="px-4 py-3 border-b border-stone-200 flex items-center justify-between gap-2">
+        <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <h2 translate="no" className="text-lg font-bold text-stone-900 truncate">
+            <h2 translate="no" className="text-lg font-bold text-slate-900 truncate">
               {shopName}
             </h2>
             {step <= 3 && (
@@ -254,7 +254,7 @@ export function AppointmentSheet({
             type="button"
             onClick={onClose}
             aria-label="बंद करें"
-            className="min-h-[48px] min-w-[48px] rounded-xl bg-stone-100 flex items-center justify-center text-stone-700"
+            className="min-h-[48px] min-w-[48px] rounded-xl bg-slate-100 flex items-center justify-center text-slate-700"
           >
             <X className="w-5 h-5" />
           </button>
@@ -290,15 +290,15 @@ export function AppointmentSheet({
                       setStep(2);
                     }}
                     className={`w-full min-h-[48px] p-3.5 rounded-2xl border text-left flex items-center gap-3 ${
-                      active ? "border-sky-700 bg-sky-50/50" : "border-stone-200 bg-white"
+                      active ? "border-sky-700 bg-sky-50/50" : "border-slate-200 bg-white"
                     }`}
                   >
                     <span className="w-11 h-11 rounded-full bg-sky-700 text-white font-bold flex items-center justify-center shrink-0">
                       {doc.name.slice(0, 1)}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="font-bold text-base text-stone-900 truncate">{doc.name}</p>
-                      <p className="text-xs text-stone-600 truncate">
+                      <p className="font-bold text-base text-slate-900 truncate">{doc.name}</p>
+                      <p className="text-xs text-slate-600 truncate">
                         {doc.qualification} {doc.speciality ? `• ${doc.speciality}` : ""}
                       </p>
                       <p className="text-xs font-semibold text-sky-900 mt-0.5">
@@ -321,13 +321,13 @@ export function AppointmentSheet({
                 >
                   ← डॉक्टर बदलें
                 </button>
-                <span className="text-sm font-bold text-stone-800">{selectedDoctor?.name}</span>
+                <span className="text-sm font-bold text-slate-800">{selectedDoctor?.name}</span>
               </div>
 
               {loadingSlots ? (
                 <div className="space-y-2">
-                  <div className="h-14 rounded-xl bg-stone-100 animate-pulse" />
-                  <div className="h-32 rounded-xl bg-stone-100 animate-pulse" />
+                  <div className="h-14 rounded-xl bg-slate-100 animate-pulse" />
+                  <div className="h-32 rounded-xl bg-slate-100 animate-pulse" />
                 </div>
               ) : (
                 <>
@@ -348,8 +348,8 @@ export function AppointmentSheet({
                             active
                               ? "bg-sky-700 text-white border-sky-700"
                               : disabled
-                                ? "bg-stone-100 text-stone-400 border-stone-200 line-through"
-                                : "bg-white text-stone-800 border-stone-300"
+                                ? "bg-slate-100 text-slate-400 border-slate-200 line-through"
+                                : "bg-white text-slate-800 border-slate-300"
                           }`}
                         >
                           <div>{formatDayChip(d.date, idx)}</div>
@@ -373,7 +373,7 @@ export function AppointmentSheet({
                         if (!grpSlots.length) return null;
                         return (
                           <div key={grp.id} className="space-y-1.5">
-                            <p className="text-xs font-bold text-stone-500">{grp.label}</p>
+                            <p className="text-xs font-bold text-slate-500">{grp.label}</p>
                             <div className="grid grid-cols-3 gap-2">
                               {grpSlots.map((s) => {
                                 const active = selectedSlot === s.start;
@@ -385,10 +385,10 @@ export function AppointmentSheet({
                                     onClick={() => setSelectedSlot(s.start)}
                                     className={`min-h-[48px] rounded-xl border text-sm font-bold flex items-center justify-center gap-1 ${
                                       s.full
-                                        ? "bg-stone-100 text-stone-400 line-through border-stone-200"
+                                        ? "bg-slate-100 text-slate-400 line-through border-slate-200"
                                         : active
                                           ? "bg-sky-700 text-white border-sky-700"
-                                          : "bg-white text-stone-900 border-stone-300"
+                                          : "bg-white text-slate-900 border-slate-300"
                                     }`}
                                   >
                                     <Clock className="w-3.5 h-3.5" />
@@ -433,7 +433,7 @@ export function AppointmentSheet({
               />
 
               <div>
-                <label htmlFor="appt-name" className="block text-sm font-medium text-stone-700 mb-1">
+                <label htmlFor="appt-name" className="block text-sm font-medium text-slate-700 mb-1">
                   संपर्क करने वाले का नाम *
                 </label>
                 <input
@@ -442,16 +442,16 @@ export function AppointmentSheet({
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
                   placeholder="पूरा नाम लिखें"
-                  className="w-full min-h-[48px] px-3.5 rounded-xl border border-stone-300 text-base"
+                  className="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 text-base"
                 />
               </div>
 
               <div>
-                <label htmlFor="appt-phone" className="block text-sm font-medium text-stone-700 mb-1">
+                <label htmlFor="appt-phone" className="block text-sm font-medium text-slate-700 mb-1">
                   मोबाइल नंबर *
                 </label>
-                <div className="flex items-center rounded-xl border border-stone-300 overflow-hidden">
-                  <span className="px-3 py-3 bg-stone-100 text-stone-700 font-bold text-base border-r border-stone-300">
+                <div className="flex items-center rounded-xl border border-slate-300 overflow-hidden">
+                  <span className="px-3 py-3 bg-slate-100 text-slate-700 font-bold text-base border-r border-slate-300">
                     +91
                   </span>
                   <input
@@ -469,7 +469,7 @@ export function AppointmentSheet({
               </div>
 
               <div>
-                <span className="block text-sm font-medium text-stone-700 mb-1">
+                <span className="block text-sm font-medium text-slate-700 mb-1">
                   अपॉइंटमेंट किसके लिए है?
                 </span>
                 <div className="grid grid-cols-2 gap-2">
@@ -484,7 +484,7 @@ export function AppointmentSheet({
                       className={`min-h-[48px] px-2 rounded-xl border text-sm font-semibold ${
                         bookedFor === opt.id
                           ? "bg-sky-700 text-white border-sky-700"
-                          : "bg-white text-stone-800 border-stone-300"
+                          : "bg-white text-slate-800 border-slate-300"
                       }`}
                     >
                       {opt.label}
@@ -493,7 +493,7 @@ export function AppointmentSheet({
                 </div>
               </div>
 
-              <label className="flex items-start gap-2.5 text-sm text-stone-700 cursor-pointer">
+              <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={consent}
@@ -520,20 +520,20 @@ export function AppointmentSheet({
             <div className="py-3 space-y-4">
               <div className="text-center space-y-2">
                 <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-                <h3 className="text-xl font-bold text-stone-900">अनुरोध भेज दिया गया</h3>
+                <h3 className="text-xl font-bold text-slate-900">अनुरोध भेज दिया गया</h3>
                 <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
                   पुष्टि का इंतज़ार
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm space-y-1">
-                <p className="font-bold text-stone-900">{selectedDoctor?.name}</p>
-                <p className="text-stone-700">
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm space-y-1">
+                <p className="font-bold text-slate-900">{selectedDoctor?.name}</p>
+                <p className="text-slate-700">
                   {selectedDate} • {selectedSlot} बजे • ₹{selectedDoctor?.fee} अस्पताल में
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-stone-200 text-xs font-semibold text-stone-700">
+              <div className="p-3.5 rounded-2xl border border-slate-200 text-xs font-semibold text-slate-700">
                 अनुरोध भेजा → अस्पताल ने पक्का किया → डॉक्टर से मुलाक़ात
               </div>
 
@@ -545,7 +545,7 @@ export function AppointmentSheet({
                     void navigator.clipboard?.writeText(fullUrl);
                     setCopiedLink(true);
                   }}
-                  className="w-full min-h-[48px] rounded-xl bg-stone-900 text-white font-bold text-sm inline-flex items-center justify-center gap-1.5"
+                  className="w-full min-h-[48px] rounded-xl bg-slate-900 text-white font-bold text-sm inline-flex items-center justify-center gap-1.5"
                 >
                   <Copy className="w-4 h-4" />
                   {copiedLink ? "लिंक कॉपी हो गया ✓" : "स्थिति का लिंक सेव करें"}
@@ -573,7 +573,7 @@ export function AppointmentSheet({
                 </Link>
               </div>
 
-              <p className="text-xs text-center text-stone-600 font-medium">
+              <p className="text-xs text-center text-slate-600 font-medium">
                 यह बुकिंग का अनुरोध है, पक्का अपॉइंटमेंट नहीं।
               </p>
             </div>
@@ -582,15 +582,15 @@ export function AppointmentSheet({
 
         {/* Sticky Footer */}
         {step === 2 && (
-          <div className="p-3.5 border-t border-stone-200 bg-white space-y-2">
-            <p className="text-xs font-semibold text-stone-700 truncate">
+          <div className="p-3.5 border-t border-slate-200 bg-white space-y-2">
+            <p className="text-xs font-semibold text-slate-700 truncate">
               {selectedDoctor?.name} • {selectedDate || "—"}, {selectedSlot || "समय चुनें"} • ₹{selectedDoctor?.fee} अस्पताल में
             </p>
             <button
               type="button"
               disabled={!selectedDate || !selectedSlot}
               onClick={() => setStep(3)}
-              className="w-full min-h-[48px] rounded-xl bg-sky-700 disabled:bg-stone-300 text-white font-bold text-base"
+              className="w-full min-h-[48px] rounded-xl bg-sky-700 disabled:bg-slate-300 text-white font-bold text-base"
             >
               आगे बढ़ें
             </button>
@@ -598,7 +598,7 @@ export function AppointmentSheet({
         )}
 
         {step === 3 && (
-          <div className="p-3.5 border-t border-stone-200 bg-white">
+          <div className="p-3.5 border-t border-slate-200 bg-white">
             <button
               type="submit"
               form="appt-step3-form"

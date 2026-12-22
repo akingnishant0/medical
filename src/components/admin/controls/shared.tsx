@@ -21,10 +21,10 @@ export async function postJson<T = unknown>(url: string, body: unknown): Promise
 
 export function Card({ title, children, right }: { title?: string; children: ReactNode; right?: ReactNode }) {
   return (
-    <section className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
+    <section className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
       {(title || right) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {title && <h3 className="text-base font-bold text-stone-900">{title}</h3>}
+          {title && <h3 className="text-base font-bold text-slate-900">{title}</h3>}
           {right}
         </div>
       )}
@@ -35,7 +35,7 @@ export function Card({ title, children, right }: { title?: string; children: Rea
 
 export function Pill({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "good" | "warn" | "bad" }) {
   const cls = {
-    neutral: "bg-stone-100 text-stone-700 border-stone-200",
+    neutral: "bg-slate-100 text-slate-700 border-slate-200",
     good: "bg-emerald-50 text-emerald-900 border-emerald-200",
     warn: "bg-amber-50 text-amber-900 border-amber-200",
     bad: "bg-red-50 text-red-900 border-red-200",
@@ -44,12 +44,12 @@ export function Pill({ children, tone = "neutral" }: { children: ReactNode; tone
 }
 
 export const btn =
-  "min-h-[44px] px-3 rounded-xl text-sm font-semibold border border-stone-200 bg-white hover:bg-stone-50 disabled:opacity-50";
+  "min-h-[44px] px-3 rounded-xl text-sm font-semibold border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50";
 export const btnPrimary =
-  "min-h-[44px] px-3 rounded-xl text-sm font-semibold bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-50";
+  "min-h-[44px] px-3 rounded-xl text-sm font-semibold bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50";
 export const btnDanger =
   "min-h-[44px] px-3 rounded-xl text-sm font-semibold bg-red-600 text-white hover:bg-red-700 disabled:opacity-50";
-export const input = "min-h-[44px] px-3 rounded-xl border border-stone-300 text-sm bg-white w-full";
+export const input = "min-h-[44px] px-3 rounded-xl border border-slate-300 text-sm bg-white w-full";
 
 /**
  * Confirmation screen used by every admin change: shows old -> new and,
@@ -69,11 +69,11 @@ export function ConfirmDialog(props: {
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
       <div className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-        <h3 className="text-lg font-bold text-stone-900">{props.title}</h3>
+        <h3 className="text-lg font-bold text-slate-900">{props.title}</h3>
         {props.rows && props.rows.length > 0 && (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-stone-500">
+              <tr className="text-left text-slate-500">
                 <th className="py-1 font-semibold">क्या</th>
                 <th className="py-1 font-semibold">अभी</th>
                 <th className="py-1 font-semibold">नया</th>
@@ -81,10 +81,10 @@ export function ConfirmDialog(props: {
             </thead>
             <tbody>
               {props.rows.map((r) => (
-                <tr key={r.label} className="border-t border-stone-100 align-top">
-                  <td className="py-1.5 pr-2 text-stone-600">{r.label}</td>
-                  <td className="py-1.5 pr-2 text-stone-500 line-through break-words">{r.old}</td>
-                  <td className="py-1.5 font-semibold text-stone-900 break-words">{r.next}</td>
+                <tr key={r.label} className="border-t border-slate-100 align-top">
+                  <td className="py-1.5 pr-2 text-slate-600">{r.label}</td>
+                  <td className="py-1.5 pr-2 text-slate-500 line-through break-words">{r.old}</td>
+                  <td className="py-1.5 font-semibold text-slate-900 break-words">{r.next}</td>
                 </tr>
               ))}
             </tbody>
@@ -92,13 +92,13 @@ export function ConfirmDialog(props: {
         )}
         {props.needReason && (
           <label className="block space-y-1">
-            <span className="text-sm font-semibold text-stone-800">कारण (ज़रूरी)</span>
+            <span className="text-sm font-semibold text-slate-800">कारण (ज़रूरी)</span>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               maxLength={300}
               rows={3}
-              className="w-full rounded-xl border border-stone-300 p-2 text-sm"
+              className="w-full rounded-xl border border-slate-300 p-2 text-sm"
               placeholder="जैसे: शिकायत आई, गलत UTR, ग्राहक ने अनुरोध किया…"
             />
           </label>

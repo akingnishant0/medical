@@ -23,7 +23,7 @@ export interface WholesalerComplianceView {
 }
 
 const STATUS_UI: Record<WholesalerComplianceView["status"], { label: string; cls: string }> = {
-  not_submitted: { label: "जानकारी नहीं भरी", cls: "bg-stone-100 text-stone-700" },
+  not_submitted: { label: "जानकारी नहीं भरी", cls: "bg-slate-100 text-slate-700" },
   submitted: { label: "एडमिन जाँच बाकी", cls: "bg-amber-50 text-amber-800" },
   verified: { label: "✓ एडमिन से सत्यापित", cls: "bg-emerald-50 text-emerald-700" },
   rejected: { label: "सुधार के लिए लौटाया गया", cls: "bg-red-50 text-red-700" },
@@ -73,13 +73,13 @@ export function WholesalerCompliancePanel({
 
   const field = (key: keyof FormState, label: string, opts: { placeholder?: string; type?: string; mono?: boolean } = {}) => (
     <label className="block text-xs space-y-1">
-      <span className="font-semibold text-stone-700">{label}</span>
+      <span className="font-semibold text-slate-700">{label}</span>
       <input
         type={opts.type || "text"}
         value={form[key]}
         placeholder={opts.placeholder}
         onChange={(e) => setForm((p) => ({ ...p, [key]: e.target.value }))}
-        className={`w-full min-h-[42px] px-3 rounded-xl border border-stone-300 bg-white text-sm ${opts.mono ? "font-mono uppercase" : ""}`}
+        className={`w-full min-h-[42px] px-3 rounded-xl border border-slate-300 bg-white text-sm ${opts.mono ? "font-mono uppercase" : ""}`}
       />
     </label>
   );
@@ -105,15 +105,15 @@ export function WholesalerCompliancePanel({
 
   const photoBox = (kind: "vendor" | "licence", label: string, url: string | null) => (
     <div className="space-y-1.5">
-      <div className="text-xs font-semibold text-stone-700">{label}</div>
+      <div className="text-xs font-semibold text-slate-700">{label}</div>
       {url ? (
-        <img src={url} alt={label} className="w-24 h-24 rounded-xl object-cover border border-stone-200" />
+        <img src={url} alt={label} className="w-24 h-24 rounded-xl object-cover border border-slate-200" />
       ) : (
-        <div className="w-24 h-24 rounded-xl border border-dashed border-stone-300 flex items-center justify-center text-stone-400">
+        <div className="w-24 h-24 rounded-xl border border-dashed border-slate-300 flex items-center justify-center text-slate-400">
           <Camera className="w-6 h-6" />
         </div>
       )}
-      <label className="inline-flex items-center px-3 py-1.5 rounded-lg bg-stone-100 text-stone-800 text-xs font-bold cursor-pointer">
+      <label className="inline-flex items-center px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer">
         {uploading === kind ? "अपलोड हो रही है..." : url ? "फ़ोटो बदलें" : "फ़ोटो लगाएँ"}
         <input
           type="file"
@@ -131,7 +131,7 @@ export function WholesalerCompliancePanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-bold text-sm flex items-center gap-2">
           {compliance.status === "verified" ? (
-            <ShieldCheck className="w-4 h-4 text-[#16B83A]" />
+            <ShieldCheck className="w-4 h-4 text-[#0FA67A]" />
           ) : (
             <ShieldAlert className="w-4 h-4 text-amber-600" />
           )}
@@ -145,7 +145,7 @@ export function WholesalerCompliancePanel({
           एडमिन ने लौटाया: {compliance.rejectionReason}
         </p>
       )}
-      <p className="text-xs text-stone-600">
+      <p className="text-xs text-slate-600">
         {compliance.medicine
           ? "दवा के थोक काम के लिए Form 20B और 21B लाइसेंस, GSTIN, लाइसेंस की फ़ोटो और आपकी फ़ोटो ज़रूरी है। एडमिन की जाँच के बाद ही आपके पेज पर \"सत्यापित\" दिखेगा।"
           : "GSTIN, लाइसेंस होल्डर का नाम और आपकी फ़ोटो भरें। एडमिन की जाँच के बाद ही आपके पेज पर \"सत्यापित\" दिखेगा।"}
@@ -192,7 +192,7 @@ export function WholesalerCompliancePanel({
         <button
           type="submit"
           disabled={saving}
-          className="min-h-[44px] px-5 rounded-xl bg-[#0B2454] text-white text-sm font-bold disabled:opacity-60 cursor-pointer"
+          className="min-h-[44px] px-5 rounded-xl bg-[#0A5A72] text-white text-sm font-bold disabled:opacity-60 cursor-pointer"
         >
           {saving ? "सेव हो रहा है..." : "सेव करें और जाँच के लिए भेजें"}
         </button>

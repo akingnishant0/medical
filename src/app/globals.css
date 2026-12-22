@@ -1,29 +1,30 @@
 @import "tailwindcss";
 
 /*
- * Medical — Official Design System
- * Deep Navy (#0B2454) + Emerald Green (#16B83A) + Light Slate (#F6F8FB).
- * Brand: "DUKAAN YAAR — हर दुकान, हर सेवा, हर शहर का डिजिटल साथी।"
+ * Medical — Design System (healthcare)
+ * Clinical Teal (#0A5A72) + Care Mint (#0FA67A) + Cool Clinic White (#F3F8F9).
+ * Emergency red stays reserved for 108 / emergency actions only.
  * Hindi-first: Noto Sans Devanagari with Inter for Latin/numbers.
+ * Public page templates add heading fonts: Baloo 2 (care), Noto Serif Devanagari (trust), Mukta (minimal).
  */
 :root {
-  --background: #f6f8fb;
-  --foreground: #253247;
-  --navy: #0b2454;
-  --navy-dark: #071838;
-  --navy-soft: #eef2f9;
-  --emerald: #16b83a;
-  --emerald-dark: #11932e;
-  --emerald-soft: #e9f9ed;
+  --background: #F3F8F9;
+  --foreground: #1E3440;
+  --navy: #0A5A72;
+  --navy-dark: #074457;
+  --navy-soft: #E7F3F6;
+  --emerald: #0FA67A;
+  --emerald-dark: #0B8763;
+  --emerald-soft: #E3F6EF;
   /* Legacy aliases mapped cleanly to official palette */
-  --brand: #0b2454;
-  --brand-dark: #071838;
-  --brand-soft: #eef2f9;
-  --trust: #16b83a;
-  --trust-soft: #e9f9ed;
+  --brand: #0A5A72;
+  --brand-dark: #074457;
+  --brand-soft: #E7F3F6;
+  --trust: #0FA67A;
+  --trust-soft: #E3F6EF;
   --haldi: #f59e0b;
   --surface: #ffffff;
-  --border: #e3e8f0;
+  --border: #DDEAEF;
   --muted: #64748b;
   --danger: #dc2626;
   --danger-soft: #fef2f2;
@@ -49,11 +50,14 @@
   --color-line: var(--border);
   --color-muted: var(--muted);
   --font-sans: var(--font-noto-devanagari), var(--font-inter), system-ui, sans-serif;
+  --font-care: var(--nf-baloo), var(--font-noto-devanagari), system-ui, sans-serif;
+  --font-trust: var(--nf-serif), Georgia, serif;
+  --font-minimal: var(--nf-mukta), var(--font-noto-devanagari), system-ui, sans-serif;
   --radius-card: 16px;
   --radius-sheet: 24px;
   --spacing-unit: 8px;
-  --shadow-card: 0 1px 2px rgb(11 36 84 / 0.05), 0 8px 24px -12px rgb(11 36 84 / 0.14);
-  --shadow-lift: 0 4px 10px rgb(11 36 84 / 0.08), 0 18px 36px -16px rgb(11 36 84 / 0.24);
+  --shadow-card: 0 1px 2px rgb(10 90 114 / 0.05), 0 8px 24px -12px rgb(10 90 114 / 0.14);
+  --shadow-lift: 0 4px 10px rgb(10 90 114 / 0.08), 0 18px 36px -16px rgb(10 90 114 / 0.24);
   --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-pop: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
@@ -132,6 +136,33 @@ body {
   animation: var(--animate-rise);
 }
 
+/* Soft medical cross pattern for hero areas */
+.bg-cross {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.1) 0 0),
+    linear-gradient(rgb(255 255 255 / 0.1) 0 0);
+  background-size: 6px 22px, 22px 6px;
+  background-position: 16px 8px, 8px 16px;
+  background-repeat: no-repeat;
+}
+.bg-cross-grid {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.14) 1px, transparent 0),
+    linear-gradient(90deg, transparent 47%, rgb(255 255 255 / 0.06) 47% 53%, transparent 53%),
+    linear-gradient(0deg, transparent 47%, rgb(255 255 255 / 0.06) 47% 53%, transparent 53%);
+  background-size: 18px 18px, 72px 72px, 72px 72px;
+}
+
+/* Heartbeat line used in hero headers */
+@keyframes pulse-line {
+  0% { stroke-dashoffset: 240; }
+  100% { stroke-dashoffset: 0; }
+}
+.ecg-line {
+  stroke-dasharray: 240;
+  animation: pulse-line 2.6s linear infinite;
+}
+
 /* Subtle architectural grid overlay for hero areas */
 .bg-dots {
   background-image: radial-gradient(rgb(255 255 255 / 0.16) 1.2px, transparent 1.2px);
@@ -139,7 +170,7 @@ body {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #e8edf5 25%, #f3f6fa 50%, #e8edf5 75%);
+  background: linear-gradient(90deg, #E4EFF2 25%, #F1F7F8 50%, #E4EFF2 75%);
   background-size: 200% 100%;
   animation: var(--animate-shimmer);
 }
@@ -157,7 +188,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid rgb(22 184 58 / 0.45);
+  outline: 3px solid rgb(15 166 122 / 0.45);
   outline-offset: 2px;
 }
 

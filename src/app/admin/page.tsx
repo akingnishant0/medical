@@ -336,41 +336,41 @@ export default function AdminPage() {
   };
 
   if (!auth.checked) {
-    return <div className="p-8 text-center text-stone-500">{t("लोड हो रहा है...", "Loading...")}</div>;
+    return <div className="p-8 text-center text-slate-500">{t("लोड हो रहा है...", "Loading...")}</div>;
   }
 
   if (!auth.loggedIn) {
     return (
-      <div className="max-w-md mx-auto mt-8 bg-white rounded-2xl border border-orange-100 shadow-sm p-6">
+      <div className="max-w-md mx-auto mt-8 bg-white rounded-2xl border border-teal-100 shadow-sm p-6">
         <div className="flex items-center gap-2.5 mb-4">
-          <ShieldCheck className="w-6 h-6 text-orange-600" />
+          <ShieldCheck className="w-6 h-6 text-teal-600" />
           <h1 className="text-xl font-bold">{t("एडमिन पैनल लॉगिन", "Admin Panel Login")}</h1>
         </div>
         <form onSubmit={handleLogin} className="space-y-3">
           <div>
-            <label className="text-xs font-medium text-stone-600 block mb-1">{t("ईमेल", "Email")}</label>
+            <label className="text-xs font-medium text-slate-600 block mb-1">{t("ईमेल", "Email")}</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               required
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-stone-600 block mb-1">{t("पासवर्ड", "Password")}</label>
+            <label className="text-xs font-medium text-slate-600 block mb-1">{t("पासवर्ड", "Password")}</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               required
             />
           </div>
           {loginError && <p className="text-xs text-red-600 font-medium">{loginError}</p>}
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm cursor-pointer"
           >
             {t("लॉगिन करें", "Sign In")}
           </button>
@@ -382,18 +382,18 @@ export default function AdminPage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-orange-100 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-teal-100 p-4">
         <div>
-          <h1 className="text-lg font-bold text-stone-900">
+          <h1 className="text-lg font-bold text-slate-900">
             {t("मेडिकल — एडमिन और ऑप्स पैनल", "Medical — Admin & Ops")}
           </h1>
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-slate-500">
             {auth.name} • <span className="uppercase font-semibold text-teal-700">{auth.role}</span>
           </p>
         </div>
         <button
           onClick={handleLogout}
-          className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-stone-200 hover:bg-stone-100 cursor-pointer"
+          className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" /> {t("लॉगआउट", "Logout")}
         </button>
@@ -407,7 +407,7 @@ export default function AdminPage() {
 
       <Link
         href="/admin/controls"
-        className="flex items-center justify-between gap-2 bg-orange-50 border border-orange-200 text-orange-950 rounded-xl px-4 py-3 text-sm font-semibold"
+        className="flex items-center justify-between gap-2 bg-teal-50 border border-teal-200 text-teal-950 rounded-xl px-4 py-3 text-sm font-semibold"
       >
         <span>{t("कंट्रोल पैनल: कैटेगरी, प्लान-दाम, पेमेंट, मॉड्यूल, फ़्लैग, मॉडरेशन", "Control panel")}</span>
         <span aria-hidden>→</span>
@@ -439,8 +439,8 @@ export default function AdminPage() {
               onClick={() => selectTab(item.id as typeof tab)}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer ${
                 tab === item.id
-                  ? "bg-orange-600 text-white shadow-xs"
-                  : "bg-white border border-stone-200 text-stone-700 hover:bg-orange-50"
+                  ? "bg-teal-600 text-white shadow-xs"
+                  : "bg-white border border-slate-200 text-slate-700 hover:bg-teal-50"
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -461,14 +461,14 @@ export default function AdminPage() {
           </div>
 
           {data.featureFlags && (
-            <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2">
-              <h2 className="font-bold text-sm text-stone-900">फ़ीचर फ़्लैग्स (Feature Flags — Env)</h2>
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+              <h2 className="font-bold text-sm text-slate-900">फ़ीचर फ़्लैग्स (Feature Flags — Env)</h2>
               <div className="flex flex-wrap gap-2">
                 {Object.entries(data.featureFlags).map(([flag, enabled]) => (
                   <span
                     key={flag}
                     className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
-                      enabled ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-600"
+                      enabled ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"
                     }`}
                   >
                     {flag}: {enabled ? "ON" : "OFF"}
@@ -483,11 +483,11 @@ export default function AdminPage() {
             </div>
           )}
 
-          <div className="bg-white rounded-2xl border border-stone-200 p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4">
             <h2 className="font-bold text-sm mb-3">{t("दुकानें, ऑनबोर्डिंग चेकलिस्ट और ताज़गी स्कोर", "Shops, Onboarding & Freshness Score")}</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="text-stone-500 border-b border-stone-200">
+                <thead className="text-slate-500 border-b border-slate-200">
                   <tr>
                     <th className="py-2 pr-3">{t("दुकान", "Shop")}</th>
                     <th className="py-2 pr-3">{t("इलाका", "Area")}</th>
@@ -496,12 +496,12 @@ export default function AdminPage() {
                     <th className="py-2">{t("ऑनबोर्डिंग चेकलिस्ट", "Checklist")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-slate-100">
                   {data.shops.map((shop) => (
                     <tr key={shop.id}>
                       <td className="py-2.5 pr-3">
-                        <div className="font-semibold text-stone-900">{shop.name}</div>
-                        <div className="text-stone-500">{shop.ownerName} • {shop.phone}</div>
+                        <div className="font-semibold text-slate-900">{shop.name}</div>
+                        <div className="text-slate-500">{shop.ownerName} • {shop.phone}</div>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
                           <select
                             aria-label="कैटेगरी बदलें"
@@ -518,7 +518,7 @@ export default function AdminPage() {
                               });
                               await loadAll();
                             }}
-                            className="rounded-lg border border-stone-300 bg-white px-2 py-0.5 text-[11px] font-medium"
+                            className="rounded-lg border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium"
                           >
                             {CATEGORY_LIST.map((c) => (
                               <option key={c.id} value={c.id}>
@@ -526,7 +526,7 @@ export default function AdminPage() {
                               </option>
                             ))}
                           </select>
-                          <span className="text-[10px] text-stone-500">
+                          <span className="text-[10px] text-slate-500">
                             बैज सत्यापन: {getCategoryConfig(shop.categoryId || shop.category, shop.name).compliance.verifiedBadges.join(", ") || "—"}
                           </span>
                         </div>
@@ -539,7 +539,7 @@ export default function AdminPage() {
                           {shop.freshnessScore}/100
                         </span>
                       </td>
-                      <td className="py-2.5 pr-3 uppercase font-medium text-stone-600">{shop.status}</td>
+                      <td className="py-2.5 pr-3 uppercase font-medium text-slate-600">{shop.status}</td>
                       <td className="py-2.5">
                         <div className="flex flex-wrap gap-1">
                           {Object.entries(shop.onboardingChecklist).map(([k, v]) => (
@@ -554,7 +554,7 @@ export default function AdminPage() {
                                 await loadAll();
                               }}
                               className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded text-[10px] font-medium cursor-pointer ${
-                                v ? "bg-teal-100 text-teal-800" : "bg-stone-100 text-stone-500"
+                                v ? "bg-teal-100 text-teal-800" : "bg-slate-100 text-slate-500"
                               }`}
                             >
                               {v ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
@@ -596,18 +596,18 @@ export default function AdminPage() {
                 await loadAll();
               }
             }}
-            className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3"
+            className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"
           >
             <h3 className="font-bold text-sm">{t("नई दुकान / सेवा जोड़ें (ऑटो WhatsApp सहमति संदेश)", "Add New Shop / Business (Auto WhatsApp Consent)")}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-              <input placeholder={t("दुकान / व्यापार का नाम", "Business Name")} value={newShop.name} onChange={(e) => setNewShop({ ...newShop, name: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2" required />
-              <input placeholder={t("मालिक / संचालक का नाम", "Owner Name")} value={newShop.ownerName} onChange={(e) => setNewShop({ ...newShop, ownerName: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2" required />
-              <input placeholder={t("WhatsApp नंबर (9198...)", "WhatsApp Phone")} value={newShop.phone} onChange={(e) => setNewShop({ ...newShop, phone: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2" required />
+              <input placeholder={t("दुकान / व्यापार का नाम", "Business Name")} value={newShop.name} onChange={(e) => setNewShop({ ...newShop, name: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2" required />
+              <input placeholder={t("मालिक / संचालक का नाम", "Owner Name")} value={newShop.ownerName} onChange={(e) => setNewShop({ ...newShop, ownerName: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2" required />
+              <input placeholder={t("WhatsApp नंबर (9198...)", "WhatsApp Phone")} value={newShop.phone} onChange={(e) => setNewShop({ ...newShop, phone: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2" required />
               <select
                 aria-label="Category"
                 value={newShop.category}
                 onChange={(e) => setNewShop({ ...newShop, category: e.target.value })}
-                className="rounded-lg border border-stone-300 px-3 py-2 bg-white"
+                className="rounded-lg border border-slate-300 px-3 py-2 bg-white"
               >
                 <option value="Kirana">🛒 किराना स्टोर</option>
                 <option value="Supermarket">🏬 सुपरमार्केट</option>
@@ -629,7 +629,7 @@ export default function AdminPage() {
                 <option value="Electrician">⚡ लोकल सर्विस / कारीगर</option>
                 <option value="Other">📦 अन्य</option>
               </select>
-              <input placeholder={t("पता", "Address")} value={newShop.address} onChange={(e) => setNewShop({ ...newShop, address: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2" required />
+              <input placeholder={t("पता", "Address")} value={newShop.address} onChange={(e) => setNewShop({ ...newShop, address: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2" required />
               <select
                 aria-label="UP District"
                 value={UP_DISTRICTS.find((d) => d.nameEn === newShop.area)?.slug || ""}
@@ -637,7 +637,7 @@ export default function AdminPage() {
                   const dist = UP_DISTRICTS.find((d) => d.slug === e.target.value);
                   if (dist) setNewShop({ ...newShop, area: dist.nameEn, pincode: dist.pincode });
                 }}
-                className="rounded-lg border border-stone-300 px-3 py-2 bg-white"
+                className="rounded-lg border border-slate-300 px-3 py-2 bg-white"
               >
                 <option value="">{t("उ.प्र. ज़िला चुनें (75 ज़िले)", "Select UP District (75)")}</option>
                 {UP_DISTRICTS.map((d) => (
@@ -646,13 +646,13 @@ export default function AdminPage() {
                   </option>
                 ))}
               </select>
-              <input placeholder={t("पिनकोड", "Pincode")} value={newShop.pincode} onChange={(e) => setNewShop({ ...newShop, pincode: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2" />
+              <input placeholder={t("पिनकोड", "Pincode")} value={newShop.pincode} onChange={(e) => setNewShop({ ...newShop, pincode: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2" />
               <div className="flex items-center gap-1.5">
                 <input
                   placeholder="09:00-21:00"
                   value={newShop.openingHours}
                   onChange={(e) => setNewShop({ ...newShop, openingHours: e.target.value })}
-                  className="flex-1 rounded-lg border border-stone-300 px-3 py-2"
+                  className="flex-1 rounded-lg border border-slate-300 px-3 py-2"
                 />
                 <button
                   type="button"
@@ -664,14 +664,14 @@ export default function AdminPage() {
                   }
                   className={`px-2.5 py-2 rounded-lg font-bold border cursor-pointer shrink-0 ${
                     newShop.openingHours === "00:00-23:59"
-                      ? "bg-[#16B83A] text-white border-[#16B83A]"
-                      : "bg-stone-50 text-stone-700 border-stone-300"
+                      ? "bg-[#0FA67A] text-white border-[#0FA67A]"
+                      : "bg-slate-50 text-slate-700 border-slate-300"
                   }`}
                 >
                   24/7
                 </button>
               </div>
-              <label className="flex items-center gap-2 px-2 py-2 text-xs font-medium text-stone-700">
+              <label className="flex items-center gap-2 px-2 py-2 text-xs font-medium text-slate-700">
                 <input
                   type="checkbox"
                   checked={newShop.homeDelivery}
@@ -690,7 +690,7 @@ export default function AdminPage() {
       {/* TAB 2: Catalog & CSV Import */}
       {tab === "catalog" && (
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-bold text-sm">{t("CSV से कैटलॉग इम्पोर्ट करें", "Import Catalog from CSV")}</h2>
               <button
@@ -709,8 +709,8 @@ export default function AdminPage() {
                 <Merge className="w-3.5 h-3.5" /> {t("बारकोड डुप्लिकेट मर्ज करें", "Merge Duplicates by Barcode")}
               </button>
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-xs bg-stone-50 border border-stone-200 rounded-xl p-3">
-              <label className="font-semibold text-stone-700">
+            <div className="flex flex-wrap items-center gap-3 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <label className="font-semibold text-slate-700">
                 {t("CSV फ़ाइल चुनें (.csv):", "Upload CSV File (.csv):")}
               </label>
               <input
@@ -723,7 +723,7 @@ export default function AdminPage() {
                   setCsvText(text);
                   flash(t(`फ़ाइल लोड हुई: ${file.name} — अब "CSV इम्पोर्ट करें" दबाएँ।`, `Loaded ${file.name} — click Run CSV Import.`));
                 }}
-                className="text-xs text-stone-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#0B2454] file:text-white file:font-semibold cursor-pointer"
+                className="text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#0A5A72] file:text-white file:font-semibold cursor-pointer"
               />
             </div>
             <textarea
@@ -731,7 +731,7 @@ export default function AdminPage() {
               value={csvText}
               onChange={(e) => setCsvText(e.target.value)}
               placeholder="barcode,brand,name_hi,name_en,category,size_value,size_unit,mrp,image_url,is_loose,aliases"
-              className="w-full rounded-xl border border-stone-300 p-2.5 text-xs font-mono"
+              className="w-full rounded-xl border border-slate-300 p-2.5 text-xs font-mono"
             />
             <button
               type="button"
@@ -754,19 +754,19 @@ export default function AdminPage() {
                   flash(d.error || "Import failed");
                 }
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" /> {t("CSV इम्पोर्ट करें", "Run CSV Import")}
             </button>
           </div>
 
-          <div className="bg-white rounded-2xl border border-stone-200 p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4">
             <h3 className="font-bold text-sm mb-3">
               {t(`कैटलॉग सूची (${catalog.length} आइटम)`, `Catalog Items (${catalog.length})`)}
             </h3>
             <div className="overflow-x-auto max-h-96 overflow-y-auto">
               <table className="w-full text-xs text-left">
-                <thead className="sticky top-0 bg-white border-b border-stone-200 text-stone-500">
+                <thead className="sticky top-0 bg-white border-b border-slate-200 text-slate-500">
                   <tr>
                     <th className="py-2 pr-3">{t("नाम", "Name")}</th>
                     <th className="py-2 pr-3">{t("साइज़ / MRP", "Size / MRP")}</th>
@@ -774,18 +774,18 @@ export default function AdminPage() {
                     <th className="py-2">{t("उपनाम (Aliases)", "Aliases")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-slate-100">
                   {catalog.map((c) => (
                     <tr key={c.id}>
                       <td className="py-2 pr-3">
                         <div className="font-semibold">{c.nameHi}</div>
-                        <div className="text-stone-500">{c.nameEn}</div>
+                        <div className="text-slate-500">{c.nameEn}</div>
                       </td>
                       <td className="py-2 pr-3 whitespace-nowrap">
                         {c.sizeValue}{c.sizeUnit} • ₹{c.mrp}
                       </td>
                       <td className="py-2 pr-3 font-mono text-[11px]">{c.barcode || "खुला"}</td>
-                      <td className="py-2 text-stone-600">{c.aliases.slice(0, 6).join(", ")}</td>
+                      <td className="py-2 text-slate-600">{c.aliases.slice(0, 6).join(", ")}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -811,29 +811,29 @@ export default function AdminPage() {
                 await loadAll();
               }
             }}
-            className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3"
+            className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"
           >
             <h2 className="font-bold text-sm">{t("ऑप्स: नया थोक रेट दर्ज करें", "Ops: Add Wholesale Rate")}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
-              <select value={newRate.wholesalerId} onChange={(e) => setNewRate({ ...newRate, wholesalerId: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2">
+              <select value={newRate.wholesalerId} onChange={(e) => setNewRate({ ...newRate, wholesalerId: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2">
                 {data.wholesalers.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
               </select>
-              <select value={newRate.catalogItemId} onChange={(e) => setNewRate({ ...newRate, catalogItemId: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2">
+              <select value={newRate.catalogItemId} onChange={(e) => setNewRate({ ...newRate, catalogItemId: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2">
                 {catalog.map((c) => <option key={c.id} value={c.id}>{c.nameHi} ({c.sizeValue}{c.sizeUnit})</option>)}
               </select>
-              <input value={newRate.packSize} onChange={(e) => setNewRate({ ...newRate, packSize: e.target.value })} placeholder="Pack Size (e.g. 15L Tin)" className="rounded-lg border border-stone-300 px-3 py-2" />
-              <input type="number" value={newRate.rate} onChange={(e) => setNewRate({ ...newRate, rate: Number(e.target.value) })} placeholder="Rate ₹" className="rounded-lg border border-stone-300 px-3 py-2" />
+              <input value={newRate.packSize} onChange={(e) => setNewRate({ ...newRate, packSize: e.target.value })} placeholder="Pack Size (e.g. 15L Tin)" className="rounded-lg border border-slate-300 px-3 py-2" />
+              <input type="number" value={newRate.rate} onChange={(e) => setNewRate({ ...newRate, rate: Number(e.target.value) })} placeholder="Rate ₹" className="rounded-lg border border-slate-300 px-3 py-2" />
             </div>
             <button type="submit" className="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold cursor-pointer">
               {t("रेट सेव करें", "Save Rate")}
             </button>
           </form>
 
-          <div className="bg-white rounded-2xl border border-stone-200 p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4">
             <h3 className="font-bold text-sm mb-2">{t("थोक रेट मॉडरेशन (2 दिन से पुराने रेट अपने-आप छुपते हैं)", "Rate Moderation (>2 days stale hidden)")}</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="border-b border-stone-200 text-stone-500">
+                <thead className="border-b border-slate-200 text-slate-500">
                   <tr>
                     <th className="py-2 pr-3">{t("सामान", "Item")}</th>
                     <th className="py-2 pr-3">{t("थोक व्यापारी", "Wholesaler")}</th>
@@ -842,16 +842,16 @@ export default function AdminPage() {
                     <th className="py-2">{t("स्थिति", "Status")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-slate-100">
                   {data.wholesaleRates.map((r) => (
-                    <tr key={r.id} className={!r.isFresh ? "opacity-55 bg-stone-50" : ""}>
+                    <tr key={r.id} className={!r.isFresh ? "opacity-55 bg-slate-50" : ""}>
                       <td className="py-2 pr-3 font-medium">{r.itemName} ({r.packSize})</td>
                       <td className="py-2 pr-3">{r.wholesalerName}</td>
                       <td className="py-2 pr-3 font-bold">₹{r.rate}</td>
                       <td className="py-2 pr-3">{r.validOn} ({r.source})</td>
                       <td className="py-2">
                         {!r.isFresh ? (
-                          <span className="px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 text-[10px] font-semibold">पुराना (छुपा हुआ)</span>
+                          <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-semibold">पुराना (छुपा हुआ)</span>
                         ) : (
                           <button
                             onClick={async () => {
@@ -877,17 +877,17 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-stone-200 p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4">
             <h3 className="font-bold text-sm mb-2">{t("थोक ऑर्डर", "Wholesale Orders")}</h3>
             {data.wholesaleOrders.length === 0 ? (
-              <p className="text-xs text-stone-500">{t("अभी कोई थोक ऑर्डर नहीं आया। Assistant पेज से ऑर्डर टेस्ट करें।", "No wholesale orders yet.")}</p>
+              <p className="text-xs text-slate-500">{t("अभी कोई थोक ऑर्डर नहीं आया। Assistant पेज से ऑर्डर टेस्ट करें।", "No wholesale orders yet.")}</p>
             ) : (
               <div className="space-y-2">
                 {data.wholesaleOrders.map((o) => (
-                  <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-stone-200 text-xs">
+                  <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 text-xs">
                     <div>
                       <div className="font-bold">{o.shopName} → {o.wholesalerName}</div>
-                      <div className="text-stone-600">{o.lines.map((l) => `${l.itemName} × ${l.quantity} (₹${l.rate})`).join(", ")}</div>
+                      <div className="text-slate-600">{o.lines.map((l) => `${l.itemName} × ${l.quantity} (₹${l.rate})`).join(", ")}</div>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-teal-800">₹{o.total}</span>
@@ -901,7 +901,7 @@ export default function AdminPage() {
                           });
                           await loadAll();
                         }}
-                        className="rounded-lg border border-stone-300 px-2 py-1"
+                        className="rounded-lg border border-slate-300 px-2 py-1"
                       >
                         <option value="sent">sent</option>
                         <option value="accepted">accepted</option>
@@ -920,7 +920,7 @@ export default function AdminPage() {
       {tab === "campaigns" && data && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
               <h2 className="font-bold text-sm">{t("विज्ञापन अभियान रिपोर्ट (Impressions / Clicks)", "Ad Campaign Report")}</h2>
               {data.adCampaigns.map((ad) => (
                 <div key={ad.id} className="p-3 rounded-xl bg-amber-50/60 border border-amber-200 text-xs flex justify-between gap-2 items-center">
@@ -934,7 +934,7 @@ export default function AdminPage() {
                     )}
                     <div className="min-w-0">
                       <div className="font-bold truncate">{ad.titleHi || ad.title}</div>
-                      <div className="text-stone-600 truncate">{ad.sponsorName} • {ad.placement} • {ad.targetArea}</div>
+                      <div className="text-slate-600 truncate">{ad.sponsorName} • {ad.placement} • {ad.targetArea}</div>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
@@ -961,22 +961,22 @@ export default function AdminPage() {
                 <select
                   value={newCampaign.placement}
                   onChange={(e) => setNewCampaign({ ...newCampaign, placement: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-1.5 bg-white"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 bg-white"
                 >
                   <option value="shop_banner">दुकान / होलसेलर पेज प्रमोशन कार्ड</option>
                   <option value="home_banner">होम पेज बैनर</option>
                   <option value="search_results">खोज (Search) पेज बैनर</option>
                 </select>
-                <input placeholder="शीर्षक / Title" value={newCampaign.title} onChange={(e) => setNewCampaign({ ...newCampaign, title: e.target.value })} className="w-full rounded-lg border border-stone-300 px-3 py-1.5" required />
-                <input placeholder="प्रायोजक (Sponsor Name)" value={newCampaign.sponsorName} onChange={(e) => setNewCampaign({ ...newCampaign, sponsorName: e.target.value })} className="w-full rounded-lg border border-stone-300 px-3 py-1.5" required />
-                <input placeholder="विवरण (Body)" value={newCampaign.body} onChange={(e) => setNewCampaign({ ...newCampaign, body: e.target.value })} className="w-full rounded-lg border border-stone-300 px-3 py-1.5" required />
-                <div className="space-y-1.5 rounded-lg border border-stone-200 p-2 bg-stone-50">
-                  <div className="font-medium text-stone-700">प्रमोशन इमेज (URL डालें या फ़ोटो अपलोड करें)</div>
+                <input placeholder="शीर्षक / Title" value={newCampaign.title} onChange={(e) => setNewCampaign({ ...newCampaign, title: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-1.5" required />
+                <input placeholder="प्रायोजक (Sponsor Name)" value={newCampaign.sponsorName} onChange={(e) => setNewCampaign({ ...newCampaign, sponsorName: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-1.5" required />
+                <input placeholder="विवरण (Body)" value={newCampaign.body} onChange={(e) => setNewCampaign({ ...newCampaign, body: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-1.5" required />
+                <div className="space-y-1.5 rounded-lg border border-slate-200 p-2 bg-slate-50">
+                  <div className="font-medium text-slate-700">प्रमोशन इमेज (URL डालें या फ़ोटो अपलोड करें)</div>
                   <input
                     placeholder="https://... (इमेज लिंक)"
                     value={newCampaign.imageUrl}
                     onChange={(e) => setNewCampaign({ ...newCampaign, imageUrl: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-1.5 bg-white"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 bg-white"
                   />
                   <input
                     type="file"
@@ -996,21 +996,21 @@ export default function AdminPage() {
                       };
                       reader.readAsDataURL(file);
                     }}
-                    className="block w-full text-[11px] text-stone-600"
+                    className="block w-full text-[11px] text-slate-600"
                   />
                   {newCampaign.imageUrl && (
-                    <img src={newCampaign.imageUrl} alt="Preview" className="w-full max-h-32 object-cover rounded-lg border border-stone-200" />
+                    <img src={newCampaign.imageUrl} alt="Preview" className="w-full max-h-32 object-cover rounded-lg border border-slate-200" />
                   )}
                 </div>
-                <input placeholder="लिंक URL (जैसे /shops)" value={newCampaign.ctaUrl} onChange={(e) => setNewCampaign({ ...newCampaign, ctaUrl: e.target.value })} className="w-full rounded-lg border border-stone-300 px-3 py-1.5" />
-                <button type="submit" className="px-3.5 py-1.5 rounded-lg bg-orange-600 text-white font-semibold cursor-pointer">Add Campaign</button>
+                <input placeholder="लिंक URL (जैसे /shops)" value={newCampaign.ctaUrl} onChange={(e) => setNewCampaign({ ...newCampaign, ctaUrl: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-1.5" />
+                <button type="submit" className="px-3.5 py-1.5 rounded-lg bg-teal-600 text-white font-semibold cursor-pointer">Add Campaign</button>
               </form>
             </div>
 
-            <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
               <h2 className="font-bold text-sm">{t("इलाके के हिसाब से कूपन रिपोर्ट", "Coupon Claims & Redemptions by Area")}</h2>
               {data.couponReportByArea.map((row) => (
-                <div key={row.area} className="flex justify-between p-2.5 rounded-xl border border-stone-200 text-xs">
+                <div key={row.area} className="flex justify-between p-2.5 rounded-xl border border-slate-200 text-xs">
                   <span className="font-semibold">{row.area}</span>
                   <span>{row.claims} claims • <b className="text-teal-700">{row.redemptions} redeemed</b></span>
                 </div>
@@ -1031,10 +1031,10 @@ export default function AdminPage() {
               >
                 <div className="font-semibold">{t("नया कूपन बनाएँ", "Create Coupon")}</div>
                 <div className="grid grid-cols-2 gap-2">
-                  <input placeholder="CODE (e.g. DIWALI25)" value={newCoupon.code} onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-1.5" required />
-                  <input placeholder="Discount (₹25 OFF)" value={newCoupon.discount} onChange={(e) => setNewCoupon({ ...newCoupon, discount: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-1.5" required />
+                  <input placeholder="CODE (e.g. DIWALI25)" value={newCoupon.code} onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-1.5" required />
+                  <input placeholder="Discount (₹25 OFF)" value={newCoupon.discount} onChange={(e) => setNewCoupon({ ...newCoupon, discount: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-1.5" required />
                 </div>
-                <input placeholder="शीर्षक (हिंदी)" value={newCoupon.titleHi} onChange={(e) => setNewCoupon({ ...newCoupon, titleHi: e.target.value })} className="w-full rounded-lg border border-stone-300 px-3 py-1.5" required />
+                <input placeholder="शीर्षक (हिंदी)" value={newCoupon.titleHi} onChange={(e) => setNewCoupon({ ...newCoupon, titleHi: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-1.5" required />
                 <button type="submit" className="px-3.5 py-1.5 rounded-lg bg-teal-700 text-white font-semibold cursor-pointer">Add Coupon</button>
               </form>
             </div>
@@ -1044,27 +1044,27 @@ export default function AdminPage() {
 
       {/* TAB 4b: Document Verification */}
       {tab === "documents" && (
-        <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
           <h2 className="font-bold text-sm">
             {t("दुकान दस्तावेज़ सत्यापन (सत्यापित केवल एडमिन जाँच के बाद दिखता है)", "Shop Document Verification")}
           </h2>
           {adminDocs.length === 0 ? (
-            <p className="text-xs text-stone-500">कोई दस्तावेज़ नहीं मिला।</p>
+            <p className="text-xs text-slate-500">कोई दस्तावेज़ नहीं मिला।</p>
           ) : (
             <div className="space-y-2">
               {adminDocs.map((doc) => (
-                <div key={doc.id} className="p-3 rounded-xl border border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div key={doc.id} className="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
-                    <div className="font-bold text-stone-900">
+                    <div className="font-bold text-slate-900">
                       {doc.shopName} — {doc.title}
                     </div>
-                    <div className="text-stone-600 font-mono text-[11px]">
+                    <div className="text-slate-600 font-mono text-[11px]">
                       {doc.docNumber} • {doc.issuingAuthority} {doc.validTill ? `• वैधता: ${doc.validTill}` : ""}
                     </div>
-                    <div className="text-[11px] text-stone-500">
+                    <div className="text-[11px] text-slate-500">
                       {doc.isSensitivePrivate ? "निजी ID (पब्लिक में ब्लॉक)" : doc.isPublic ? "पब्लिक" : "निजी"}
                       {doc.fileUrl && (
-                        <a href={doc.fileUrl} target="_blank" rel="noreferrer" className="ml-2 text-orange-700 underline">
+                        <a href={doc.fileUrl} target="_blank" rel="noreferrer" className="ml-2 text-teal-700 underline">
                           फ़ाइल देखें
                         </a>
                       )}
@@ -1081,7 +1081,7 @@ export default function AdminPage() {
                       await loadAll();
                     }}
                     className={`px-3 py-1.5 rounded-lg font-bold cursor-pointer ${
-                      doc.verifiedAt ? "bg-emerald-100 text-emerald-800" : "bg-orange-600 text-white"
+                      doc.verifiedAt ? "bg-emerald-100 text-emerald-800" : "bg-teal-600 text-white"
                     }`}
                   >
                     {doc.verifiedAt ? "सत्यापित ✓ (हटाएँ)" : "सत्यापित करें"}
@@ -1095,23 +1095,23 @@ export default function AdminPage() {
 
       {/* TAB 4c: Verification, Payment & Catalog Review Queues */}
       {tab === "queues" && !queues && (
-        <div className="bg-white rounded-2xl border border-stone-200 p-6 text-center text-sm text-stone-500">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">
           सत्यापन सूची लोड नहीं हो सकी — कृपया पेज रीफ़्रेश करें या दोबारा लॉगिन करें।
         </div>
       )}
       {tab === "queues" && queues && (
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2.5">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
             <h2 className="font-bold text-sm">होलसेलर लाइसेंस जाँच (20B/21B, GSTIN, फ़ोटो)</h2>
             {(queues.wholesalerComplianceQueue || []).length === 0 ? (
-              <p className="text-xs text-stone-500">कोई होलसेलर जाँच के लिए लंबित नहीं।</p>
+              <p className="text-xs text-slate-500">कोई होलसेलर जाँच के लिए लंबित नहीं।</p>
             ) : (
               (queues.wholesalerComplianceQueue || []).map((w) => (
-                <div key={w.id} className="p-3 rounded-xl border border-stone-200 space-y-2 text-xs">
+                <div key={w.id} className="p-3 rounded-xl border border-slate-200 space-y-2 text-xs">
                   <div className="font-bold">
                     {w.name} • {w.area} • {w.phone}
                   </div>
-                  <div className="grid sm:grid-cols-2 gap-x-4 gap-y-0.5 text-stone-700">
+                  <div className="grid sm:grid-cols-2 gap-x-4 gap-y-0.5 text-slate-700">
                     <div>लाइसेंस होल्डर: <b>{w.licenceHolderName || "—"}</b></div>
                     <div>GSTIN: <b className="font-mono">{w.gstin || "—"}</b></div>
                     <div>Form 20B: <b className="font-mono">{w.drugLicense20b || "—"}</b></div>
@@ -1124,20 +1124,20 @@ export default function AdminPage() {
                     {w.vendorPhotoUrl && (
                       <a href={w.vendorPhotoUrl} target="_blank" rel="noreferrer" className="block">
                         <img src={w.vendorPhotoUrl} alt="विक्रेता" className="w-20 h-20 object-cover rounded-lg border" />
-                        <span className="text-[10px] text-stone-500">विक्रेता</span>
+                        <span className="text-[10px] text-slate-500">विक्रेता</span>
                       </a>
                     )}
                     {w.licencePhotoUrl && (
                       <a href={w.licencePhotoUrl} target="_blank" rel="noreferrer" className="block">
                         <img src={w.licencePhotoUrl} alt="लाइसेंस" className="w-20 h-20 object-cover rounded-lg border" />
-                        <span className="text-[10px] text-stone-500">लाइसेंस</span>
+                        <span className="text-[10px] text-slate-500">लाइसेंस</span>
                       </a>
                     )}
                   </div>
                   {w.missing.length > 0 && (
                     <p className="text-amber-700">अभी बाकी: {w.missing.join(", ")}</p>
                   )}
-                  <p className="text-stone-500">
+                  <p className="text-slate-500">
                     लाइसेंस नंबर राज्य ड्रग विभाग की सूची या लाइसेंस की फ़ोटो से मिलाकर ही सत्यापित करें।
                   </p>
                   <div className="flex gap-2">
@@ -1172,16 +1172,16 @@ export default function AdminPage() {
               ))
             )}
           </div>
-          <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2.5">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
             <h2 className="font-bold text-sm">दुकान सत्यापन क्यू (पहले सत्यापन, फिर ₹99 भुगतान)</h2>
             {queues.verificationQueue.length === 0 ? (
-              <p className="text-xs text-stone-500">कोई दुकान जाँच के लिए लंबित नहीं।</p>
+              <p className="text-xs text-slate-500">कोई दुकान जाँच के लिए लंबित नहीं।</p>
             ) : (
               queues.verificationQueue.map((s) => (
-                <div key={s.id} className="p-3 rounded-xl border border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div key={s.id} className="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
                     <div className="font-bold">{s.name} ({s.ownerName})</div>
-                    <div className="text-stone-500">{s.category ? `${s.category} • ` : ""}{s.area} • {s.documentsCount} दस्तावेज़ • <b>{planStatusInfo(s.planStatus).labelHi}</b></div>
+                    <div className="text-slate-500">{s.category ? `${s.category} • ` : ""}{s.area} • {s.documentsCount} दस्तावेज़ • <b>{planStatusInfo(s.planStatus).labelHi}</b></div>
                   </div>
                   <div className="flex gap-2">
                     <button
@@ -1196,7 +1196,7 @@ export default function AdminPage() {
                       onClick={async () => {
                         await queueAction({ action: "activate_shop", shopId: s.id, decision: "approve" }, "दुकान तुरंत पब्लिक साइट पर लाइव कर दी गई!");
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-[#0B2454] text-white font-bold cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-[#0A5A72] text-white font-bold cursor-pointer"
                     >
                       सीधे लाइव करें
                     </button>
@@ -1214,7 +1214,7 @@ export default function AdminPage() {
                         if (!window.confirm(`क्या आप "${s.name}" को 30 दिन के ट्रैश में भेजना चाहते हैं?`)) return;
                         await queueAction({ action: "delete_shop", shopId: s.id, decision: "reject" }, `${s.name} को 30 दिन के ट्रैश में भेज दिया गया।`);
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-red-700 text-white font-bold cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-red-700 text-white font-bold cursor-pointer"
                     >
                       🗑️ ट्रैश
                     </button>
@@ -1224,13 +1224,13 @@ export default function AdminPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2.5">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
             <h2 className="font-bold text-sm">सभी दुकानें ({queues.allShops?.length || 0})</h2>
             {(queues.allShops || []).map((s) => (
-              <div key={s.id} className="p-3 rounded-xl border border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div key={s.id} className="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
                   <div className="font-bold">{s.name} ({s.ownerName})</div>
-                  <div className="text-stone-500">{s.category ? `${s.category} • ` : ""}{s.area} • स्थिति: <b>{planStatusInfo(s.planStatus).labelHi}</b> {s.paidUntil ? `• वैध: ${s.paidUntil}` : ""}</div>
+                  <div className="text-slate-500">{s.category ? `${s.category} • ` : ""}{s.area} • स्थिति: <b>{planStatusInfo(s.planStatus).labelHi}</b> {s.paidUntil ? `• वैध: ${s.paidUntil}` : ""}</div>
                 </div>
                 <div className="flex gap-2">
                   {s.planStatus !== "active" ? (
@@ -1266,16 +1266,16 @@ export default function AdminPage() {
             ))}
           </div>
 
-          <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2.5">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
             <h2 className="font-bold text-sm">सभी होलसेलर ({queues.allWholesalers?.length || 0})</h2>
             {(queues.allWholesalers || []).length === 0 ? (
-              <p className="text-xs text-stone-500">कोई होलसेलर रजिस्टर्ड नहीं है।</p>
+              <p className="text-xs text-slate-500">कोई होलसेलर रजिस्टर्ड नहीं है।</p>
             ) : (
               (queues.allWholesalers || []).map((w) => (
-                <div key={w.id} className="p-3 rounded-xl border border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div key={w.id} className="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
                     <div className="font-bold">{w.name}</div>
-                    <div className="text-stone-500">{(w.categories || []).join(", ") || "Wholesaler"} • {w.area} • {w.phone}</div>
+                    <div className="text-slate-500">{(w.categories || []).join(", ") || "Wholesaler"} • {w.area} • {w.phone}</div>
                   </div>
                   <button
                     onClick={async () => {
@@ -1296,17 +1296,17 @@ export default function AdminPage() {
               <h2 className="font-bold text-sm text-rose-900">
                 🗑️ ट्रैश / रीसायकल बिन — 30 दिन ({(queues.trashShops?.length || 0) + (queues.trashWholesalers?.length || 0)})
               </h2>
-              <span className="text-[11px] text-stone-500">30 दिन बाद डिलीट की गई लिस्टिंग अपने आप हमेशा के लिए हट जाती है।</span>
+              <span className="text-[11px] text-slate-500">30 दिन बाद डिलीट की गई लिस्टिंग अपने आप हमेशा के लिए हट जाती है।</span>
             </div>
             {(queues.trashShops?.length || 0) === 0 && (queues.trashWholesalers?.length || 0) === 0 ? (
-              <p className="text-xs text-stone-500">ट्रैश खाली है।</p>
+              <p className="text-xs text-slate-500">ट्रैश खाली है।</p>
             ) : (
               <div className="space-y-2">
                 {(queues.trashShops || []).map((s) => (
                   <div key={s.id} className="p-3 rounded-xl border border-rose-100 bg-rose-50/40 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div>
                       <div className="font-bold">🏪 {s.name} ({s.ownerName})</div>
-                      <div className="text-stone-600">
+                      <div className="text-slate-600">
                         {s.category ? `${s.category} • ` : ""}{s.area} • <b className="text-rose-700">{s.daysLeft} दिन बाकी</b>
                       </div>
                     </div>
@@ -1335,7 +1335,7 @@ export default function AdminPage() {
                   <div key={w.id} className="p-3 rounded-xl border border-rose-100 bg-rose-50/40 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div>
                       <div className="font-bold">🚛 {w.name}</div>
-                      <div className="text-stone-600">
+                      <div className="text-slate-600">
                         {(w.categories || []).join(", ") || "Wholesaler"} • {w.area} • <b className="text-rose-700">{w.daysLeft} दिन बाकी</b>
                       </div>
                     </div>
@@ -1364,16 +1364,16 @@ export default function AdminPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2.5">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
             <h2 className="font-bold text-sm">भुगतान जाँच क्यू (₹99/माह UPI UTR)</h2>
             {queues.paymentQueue.length === 0 ? (
-              <p className="text-xs text-stone-500">कोई भुगतान जाँच के लिए लंबित नहीं।</p>
+              <p className="text-xs text-slate-500">कोई भुगतान जाँच के लिए लंबित नहीं।</p>
             ) : (
               queues.paymentQueue.map((p) => (
-                <div key={p.id} className="p-3 rounded-xl border border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div key={p.id} className="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
                     <div className="font-bold">{p.shopName} — ₹{p.amount}</div>
-                    <div className="text-stone-600 font-mono">UTR: {p.utr} • {p.status}</div>
+                    <div className="text-slate-600 font-mono">UTR: {p.utr} • {p.status}</div>
                   </div>
                   {p.status === "pending" && (
                     <div className="flex gap-2">
@@ -1436,24 +1436,24 @@ export default function AdminPage() {
                 flash(d.error || "OTP जनरेट नहीं हो सका");
               }
             }}
-            className="bg-white rounded-2xl border border-orange-100 p-4 flex flex-wrap items-end gap-3 text-xs"
+            className="bg-white rounded-2xl border border-teal-100 p-4 flex flex-wrap items-end gap-3 text-xs"
           >
             <div className="flex-1 min-w-[180px]">
-              <label className="block font-bold text-stone-700 mb-1">मोबाइल नंबर</label>
+              <label className="block font-bold text-slate-700 mb-1">मोबाइल नंबर</label>
               <input
                 required
                 value={testOtpPhone}
                 onChange={(e) => setTestOtpPhone(e.target.value)}
                 placeholder="98970XXXXX"
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="block font-bold text-stone-700 mb-1">रोल</label>
+              <label className="block font-bold text-slate-700 mb-1">रोल</label>
               <select
                 value={testOtpRole}
                 onChange={(e) => setTestOtpRole(e.target.value as typeof testOtpRole)}
-                className="rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
               >
                 <option value="shopkeeper">दुकानदार</option>
                 <option value="wholesaler">होलसेलर</option>
@@ -1462,33 +1462,33 @@ export default function AdminPage() {
             </div>
             <button
               type="submit"
-              className="px-4 py-2.5 rounded-xl bg-orange-600 text-white font-bold cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-teal-600 text-white font-bold cursor-pointer"
             >
               टेस्ट OTP बनाएँ
             </button>
             <button
               type="button"
               onClick={() => void loadAll()}
-              className="px-4 py-2.5 rounded-xl border border-stone-300 font-bold cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-slate-300 font-bold cursor-pointer"
             >
               रिफ्रेश
             </button>
           </form>
 
-          <div className="bg-white rounded-2xl border border-orange-100 p-4 space-y-2 text-xs">
+          <div className="bg-white rounded-2xl border border-teal-100 p-4 space-y-2 text-xs">
             <h3 className="font-bold text-sm">सक्रिय टेस्ट OTP ({otpTestState.entries.length})</h3>
             {otpTestState.entries.length === 0 ? (
-              <p className="text-stone-500">अभी कोई सक्रिय टेस्ट OTP नहीं है।</p>
+              <p className="text-slate-500">अभी कोई सक्रिय टेस्ट OTP नहीं है।</p>
             ) : (
               <div className="space-y-2">
                 {otpTestState.entries.map((e) => (
                   <div
                     key={e.id}
-                    className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-stone-100 bg-stone-50"
+                    className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-100 bg-slate-50"
                   >
                     <div>
-                      <span className="font-bold text-stone-900 font-mono">{e.phone}</span>
-                      <span className="ml-2 px-2 py-0.5 rounded bg-stone-200 text-stone-700 text-[10px] font-bold">
+                      <span className="font-bold text-slate-900 font-mono">{e.phone}</span>
+                      <span className="ml-2 px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">
                         {e.purpose}
                       </span>
                     </div>
@@ -1508,11 +1508,11 @@ export default function AdminPage() {
       {/* TAB: Admin-Only Password Reset */}
       {tab === "passwordReset" && (
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-orange-100 p-4 space-y-3 text-xs">
-            <h3 className="font-bold text-sm text-stone-900">
+          <div className="bg-white rounded-2xl border border-teal-100 p-4 space-y-3 text-xs">
+            <h3 className="font-bold text-sm text-slate-900">
               एडमिन पासवर्ड रीसेट (केवल Admin रोल के लिए)
             </h3>
-            <p className="text-stone-600">
+            <p className="text-slate-600">
               अस्थायी पासवर्ड सेट करने पर उपयोगकर्ता के पुराने सभी सेशन तुरंत समाप्त हो जाएँगे और अगली लॉगिन पर नया पासवर्ड बनाना अनिवार्य होगा।
             </p>
             <form
@@ -1556,7 +1556,7 @@ export default function AdminPage() {
                     targetType: e.target.value as "shopkeeper" | "wholesaler" | "buyer",
                   })
                 }
-                className="rounded-xl border border-stone-300 px-3 py-2 bg-white"
+                className="rounded-xl border border-slate-300 px-3 py-2 bg-white"
               >
                 <option value="shopkeeper">दुकानदार (Shopkeeper)</option>
                 <option value="wholesaler">होलसेलर (Wholesaler)</option>
@@ -1568,18 +1568,18 @@ export default function AdminPage() {
                 value={pwResetForm.email}
                 onChange={(e) => setPwResetForm({ ...pwResetForm, email: e.target.value })}
                 placeholder="रजिस्टर्ड ईमेल आईडी"
-                className="rounded-xl border border-stone-300 px-3 py-2"
+                className="rounded-xl border border-slate-300 px-3 py-2"
               />
               <input
                 type="text"
                 value={pwResetForm.tempPassword}
                 onChange={(e) => setPwResetForm({ ...pwResetForm, tempPassword: e.target.value })}
                 placeholder="अस्थायी पासवर्ड (खाली छोड़ें = ऑटो)"
-                className="rounded-xl border border-stone-300 px-3 py-2 font-mono"
+                className="rounded-xl border border-slate-300 px-3 py-2 font-mono"
               />
               <button
                 type="submit"
-                className="sm:col-span-3 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold cursor-pointer"
+                className="sm:col-span-3 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer"
               >
                 अस्थायी पासवर्ड सेट करें
               </button>
@@ -1593,10 +1593,10 @@ export default function AdminPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-2xl border border-orange-100 p-4 space-y-2 text-xs">
+          <div className="bg-white rounded-2xl border border-teal-100 p-4 space-y-2 text-xs">
             <h4 className="font-bold text-sm">ऑडिट लॉग — अंतिम 100 एडमिन कार्य ({pwResetAudit.length})</h4>
             {pwResetAudit.length === 0 ? (
-              <p className="text-stone-500">अभी कोई एडमिन ऑडिट लॉग नहीं है।</p>
+              <p className="text-slate-500">अभी कोई एडमिन ऑडिट लॉग नहीं है।</p>
             ) : (
               <div className="space-y-1.5 max-h-96 overflow-y-auto">
                 {pwResetAudit.slice(0, 100).map((log) => {
@@ -1606,14 +1606,14 @@ export default function AdminPage() {
                   return (
                     <div
                       key={log.id}
-                      className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-100"
+                      className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100"
                     >
                       <div>
-                        <span className="font-mono font-bold text-orange-700 mr-1.5">{log.action}</span>
+                        <span className="font-mono font-bold text-teal-700 mr-1.5">{log.action}</span>
                         <span className="font-bold">{metaEmail || metaShop || log.targetId}</span>{" "}
-                        <span className="text-stone-500">({log.targetType}: {log.targetId})</span>
+                        <span className="text-slate-500">({log.targetType}: {log.targetId})</span>
                       </div>
-                      <div className="text-stone-500">
+                      <div className="text-slate-500">
                         by {adminLbl} • {new Date(log.createdAt).toLocaleString()}
                       </div>
                     </div>
@@ -1627,16 +1627,16 @@ export default function AdminPage() {
 
       {/* TAB 5: Assistant Persona Prompt */}
       {tab === "persona" && (
-        <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
           <h2 className="font-bold text-sm">{t("WhatsApp सहायक व्यक्तित्व (Single Editable System Prompt)", "Editable Assistant Persona Prompt")}</h2>
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-slate-500">
             {t("केवल Admin रोल इसे बदल सकता है। पैसे, खाता और ऑर्डर पर सहायक हमेशा सीधा और सटीक रहता है।", "Only Admin role can edit this. On money, khata, and orders the assistant stays plain and exact.")}
           </p>
           <textarea
             rows={8}
             value={personaPrompt}
             onChange={(e) => setPersonaPrompt(e.target.value)}
-            className="w-full rounded-xl border border-stone-300 p-3 text-sm leading-relaxed"
+            className="w-full rounded-xl border border-slate-300 p-3 text-sm leading-relaxed"
           />
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <label className="font-semibold">{t("डिफ़ॉल्ट सुबह की चेक-इन समय:", "Default Morning Check-in Time:")}</label>
@@ -1644,7 +1644,7 @@ export default function AdminPage() {
               type="time"
               value={checkinTime}
               onChange={(e) => setCheckinTime(e.target.value)}
-              className="rounded-lg border border-stone-300 px-2.5 py-1.5"
+              className="rounded-lg border border-slate-300 px-2.5 py-1.5"
             />
             <button
               onClick={async () => {
@@ -1656,7 +1656,7 @@ export default function AdminPage() {
                 const d = (await res.json()) as { error?: string };
                 flash(res.ok ? "पर्सोना प्रॉम्प्ट सेव हो गया!" : d.error || "Failed");
               }}
-              className="px-4 py-2 rounded-xl bg-orange-600 text-white font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold cursor-pointer"
             >
               {t("सेव करें", "Save Persona")}
             </button>
@@ -1669,9 +1669,9 @@ export default function AdminPage() {
 
 function KpiCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="bg-white rounded-2xl border border-orange-100 p-3.5 shadow-xs">
-      <div className="text-[11px] text-stone-500 font-medium">{label}</div>
-      <div className="text-2xl font-bold text-stone-900 mt-1">{value}</div>
+    <div className="bg-white rounded-2xl border border-teal-100 p-3.5 shadow-xs">
+      <div className="text-[11px] text-slate-500 font-medium">{label}</div>
+      <div className="text-2xl font-bold text-slate-900 mt-1">{value}</div>
       {sub && <div className="text-[11px] text-teal-700 font-medium mt-0.5">{sub}</div>}
     </div>
   );

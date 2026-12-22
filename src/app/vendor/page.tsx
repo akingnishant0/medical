@@ -9,6 +9,7 @@ import { getMainBusinessCategories } from "@/data/marketplace";
 import { VENDOR_CATEGORY_OPTIONS } from "@/config/business-profiles";
 import { getCategoryConfig, resolveCategoryId } from "@/config/categories";
 import { getTemplatesForCategory, type ShopUiTheme } from "@/lib/shop-themes";
+import { TemplatePicker } from "@/components/storefront/TemplatePicker";
 import {
   readSavedLocation,
   resolveIndianQueryRemote,
@@ -96,7 +97,7 @@ export default function VendorPortalPage() {
       homeDelivery: true,
       morningCheckinTime: "10:00",
       pharmacyType: "retail" as "retail" | "hospital",
-      uiTheme: "classic" as ShopUiTheme,
+      uiTheme: "care" as ShopUiTheme,
     };
   });
 
@@ -437,7 +438,7 @@ export default function VendorPortalPage() {
     ...(role === "shopkeeper"
       ? [
           { key: "categoryProfile", label: "आपकी जानकारी (ज़रूरी विवरण)", placeholder: "" },
-          { key: "uiTheme", label: "अपनी शॉप / प्रोफ़ाइल का टेम्पलेट चुनें (आपकी कैटेगरी के 5 विकल्प)", placeholder: "" },
+          { key: "uiTheme", label: "अपने पब्लिक पेज का डिज़ाइन चुनें (5 टेम्पलेट, बाद में भी बदल सकते हैं)", placeholder: "" },
         ]
       : []),
   ];
@@ -448,7 +449,7 @@ export default function VendorPortalPage() {
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-bold">
           <ShieldCheck className="w-3.5 h-3.5" /> मेडिकल — पूरे भारत के लिए (All India)
         </span>
-        <h1 className="text-2xl font-bold text-stone-900">अपना व्यापार जोड़ें (List Your Business)</h1>
+        <h1 className="text-2xl font-bold text-slate-900">अपना व्यापार जोड़ें (List Your Business)</h1>
       </div>
 
       {msg && (
@@ -467,7 +468,7 @@ export default function VendorPortalPage() {
         <div className="bg-white rounded-3xl border border-line shadow-card p-6 space-y-4">
 
           {authMode !== "forgot" && (
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#F6F8FB] border border-[#E3E8F0]">
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#F3F8F9] border border-[#DDEAEF]">
               <button
                 type="button"
                 onClick={() => {
@@ -476,7 +477,7 @@ export default function VendorPortalPage() {
                   setMsg("");
                 }}
                 className={`py-2 rounded-xl text-[11px] font-bold cursor-pointer ${
-                  authMode === "otp" ? "bg-[#0B2454] text-white" : "text-slate-600"
+                  authMode === "otp" ? "bg-[#0A5A72] text-white" : "text-slate-600"
                 }`}
               >
                 मोबाइल + OTP
@@ -489,7 +490,7 @@ export default function VendorPortalPage() {
                   setMsg("");
                 }}
                 className={`py-2 rounded-xl text-[11px] font-bold cursor-pointer ${
-                  authMode === "login" ? "bg-[#0B2454] text-white" : "text-slate-600"
+                  authMode === "login" ? "bg-[#0A5A72] text-white" : "text-slate-600"
                 }`}
               >
                 ईमेल + पासवर्ड
@@ -502,7 +503,7 @@ export default function VendorPortalPage() {
                   setMsg("");
                 }}
                 className={`py-2 rounded-xl text-[11px] font-bold cursor-pointer ${
-                  authMode === "register" ? "bg-[#0B2454] text-white" : "text-slate-600"
+                  authMode === "register" ? "bg-[#0A5A72] text-white" : "text-slate-600"
                 }`}
               >
                 नया रजिस्ट्रेशन
@@ -513,20 +514,20 @@ export default function VendorPortalPage() {
           {authMode === "otp" && (
             <form onSubmit={otpSent ? handleVendorOtpVerify : handleVendorOtpSend} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-[#0B2454] block mb-1">10 अंकों का मोबाइल नंबर</label>
+                <label className="text-xs font-bold text-[#0A5A72] block mb-1">10 अंकों का मोबाइल नंबर</label>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="98970XXXXX"
                   disabled={otpSent}
-                  className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                   required
                 />
               </div>
               {otpSent && (
                 <div>
-                  <label className="text-xs font-bold text-[#0B2454] block mb-1">6 अंकों का OTP</label>
+                  <label className="text-xs font-bold text-[#0A5A72] block mb-1">6 अंकों का OTP</label>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -534,7 +535,7 @@ export default function VendorPortalPage() {
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
                     placeholder="••••••"
-                    className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm font-mono tracking-widest"
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono tracking-widest"
                     required
                   />
                 </div>
@@ -542,7 +543,7 @@ export default function VendorPortalPage() {
               <button
                 type="submit"
                 disabled={busy || (!otpSent && !otpStatus.available)}
-                className="w-full py-3 rounded-2xl bg-[#16B83A] hover:bg-[#11932E] disabled:opacity-60 text-white font-bold text-sm cursor-pointer"
+                className="w-full py-3 rounded-2xl bg-[#0FA67A] hover:bg-[#0B8763] disabled:opacity-60 text-white font-bold text-sm cursor-pointer"
               >
                 {busy
                   ? "प्रक्रिया चल रही है..."
@@ -556,7 +557,7 @@ export default function VendorPortalPage() {
                 <button
                   type="button"
                   onClick={() => setAuthMode("login")}
-                  className="w-full text-xs font-semibold text-[#0B2454] underline cursor-pointer"
+                  className="w-full text-xs font-semibold text-[#0A5A72] underline cursor-pointer"
                 >
                   ईमेल + पासवर्ड से लॉगिन करें
                 </button>
@@ -567,32 +568,32 @@ export default function VendorPortalPage() {
           {authMode === "login" && (
             <form onSubmit={handleVendorLogin} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-[#0B2454] block mb-1">ईमेल आईडी</label>
+                <label className="text-xs font-bold text-[#0A5A72] block mb-1">ईमेल आईडी</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="shop@example.com"
-                  className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                   required
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-[#0B2454] block mb-1">पासवर्ड</label>
+                <label className="text-xs font-bold text-[#0A5A72] block mb-1">पासवर्ड</label>
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••"
-                    className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 pr-11 text-sm"
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-11 text-sm"
                     required
                   />
                   <button
                     type="button"
                     aria-label={showPassword ? "पासवर्ड छिपाएँ" : "पासवर्ड देखें"}
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-stone-500 hover:text-stone-900 cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-500 hover:text-slate-900 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -601,7 +602,7 @@ export default function VendorPortalPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full py-3 rounded-2xl bg-[#16B83A] hover:bg-[#11932E] text-white font-bold text-sm cursor-pointer"
+                className="w-full py-3 rounded-2xl bg-[#0FA67A] hover:bg-[#0B8763] text-white font-bold text-sm cursor-pointer"
               >
                 {busy ? "जाँच रहे हैं..." : "लॉगिन करें"}
               </button>
@@ -612,7 +613,7 @@ export default function VendorPortalPage() {
                   setErr("");
                   setMsg("");
                 }}
-                className="w-full text-xs font-semibold text-[#0B2454] hover:text-[#16B83A] cursor-pointer"
+                className="w-full text-xs font-semibold text-[#0A5A72] hover:text-[#0FA67A] cursor-pointer"
               >
                 पासवर्ड भूल गए? (Forgot Password)
               </button>
@@ -622,40 +623,40 @@ export default function VendorPortalPage() {
           {authMode === "register" && (
             <form onSubmit={handleVendorRegister} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-[#0B2454] block mb-1">नाम</label>
+                <label className="text-xs font-bold text-[#0A5A72] block mb-1">नाम</label>
                 <input
                   type="text"
                   value={ownerRegName}
                   onChange={(e) => setOwnerRegName(e.target.value)}
                   placeholder="जैसे: राजेश गुप्ता"
-                  className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                   required
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-[#0B2454] block mb-1">मोबाइल नंबर (10 अंक)</label>
+                <label className="text-xs font-bold text-[#0A5A72] block mb-1">मोबाइल नंबर (10 अंक)</label>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="98XXXXXXXX"
-                  className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                   required
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-[#0B2454] block mb-1">ईमेल आईडी</label>
+                <label className="text-xs font-bold text-[#0A5A72] block mb-1">ईमेल आईडी</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="shop@example.com"
-                  className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                   required
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-[#0B2454] block mb-1">पासवर्ड (कम से कम 8 अक्षर)</label>
+                <label className="text-xs font-bold text-[#0A5A72] block mb-1">पासवर्ड (कम से कम 8 अक्षर)</label>
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
@@ -663,14 +664,14 @@ export default function VendorPortalPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••"
-                    className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 pr-11 text-sm"
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-11 text-sm"
                     required
                   />
                   <button
                     type="button"
                     aria-label={showPassword ? "पासवर्ड छिपाएँ" : "पासवर्ड देखें"}
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-stone-500 hover:text-stone-900 cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-500 hover:text-slate-900 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -679,7 +680,7 @@ export default function VendorPortalPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full py-3 rounded-2xl bg-[#0B2454] hover:bg-[#071838] text-white font-bold text-sm cursor-pointer"
+                className="w-full py-3 rounded-2xl bg-[#0A5A72] hover:bg-[#074457] text-white font-bold text-sm cursor-pointer"
               >
                 {busy ? "आगे बढ़ रहे हैं..." : "आगे बढ़ें → दुकान की जानकारी भरें"}
               </button>
@@ -692,13 +693,13 @@ export default function VendorPortalPage() {
               className="space-y-3.5"
             >
               <div>
-                <label className="text-xs font-bold text-[#0B2454] block mb-1">रजिस्टर्ड ईमेल आईडी</label>
+                <label className="text-xs font-bold text-[#0A5A72] block mb-1">रजिस्टर्ड ईमेल आईडी</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="shop@example.com"
-                  className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                   disabled={resetOtpSent}
                   required
                 />
@@ -706,7 +707,7 @@ export default function VendorPortalPage() {
               {resetOtpSent && (
                 <>
                   <div>
-                    <label className="text-xs font-bold text-[#0B2454] block mb-1">
+                    <label className="text-xs font-bold text-[#0A5A72] block mb-1">
                       मोबाइल पर आया 6 अंकों का OTP
                     </label>
                     <input
@@ -717,12 +718,12 @@ export default function VendorPortalPage() {
                       value={resetOtp}
                       onChange={(e) => setResetOtp(e.target.value.replace(/\D/g, ""))}
                       placeholder="6 अंकों का OTP"
-                      className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm font-mono tracking-widest"
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono tracking-widest"
                       required
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-[#0B2454] block mb-1">
+                    <label className="text-xs font-bold text-[#0A5A72] block mb-1">
                       नया पासवर्ड (कम से कम 8 अक्षर)
                     </label>
                     <input
@@ -731,7 +732,7 @@ export default function VendorPortalPage() {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="••••••"
-                      className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                       required
                     />
                   </div>
@@ -740,7 +741,7 @@ export default function VendorPortalPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full py-3 rounded-2xl bg-[#0B2454] hover:bg-[#071838] text-white font-bold text-sm cursor-pointer"
+                className="w-full py-3 rounded-2xl bg-[#0A5A72] hover:bg-[#074457] text-white font-bold text-sm cursor-pointer"
               >
                 {busy
                   ? "प्रक्रिया चल रही है..."
@@ -757,7 +758,7 @@ export default function VendorPortalPage() {
                     setErr("");
                     setMsg("");
                   }}
-                  className="w-full text-xs font-semibold text-stone-600 cursor-pointer"
+                  className="w-full text-xs font-semibold text-slate-600 cursor-pointer"
                 >
                   ईमेल बदलें / दोबारा OTP भेजें
                 </button>
@@ -789,7 +790,7 @@ export default function VendorPortalPage() {
           <div className="text-xs font-bold text-teal-800">
             सवाल {onboardStep + 1} / {questions.length}
           </div>
-          <div className="bg-orange-50 border border-orange-100 rounded-2xl p-4 text-sm font-bold text-stone-900">
+          <div className="bg-teal-50 border border-teal-100 rounded-2xl p-4 text-sm font-bold text-slate-900">
             {questions[onboardStep].label}
           </div>
           {questions[onboardStep].key === "category" && (
@@ -798,7 +799,7 @@ export default function VendorPortalPage() {
                 value={catSearch}
                 onChange={(e) => setCatSearch(e.target.value)}
                 placeholder="कैटेगरी खोजें (जैसे मेडिकल, स्कूल, एम्बुलेंस, प्लंबर)..."
-                className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
 
               {catSearch.trim() ? (
@@ -847,8 +848,8 @@ export default function VendorPortalPage() {
                             }}
                             className={`min-h-[48px] px-2.5 py-2 rounded-xl border text-left flex items-center gap-2 text-xs font-semibold transition cursor-pointer ${
                               active
-                                ? "border-stone-900 bg-stone-900 text-white"
-                                : "border-stone-200 bg-white text-stone-800 hover:bg-stone-50"
+                                ? "border-slate-900 bg-slate-900 text-white"
+                                : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
                             }`}
                           >
                             <span className="text-lg shrink-0">{opt.emoji}</span>
@@ -867,7 +868,7 @@ export default function VendorPortalPage() {
                         key={group.id}
                         type="button"
                         onClick={() => setSelectedGroupId(group.id)}
-                        className={`rounded-2xl border border-[#E3E8F0] p-2.5 flex flex-col items-center justify-center text-center gap-1 min-h-[82px] cursor-pointer hover:border-[#0B2454] transition ${cfg.accent.soft}`}
+                        className={`rounded-2xl border border-[#DDEAEF] p-2.5 flex flex-col items-center justify-center text-center gap-1 min-h-[82px] cursor-pointer hover:border-[#0A5A72] transition ${cfg.accent.soft}`}
                       >
                         <span className="text-2xl" aria-hidden>
                           {cfg.emoji}
@@ -884,7 +885,7 @@ export default function VendorPortalPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedGroupId(null)}
-                    className="text-xs font-bold text-[#0B2454] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#0A5A72] hover:underline cursor-pointer"
                   >
                     ← सभी {mainCategories.length} समूह देखें
                   </button>
@@ -922,8 +923,8 @@ export default function VendorPortalPage() {
                               }}
                               className={`min-h-[48px] px-2.5 py-2 rounded-xl border text-left flex items-center gap-2 text-xs font-semibold transition cursor-pointer ${
                                 active
-                                  ? "border-stone-900 bg-stone-900 text-white"
-                                  : "border-stone-200 bg-white text-stone-800 hover:bg-stone-50"
+                                  ? "border-slate-900 bg-slate-900 text-white"
+                                  : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
                               }`}
                             >
                               <span className="text-lg shrink-0">{opt.emoji}</span>
@@ -943,8 +944,8 @@ export default function VendorPortalPage() {
                 </p>
               )}
               {WHOLESALE_ELIGIBLE_CATEGORY_IDS.has(resolveCategoryId(onboard.category)) && (
-                <div className="space-y-1.5 rounded-2xl border border-[#DCE4F0] bg-[#F6F8FB] p-3">
-                  <div className="text-xs font-bold text-[#0B2454]">
+                <div className="space-y-1.5 rounded-2xl border border-[#D4E6EC] bg-[#F3F8F9] p-3">
+                  <div className="text-xs font-bold text-[#0A5A72]">
                     आप किस तरह बेचते हैं? (Retail / Wholesale)
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -955,8 +956,8 @@ export default function VendorPortalPage() {
                         onClick={() => setRole(r)}
                         className={`py-2.5 px-3 rounded-xl text-xs font-bold border cursor-pointer transition ${
                           role === r
-                            ? "bg-[#0B2454] text-white border-[#0B2454]"
-                            : "bg-white text-stone-700 border-stone-200 hover:border-stone-400"
+                            ? "bg-[#0A5A72] text-white border-[#0A5A72]"
+                            : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
                         }`}
                       >
                         {r === "shopkeeper" ? "🏪 रिटेल (ग्राहक को)" : "🚛 होलसेल / थोक"}
@@ -1017,9 +1018,9 @@ export default function VendorPortalPage() {
                     { enableHighAccuracy: true, timeout: 10000 }
                   );
                 }}
-                className="w-full min-h-[44px] rounded-xl bg-[#0B2454] hover:bg-[#071838] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition"
+                className="w-full min-h-[44px] rounded-xl bg-[#0A5A72] hover:bg-[#074457] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition"
               >
-                <LocateFixed className="w-4 h-4 text-[#16B83A]" />
+                <LocateFixed className="w-4 h-4 text-[#0FA67A]" />
                 <span>
                   {locBusy
                     ? "GPS लोकेशन ली जा रही है..."
@@ -1036,7 +1037,7 @@ export default function VendorPortalPage() {
                   value={onboard.area}
                   onChange={(e) => setOnboard((prev) => ({ ...prev, area: e.target.value }))}
                   placeholder="शहर / इलाका (जैसे: भकरौली, मथुरा, दिल्ली)"
-                  className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-xs bg-white"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
                 />
                 <input
                   type="text"
@@ -1061,7 +1062,7 @@ export default function VendorPortalPage() {
                     }
                   }}
                   placeholder="पिनकोड (6 अंक)"
-                  className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-xs bg-white"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
                 />
               </div>
 
@@ -1086,7 +1087,7 @@ export default function VendorPortalPage() {
                     }));
                   }
                 }}
-                className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-xs bg-white"
+                className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
               >
                 <option value="">या प्रमुख शहर / ज़िला चुनें (वैकल्पिक)</option>
                 {INDIA_MAJOR_CITIES.map((c) => (
@@ -1121,7 +1122,7 @@ export default function VendorPortalPage() {
             <div className="space-y-2.5">
               {onboardStep === 0 && !phone.trim() && (
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     मोबाइल नंबर (10 अंक)
                   </label>
                   <input
@@ -1129,7 +1130,7 @@ export default function VendorPortalPage() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="98XXXXXXXX"
-                    className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm"
                   />
                 </div>
               )}
@@ -1166,14 +1167,14 @@ export default function VendorPortalPage() {
                 };
                 return (
                 <div key={field}>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     {FIELD_LABELS[field] || field}
                   </label>
                   {field === "company" ? (
                     <select
                       value={String(catProfile[field] ?? "IOCL")}
                       onChange={(e) => setCatProfile((prev) => ({ ...prev, [field]: e.target.value }))}
-                      className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
                     >
                       <option value="IOCL">IndianOil (IOCL)</option>
                       <option value="BPCL">Bharat Petroleum (BPCL)</option>
@@ -1186,7 +1187,7 @@ export default function VendorPortalPage() {
                     <select
                       value={String(catProfile[field] ?? "dealer")}
                       onChange={(e) => setCatProfile((prev) => ({ ...prev, [field]: e.target.value }))}
-                      className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
                     >
                       <option value="owner">मालिक (Owner — ₹0)</option>
                       <option value="dealer">प्रॉपर्टी डीलर / ब्रोकर (Dealer)</option>
@@ -1196,7 +1197,7 @@ export default function VendorPortalPage() {
                     <input
                       value={String(catProfile[field] ?? "")}
                       onChange={(e) => setCatProfile((prev) => ({ ...prev, [field]: e.target.value }))}
-                      className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm"
                     />
                   )}
                 </div>
@@ -1204,32 +1205,11 @@ export default function VendorPortalPage() {
               })}
             </div>
           ) : questions[onboardStep].key === "uiTheme" ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {getTemplatesForCategory(onboard.category).map((th) => {
-                const active = onboard.uiTheme === th.id;
-                return (
-                  <button
-                    key={th.id}
-                    type="button"
-                    onClick={() => setOnboard({ ...onboard, uiTheme: th.id })}
-                    className={`flex items-center justify-between gap-2 p-3 rounded-2xl border text-left cursor-pointer transition ${
-                      active
-                        ? "border-[#0B2454] bg-[#EEF2F9] ring-1 ring-[#0B2454]"
-                        : "border-stone-200 hover:bg-stone-50"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className={`w-6 h-6 rounded-xl shrink-0 ${th.swatch} border border-black/10`} />
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-stone-900 truncate">{th.labelHi}</div>
-                        <div className="text-[10px] text-muted truncate">{th.categoryHintHi}</div>
-                      </div>
-                    </div>
-                    {active && <span className="text-[10px] font-bold text-[#0B2454]">चयनित</span>}
-                  </button>
-                );
-              })}
-            </div>
+            <TemplatePicker
+              category={onboard.category}
+              value={onboard.uiTheme}
+              onPick={(id) => setOnboard({ ...onboard, uiTheme: id })}
+            />
           ) : questions[onboardStep].key === "openingHours" ? (
             <div className="space-y-2.5">
               <div className="flex flex-wrap gap-2">
@@ -1238,7 +1218,7 @@ export default function VendorPortalPage() {
                   onClick={() => setOnboard({ ...onboard, openingHours: "00:00-23:59" })}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer transition ${
                     onboard.openingHours === "00:00-23:59" || /24\s*[x*×/]?\s*7/i.test(onboard.openingHours)
-                      ? "bg-[#16B83A] text-white border-[#16B83A]"
+                      ? "bg-[#0FA67A] text-white border-[#0FA67A]"
                       : "bg-emerald-50 text-emerald-900 border-emerald-200 hover:border-emerald-400"
                   }`}
                 >
@@ -1249,8 +1229,8 @@ export default function VendorPortalPage() {
                   onClick={() => setOnboard({ ...onboard, openingHours: "09:00-21:00" })}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer transition ${
                     onboard.openingHours === "09:00-21:00"
-                      ? "bg-[#0B2454] text-white border-[#0B2454]"
-                      : "bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400"
+                      ? "bg-[#0A5A72] text-white border-[#0A5A72]"
+                      : "bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400"
                   }`}
                 >
                   🕘 सामान्य (09:00-21:00)
@@ -1260,7 +1240,7 @@ export default function VendorPortalPage() {
                 value={onboard.openingHours}
                 onChange={(e) => setOnboard({ ...onboard, openingHours: e.target.value })}
                 placeholder={questions[onboardStep].placeholder}
-                className="w-full rounded-xl border border-stone-300 px-3.5 py-3 text-sm"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm"
               />
               {(onboard.openingHours === "00:00-23:59" || /24\s*[x*×/]?\s*7/i.test(onboard.openingHours)) && (
                 <p className="text-[11px] font-semibold text-emerald-700">
@@ -1275,7 +1255,7 @@ export default function VendorPortalPage() {
                 setOnboard({ ...onboard, [questions[onboardStep].key]: e.target.value })
               }
               placeholder={questions[onboardStep].placeholder}
-              className="w-full rounded-xl border border-stone-300 px-3.5 py-3 text-sm"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm"
             />
           )}
           {err && (
@@ -1295,7 +1275,7 @@ export default function VendorPortalPage() {
                   setOnboardStep((s) => s - 1);
                   onboardCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
-                className="px-4 py-2.5 rounded-2xl border border-stone-300 text-xs font-bold cursor-pointer"
+                className="px-4 py-2.5 rounded-2xl border border-slate-300 text-xs font-bold cursor-pointer"
               >
                 पीछे
               </button>
@@ -1326,7 +1306,7 @@ export default function VendorPortalPage() {
                   // On phones the next question starts above the fold after a long category list.
                   onboardCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
-                className="flex-1 py-2.5 rounded-2xl bg-stone-900 text-white text-xs font-bold cursor-pointer"
+                className="flex-1 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold cursor-pointer"
               >
                 आगे बढ़ें
               </button>
@@ -1362,7 +1342,7 @@ export default function VendorPortalPage() {
             </div>
             <Link
               href={role === "shopkeeper" ? "/shopkeeper" : "/wholesaler"}
-              className="flex items-center justify-between w-full px-4 py-3.5 rounded-2xl bg-stone-900 text-white font-bold text-sm"
+              className="flex items-center justify-between w-full px-4 py-3.5 rounded-2xl bg-slate-900 text-white font-bold text-sm"
             >
               <span>{role === "shopkeeper" ? "वॉइस-फ़र्स्ट दुकानदार ऐप खोलें" : "होलसेलर डैशबोर्ड खोलें"}</span>
               <ArrowRight className="w-4 h-4" />
@@ -1373,7 +1353,7 @@ export default function VendorPortalPage() {
             <div className="bg-white rounded-3xl border border-line shadow-card p-5 space-y-3 text-xs">
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-sm flex items-center gap-1.5">
-                  <IndianRupee className="w-4 h-4 text-orange-600" /> दुकान स्थिति व ₹{payState.monthlyFeeInr}/माह शुल्क
+                  <IndianRupee className="w-4 h-4 text-teal-600" /> दुकान स्थिति व ₹{payState.monthlyFeeInr}/माह शुल्क
                 </h3>
                 <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px]">
                   {payState.planStatus}
@@ -1381,7 +1361,7 @@ export default function VendorPortalPage() {
               </div>
 
               {payState.planStatus === "pending_verification" && (
-                <p className="text-stone-600 flex items-center gap-1.5">
+                <p className="text-slate-600 flex items-center gap-1.5">
                   <Clock className="w-4 h-4 text-amber-600" /> आपकी दुकान की जाँच बाकी है। सत्यापन पास होने के बाद ही भुगतान माँगा जाएगा।
                 </p>
               )}
@@ -1409,15 +1389,15 @@ export default function VendorPortalPage() {
 
               {["verified_awaiting_payment", "expired"].includes(payState.planStatus) && (
                 <div className="space-y-3 pt-1">
-                  <div className="bg-orange-50 border border-orange-200 rounded-2xl p-3 space-y-2">
-                    <p className="font-bold text-stone-900">सत्यापन पास हो गया! अब ₹{payState.monthlyFeeInr}/माह का UPI भुगतान करें:</p>
+                  <div className="bg-teal-50 border border-teal-200 rounded-2xl p-3 space-y-2">
+                    <p className="font-bold text-slate-900">सत्यापन पास हो गया! अब ₹{payState.monthlyFeeInr}/माह का UPI भुगतान करें:</p>
                     {payState.upiQrUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={payState.upiQrUrl} alt="Platform UPI QR" className="w-40 h-40 mx-auto rounded-xl border border-line bg-white p-1" />
                     )}
                     {payState.upiId && <div className="text-center font-mono font-bold">{payState.upiId}</div>}
                     {payState.upiPayLink && (
-                      <a href={payState.upiPayLink} className="block text-center py-2.5 rounded-xl bg-orange-600 text-white font-bold">
+                      <a href={payState.upiPayLink} className="block text-center py-2.5 rounded-xl bg-teal-600 text-white font-bold">
                         UPI से ₹{payState.monthlyFeeInr} भुगतान करें
                       </a>
                     )}
@@ -1446,14 +1426,14 @@ export default function VendorPortalPage() {
                       value={utr}
                       onChange={(e) => setUtr(e.target.value)}
                       placeholder="12 अंकों का UTR नंबर दर्ज करें"
-                      className="w-full rounded-xl border border-stone-300 px-3 py-2 font-mono"
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono"
                       required
                     />
                     <input
                       type="file"
                       accept=".png,.jpg,.jpeg,.webp,.pdf"
                       onChange={(e) => setScreenshot(e.target.files?.[0] || null)}
-                      className="w-full rounded-xl border border-stone-300 px-3 py-1.5"
+                      className="w-full rounded-xl border border-slate-300 px-3 py-1.5"
                     />
                     <button type="submit" className="w-full py-2.5 rounded-xl bg-teal-700 text-white font-bold cursor-pointer">
                       भुगतान पुष्टि के लिए भेजें

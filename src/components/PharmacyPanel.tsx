@@ -181,7 +181,7 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
             type="button"
             onClick={() => setSub(t.id as typeof sub)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-              sub === t.id ? "bg-[#0B2454] text-white" : "bg-white border border-line text-stone-700"
+              sub === t.id ? "bg-[#0A5A72] text-white" : "bg-white border border-line text-slate-700"
             }`}
           >
             {t.label}
@@ -208,14 +208,14 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
               <input value={docName} onChange={(e) => setDocName(e.target.value)} placeholder="डॉक्टर का नाम (H1 दवा हेतु)" className="rounded-xl border px-3 py-2" />
               <input value={docReg} onChange={(e) => setDocReg(e.target.value)} placeholder="डॉक्टर रजि. नं. (H1 दवा हेतु)" className="rounded-xl border px-3 py-2" />
             </div>
-            <button type="submit" className="px-4 py-2.5 rounded-xl bg-[#16B83A] text-white font-bold cursor-pointer">
+            <button type="submit" className="px-4 py-2.5 rounded-xl bg-[#0FA67A] text-white font-bold cursor-pointer">
               बिल सेव करें और स्टॉक घटाएँ
             </button>
           </form>
 
           {lastShare && (
             <div className="bg-teal-50 border border-teal-200 rounded-2xl p-3 flex flex-wrap gap-2 text-xs">
-              <a href={lastShare.pdfUrl} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-xl bg-[#0B2454] text-white font-bold inline-flex items-center gap-1">
+              <a href={lastShare.pdfUrl} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-xl bg-[#0A5A72] text-white font-bold inline-flex items-center gap-1">
                 <Download className="w-3.5 h-3.5" /> PDF बिल प्रिंट करें
               </a>
               <a href={lastShare.whatsappShareUrl} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-xl bg-[#128C7E] text-white font-bold">
@@ -227,13 +227,13 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
           <div className="bg-white rounded-3xl border border-line p-4 space-y-2 text-xs">
             <h4 className="font-bold">हाल के बिल ({data?.bills.length || 0})</h4>
             {(data?.bills || []).map((b) => (
-              <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border border-stone-100">
+              <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100">
                 <div>
                   <span className="font-bold">{b.invoiceNo || b.id}</span> • {b.customerName || "वॉक-इन"} • ₹{b.total}
-                  <span className="ml-2 text-stone-500">({b.status || "completed"})</span>
+                  <span className="ml-2 text-slate-500">({b.status || "completed"})</span>
                 </div>
                 <div className="flex gap-1.5">
-                  <a href={`/api/shop/pharmacy/bill-pdf?id=${b.id}`} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded-lg bg-stone-100 font-bold">
+                  <a href={`/api/shop/pharmacy/bill-pdf?id=${b.id}`} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded-lg bg-slate-100 font-bold">
                     PDF
                   </a>
                   {(b.status || "completed") === "completed" && (
@@ -297,7 +297,7 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
               <input required type="number" value={purQty} onChange={(e) => setPurQty(e.target.value)} placeholder="मात्रा *" className="rounded-xl border px-3 py-2" />
               <input required type="number" step="0.01" value={purRate} onChange={(e) => setPurRate(e.target.value)} placeholder="खरीद रेट ₹ *" className="rounded-xl border px-3 py-2" />
             </div>
-            <button type="submit" className="px-4 py-2.5 rounded-xl bg-[#0B2454] text-white font-bold cursor-pointer">
+            <button type="submit" className="px-4 py-2.5 rounded-xl bg-[#0A5A72] text-white font-bold cursor-pointer">
               खरीद दर्ज करें
             </button>
           </form>
@@ -305,7 +305,7 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
           <div className="bg-white rounded-3xl border border-line p-4 space-y-2 text-xs">
             <h4 className="font-bold">साधारण मुनाफ़ा रिपोर्ट (बिक्री − खरीद लागत)</h4>
             {(data?.profitReport.daily || []).map((d) => (
-              <div key={d.date} className="flex justify-between p-2 rounded-xl bg-stone-50">
+              <div key={d.date} className="flex justify-between p-2 rounded-xl bg-slate-50">
                 <span>{d.date}</span>
                 <span>बिक्री: ₹{d.revenue} • लागत: ₹{d.cost} • <b className="text-emerald-700">मुनाफ़ा: ₹{d.profit}</b></span>
               </div>
@@ -337,7 +337,7 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
                 });
                 if (res.ok) setImportPreview(await res.json());
               }}
-              className="px-4 py-2 rounded-xl bg-[#0B2454] text-white font-bold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#0A5A72] text-white font-bold cursor-pointer"
             >
               प्रीव्यू देखें (कॉलम ऑटो-मैप)
             </button>
@@ -361,14 +361,14 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
                     await load();
                   }
                 }}
-                className="px-4 py-2 rounded-xl bg-[#16B83A] text-white font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#0FA67A] text-white font-bold cursor-pointer"
               >
                 सेव करें ({importPreview.matched.length} मिलान)
               </button>
             )}
           </div>
           {importPreview && (
-            <div className="p-3 rounded-xl bg-stone-50 space-y-1">
+            <div className="p-3 rounded-xl bg-slate-50 space-y-1">
               <div>मिले आइटम: <b>{importPreview.matched.length}</b> • न मिले आइटम: <b>{importPreview.unmatched.length}</b></div>
             </div>
           )}
@@ -391,12 +391,12 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
         <div className="bg-white rounded-3xl border border-line p-4 space-y-3 text-xs">
           <div className="flex justify-between items-center">
             <h3 className="font-bold text-sm flex items-center gap-1.5"><ShieldAlert className="w-4 h-4 text-rose-700" /> Schedule H1 रजिस्टर ({data?.h1Register.length || 0})</h3>
-            <a href="/api/shop/pharmacy/h1-export" className="px-3 py-1.5 rounded-xl bg-[#0B2454] text-white font-bold inline-flex items-center gap-1">
+            <a href="/api/shop/pharmacy/h1-export" className="px-3 py-1.5 rounded-xl bg-[#0A5A72] text-white font-bold inline-flex items-center gap-1">
               <Download className="w-3.5 h-3.5" /> CSV डाउनलोड (ड्रग इंस्पेक्टर)
             </a>
           </div>
           {(data?.h1Register || []).map((h) => (
-            <div key={h.id} className="p-2.5 rounded-xl border border-stone-100">
+            <div key={h.id} className="p-2.5 rounded-xl border border-slate-100">
               <b>{h.medicineName}</b> ({h.quantity}) • मरीज़: {h.patientName} • डॉ: {h.doctorName} ({h.doctorRegNo})
             </div>
           ))}
@@ -424,7 +424,7 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
           <input value={gstin} onChange={(e) => setGstin(e.target.value)} placeholder="15 अंकों का GSTIN (जैसे: 09ABCDE1234F1Z5)" className="w-full rounded-xl border px-3 py-2" />
           <input value={shopState} onChange={(e) => setShopState(e.target.value)} placeholder="राज्य (जैसे: Uttar Pradesh)" className="w-full rounded-xl border px-3 py-2" />
           <input value={invPrefix} onChange={(e) => setInvPrefix(e.target.value)} placeholder="इनवॉइस प्रीफ़िक्स (जैसे: DY)" className="w-full rounded-xl border px-3 py-2" />
-          <button type="submit" className="px-4 py-2.5 rounded-xl bg-[#0B2454] text-white font-bold cursor-pointer">सेव करें</button>
+          <button type="submit" className="px-4 py-2.5 rounded-xl bg-[#0A5A72] text-white font-bold cursor-pointer">सेव करें</button>
         </form>
       )}
     </div>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_Devanagari } from "next/font/google";
+import { Baloo_2, Inter, Mukta, Noto_Sans_Devanagari, Noto_Serif_Devanagari } from "next/font/google";
 import "./globals.css";
 import { I18nProvider } from "@/lib/i18n";
 import { AppShell } from "@/components/AppShell";
@@ -17,6 +17,31 @@ const notoDevanagari = Noto_Sans_Devanagari({
   display: "swap",
 });
 
+// Heading fonts for the public page templates (not preloaded: only the chosen template loads one).
+const baloo = Baloo_2({
+  variable: "--nf-baloo",
+  subsets: ["devanagari", "latin"],
+  weight: ["600", "700", "800"],
+  display: "swap",
+  preload: false,
+});
+
+const serifDevanagari = Noto_Serif_Devanagari({
+  variable: "--nf-serif",
+  subsets: ["devanagari", "latin"],
+  weight: ["600", "700"],
+  display: "swap",
+  preload: false,
+});
+
+const mukta = Mukta({
+  variable: "--nf-mukta",
+  subsets: ["devanagari", "latin"],
+  weight: ["400", "600", "800"],
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: "मेडिकल | Medical",
   description:
@@ -25,7 +50,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B2454",
+  themeColor: "#0A5A72",
   width: "device-width",
   initialScale: 1,
 };
@@ -36,7 +61,7 @@ export default function RootLayout({
   return (
     <html
       lang="hi"
-      className={`${inter.variable} ${notoDevanagari.variable} h-full`}
+      className={`${inter.variable} ${notoDevanagari.variable} ${baloo.variable} ${serifDevanagari.variable} ${mukta.variable} h-full`}
     >
       <body className="min-h-full flex flex-col bg-[var(--background)] text-[var(--foreground)]">
         <I18nProvider>

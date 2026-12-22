@@ -73,7 +73,7 @@ export function PlansSection({ canEdit, notify }: { canEdit: boolean; notify: (m
   return (
     <div className="space-y-4">
       <Card>
-        <p className="text-sm text-stone-700">
+        <p className="text-sm text-slate-700">
           ग्राहक से कभी कोई पैसा नहीं लिया जाता। क्लिनिक (₹199 / ₹349 / ₹549) और रेस्टोरेंट POS के अलग प्लान हैं, बाकी हर कैटेगरी का एक ₹99 प्लान जिसमें उसके सारे मॉड्यूल हैं।
           नया दाम सिर्फ़ आगे के भुगतान पर लागू होता है।
         </p>
@@ -83,7 +83,7 @@ export function PlansSection({ canEdit, notify }: { canEdit: boolean; notify: (m
         <Card key={c.categoryId} title={`${c.emoji} ${c.labelHi}`}>
           <div className="space-y-2">
             {c.plans.map(({ effective: p, override }) => (
-              <div key={p.id} className="flex flex-wrap items-center gap-2 border border-stone-100 rounded-xl p-2.5">
+              <div key={p.id} className="flex flex-wrap items-center gap-2 border border-slate-100 rounded-xl p-2.5">
                 <span className="font-semibold flex-1 min-w-[140px]">{p.nameHi}</span>
                 <span className="text-sm">{rupees(p.monthlyInr)}/माह • {rupees(p.yearlyInr)}/साल</span>
                 <Pill tone={p.active ? "good" : "neutral"}>{p.active ? "चालू" : "बंद"}</Pill>
@@ -111,7 +111,7 @@ export function PlansSection({ canEdit, notify }: { canEdit: boolean; notify: (m
             ))}
           </div>
           {draft && draft.categoryId === c.categoryId && (
-            <div className="border-t border-stone-100 pt-3 space-y-3">
+            <div className="border-t border-slate-100 pt-3 space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 <label className="text-sm space-y-1">
                   <span>मासिक दाम (₹)</span>
@@ -129,7 +129,7 @@ export function PlansSection({ canEdit, notify }: { canEdit: boolean; notify: (m
                 <legend className="text-sm font-semibold">यह प्लान ये मॉड्यूल खोलता है</legend>
                 <div className="flex flex-wrap gap-2">
                   {c.availableModules.map((m) => (
-                    <label key={m} className="text-xs border border-stone-200 rounded-lg px-2 py-1 flex items-center gap-1">
+                    <label key={m} className="text-xs border border-slate-200 rounded-lg px-2 py-1 flex items-center gap-1">
                       <input
                         type="checkbox"
                         checked={draft.modules.includes(m)}

@@ -90,14 +90,27 @@ export const REGISTRY_VENDOR_CATEGORY_OPTIONS: VendorCategoryOption[] = [
 /**
  * Removes category-configured privateFields from any object before sending in public API responses.
  */
+/**
+ * Patient and register data that must never leave the owner's dashboard, whatever the category
+ * (OPD queue with names, phones, BP and medicines; prescriptions; H1 register).
+ */
+export const ALWAYS_PRIVATE_FIELDS = [
+  "opdQueue",
+  "patientRecords",
+  "patientDetails",
+  "patients",
+  "prescriptions",
+  "h1Register",
+  "internalNotes",
+] as const;
+
 export function stripPrivateFields<T extends Record<string, unknown>>(
   categoryIdOrText: string | null | undefined,
   data: T | null | undefined
 ): T {
   if (!data || typeof data !== "object") return (data ?? {}) as T;
   const cfg = getCategoryConfig(categoryIdOrText);
-  if (!cfg.privateFields.length) return data;
-  const blocked = new Set(cfg.privateFields);
+  const blocked = new Set<string>([...ALWAYS_PRIVATE_FIELDS, ...cfg.privateFields]);
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(data)) {
     if (!blocked.has(k)) {

@@ -9,6 +9,8 @@ import Link from "next/link";
 import { Truck, CheckCircle2, XCircle, Upload, LogOut, IndianRupee, Store, QrCode, ExternalLink, Download } from "lucide-react";
 import { WholesalerGstInvoice } from "@/components/WholesalerGstInvoice";
 import { reverseGeocodeIndianCoords } from "@/lib/location";
+import { TemplatePicker } from "@/components/storefront/TemplatePicker";
+import type { ShopUiTheme } from "@/lib/shop-themes";
 
 interface WsInfo {
   id: string;
@@ -20,6 +22,7 @@ interface WsInfo {
   delivers?: boolean;
   publicShopUrl?: string;
   qrUrl?: string;
+  uiTheme?: ShopUiTheme;
 }
 
 interface WsNearbyShop {
@@ -70,6 +73,7 @@ export default function WholesalerDashboardPage() {
   const [nearbyShops, setNearbyShops] = useState<WsNearbyShop[]>([]);
   const [compliance, setCompliance] = useState<WholesalerComplianceView | null>(null);
   const [notice, setNotice] = useState("");
+  const [savingTheme, setSavingTheme] = useState<ShopUiTheme | null>(null);
 
   const [rateForm, setRateForm] = useState({ catalogItemId: "", packSize: "15L Tin", rate: "" });
   const [csvText, setCsvText] = useState("");
@@ -141,7 +145,7 @@ export default function WholesalerDashboardPage() {
   };
 
   if (!checkedAuth) {
-    return <div className="p-8 text-center text-stone-500">लोड हो रहा है...</div>;
+    return <div className="p-8 text-center text-slate-500">लोड हो रहा है...</div>;
   }
 
   // Not logged in (or load failed): send to the one vendor login at /vendor. No PIN form.
@@ -153,14 +157,14 @@ export default function WholesalerDashboardPage() {
             🚛
           </span>
           <div>
-            <h1 className="text-xl font-bold text-stone-900">होलसेलर लॉगिन</h1>
+            <h1 className="text-xl font-bold text-slate-900">होलसेलर लॉगिन</h1>
             <p className="text-xs text-muted">आए ऑर्डर और दैनिक थोक रेट अपडेट</p>
           </div>
         </div>
         {loadError ? (
           <p className="text-sm text-red-600 font-medium">{loadError}</p>
         ) : (
-          <p className="text-sm text-stone-600">
+          <p className="text-sm text-slate-600">
             डैशबोर्ड देखने के लिए रजिस्ट्रेशन वाले ईमेल और पासवर्ड से लॉगिन करें।
           </p>
         )}
@@ -182,19 +186,19 @@ export default function WholesalerDashboardPage() {
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 text-[11px] font-bold mb-1">
               🚛 मेरी थोक शॉप (Wholesaler Firm)
             </div>
-            <h1 className="font-bold text-lg text-stone-900">{ws.name}</h1>
+            <h1 className="font-bold text-lg text-slate-900">{ws.name}</h1>
             <p className="text-xs text-muted">{ws.area} • {ws.phone}</p>
           </div>
           <button
             onClick={handleLogout}
-            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" /> लॉगआउट
           </button>
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
           {(ws.categories || ["Kirana"]).map((c) => (
-            <span key={c} className="px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700 font-semibold">
+            <span key={c} className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
               {c}
             </span>
           ))}
@@ -256,7 +260,7 @@ export default function WholesalerDashboardPage() {
                 { enableHighAccuracy: true, timeout: 15000 }
               );
             }}
-            className="px-2.5 py-1 rounded-lg bg-[#0B2454] text-white font-semibold cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-[#0A5A72] text-white font-semibold cursor-pointer"
           >
             📍 अपनी जगह पर खड़े होकर GPS लोकेशन सेव करें
           </button>
@@ -266,22 +270,22 @@ export default function WholesalerDashboardPage() {
             </span>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-100">
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
           <Link
             href={ws.publicShopUrl || `/w/${ws.id}`}
-            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B2454] hover:bg-[#071838] text-white text-xs font-bold transition"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0A5A72] hover:bg-[#074457] text-white text-xs font-bold transition"
           >
             <ExternalLink className="w-3.5 h-3.5" /> मेरी शॉप देखें
           </Link>
           <a
             href={`${ws.qrUrl || "/api/wholesaler/qr"}?download=1`}
-            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#16B83A] hover:bg-[#11932E] text-white text-xs font-bold transition"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0FA67A] hover:bg-[#0B8763] text-white text-xs font-bold transition"
           >
             <QrCode className="w-3.5 h-3.5" /> QR PNG डाउनलोड
           </a>
           <a
             href={`${ws.qrUrl || "/api/wholesaler/qr"}?format=pdf`}
-            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 text-xs font-bold transition"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold transition"
           >
             <Download className="w-3.5 h-3.5" /> QR PDF प्रिंट
           </a>
@@ -298,10 +302,48 @@ export default function WholesalerDashboardPage() {
         />
       )}
 
+      {/* Public page design: 5 templates */}
+      <section className="bg-white rounded-3xl border border-line shadow-card p-4 space-y-3">
+        <div>
+          <h2 className="font-bold text-base text-slate-900">पब्लिक पेज का डिज़ाइन (5 टेम्पलेट)</h2>
+          <p className="text-[11px] text-muted">हर डिज़ाइन का लेआउट, रंग और फ़ॉन्ट अलग है। लाइसेंस की जानकारी हर डिज़ाइन में दिखती है।</p>
+        </div>
+        <TemplatePicker
+          category="wholesaler"
+          value={ws.uiTheme || "trust"}
+          savingId={savingTheme}
+          previewHref={ws.publicShopUrl}
+          onPick={async (id) => {
+            const prev = ws.uiTheme;
+            setWs((p) => (p ? { ...p, uiTheme: id } : p));
+            setSavingTheme(id);
+            try {
+              const res = await fetch("/api/wholesaler/dashboard", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "update_ui_theme", uiTheme: id }),
+              });
+              if (res.ok) {
+                flash("डिज़ाइन सेव हो गया।");
+              } else {
+                const d = (await res.json().catch(() => ({}))) as { error?: string };
+                setWs((p) => (p ? { ...p, uiTheme: prev } : p));
+                flash(d.error || "डिज़ाइन सेव नहीं हुआ।");
+              }
+            } catch {
+              setWs((p) => (p ? { ...p, uiTheme: prev } : p));
+              flash("नेटवर्क समस्या, डिज़ाइन सेव नहीं हुआ।");
+            } finally {
+              setSavingTheme(null);
+            }
+          }}
+        />
+      </section>
+
       {/* Nearby / Active Retail Shops */}
       <section className="bg-white rounded-3xl border border-line shadow-card p-4 space-y-3">
         <h2 className="font-bold text-sm flex items-center gap-2">
-          <Store className="w-4 h-4 text-[#0B2454]" /> आस-पास की दुकानें ({nearbyShops.length})
+          <Store className="w-4 h-4 text-[#0A5A72]" /> आस-पास की दुकानें ({nearbyShops.length})
         </h2>
         {nearbyShops.length === 0 ? (
           <p className="text-xs text-muted">अभी कोई सक्रिय खुदरा दुकान नहीं मिली।</p>
@@ -311,13 +353,13 @@ export default function WholesalerDashboardPage() {
               <Link
                 key={sh.id}
                 href={`/s/${sh.slug}`}
-                className="p-3 rounded-2xl border border-stone-200 hover:border-[#0B2454] transition flex items-center justify-between gap-2 text-xs"
+                className="p-3 rounded-2xl border border-slate-200 hover:border-[#0A5A72] transition flex items-center justify-between gap-2 text-xs"
               >
                 <div className="min-w-0">
-                  <div className="font-bold text-stone-900 truncate">{sh.name}</div>
+                  <div className="font-bold text-slate-900 truncate">{sh.name}</div>
                   <div className="text-muted truncate">{sh.category} • {sh.area}</div>
                 </div>
-                <span className="text-[#0B2454] font-bold shrink-0">देखें →</span>
+                <span className="text-[#0A5A72] font-bold shrink-0">देखें →</span>
               </Link>
             ))}
           </div>
@@ -340,10 +382,10 @@ export default function WholesalerDashboardPage() {
         ) : (
           <div className="space-y-3">
             {orders.map((o) => (
-              <div key={o.id} className="p-3.5 rounded-2xl border border-stone-200 space-y-2 text-xs">
+              <div key={o.id} className="p-3.5 rounded-2xl border border-slate-200 space-y-2 text-xs">
                 <div className="flex flex-wrap justify-between items-center gap-2">
                   <div>
-                    <div className="font-bold text-stone-900">{o.shopName}</div>
+                    <div className="font-bold text-slate-900">{o.shopName}</div>
                     <div className="text-muted">{o.shopArea} • {o.shopPhone}</div>
                   </div>
                   <span className={`px-2.5 py-0.5 rounded-full font-bold text-[10px] ${
@@ -354,11 +396,11 @@ export default function WholesalerDashboardPage() {
                     {o.status === "accepted" ? "मंज़ूर" : o.status === "rejected" ? "मना" : o.status}
                   </span>
                 </div>
-                <div className="text-stone-700">
+                <div className="text-slate-700">
                   {o.lines.map((l) => `${l.itemName} (${l.packSize}) × ${l.quantity} @ ₹${l.rate}`).join(" • ")}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span className="font-bold text-sm text-stone-900">कुल: ₹{o.total}</span>
+                  <span className="font-bold text-sm text-slate-900">कुल: ₹{o.total}</span>
                   {o.status === "sent" && (
                     <div className="flex gap-2">
                       <button
@@ -406,14 +448,14 @@ export default function WholesalerDashboardPage() {
           className="bg-white rounded-3xl border border-line shadow-card p-4 space-y-3 text-xs"
         >
           <h2 className="font-bold text-sm flex items-center gap-1.5">
-            <IndianRupee className="w-4 h-4 text-orange-600" /> रेट लिस्ट अपडेट (फ़ॉर्म)
+            <IndianRupee className="w-4 h-4 text-teal-600" /> रेट लिस्ट अपडेट (फ़ॉर्म)
           </h2>
-          <select value={rateForm.catalogItemId} onChange={(e) => setRateForm({ ...rateForm, catalogItemId: e.target.value })} className="w-full rounded-xl border border-stone-300 px-3 py-2">
+          <select value={rateForm.catalogItemId} onChange={(e) => setRateForm({ ...rateForm, catalogItemId: e.target.value })} className="w-full rounded-xl border border-slate-300 px-3 py-2">
             {catalog.map((c) => <option key={c.id} value={c.id}>{c.nameHi} ({c.sizeValue} {c.sizeUnit})</option>)}
           </select>
           <div className="grid grid-cols-2 gap-2">
-            <input value={rateForm.packSize} onChange={(e) => setRateForm({ ...rateForm, packSize: e.target.value })} placeholder="पैक साइज़ (जैसे 15L Tin)" className="rounded-xl border border-stone-300 px-3 py-2" required />
-            <input type="number" value={rateForm.rate} onChange={(e) => setRateForm({ ...rateForm, rate: e.target.value })} placeholder="रेट ₹" className="rounded-xl border border-stone-300 px-3 py-2" required />
+            <input value={rateForm.packSize} onChange={(e) => setRateForm({ ...rateForm, packSize: e.target.value })} placeholder="पैक साइज़ (जैसे 15L Tin)" className="rounded-xl border border-slate-300 px-3 py-2" required />
+            <input type="number" value={rateForm.rate} onChange={(e) => setRateForm({ ...rateForm, rate: e.target.value })} placeholder="रेट ₹" className="rounded-xl border border-slate-300 px-3 py-2" required />
           </div>
           <button type="submit" className="w-full py-2.5 rounded-2xl bg-teal-700 text-white font-bold cursor-pointer">
             रेट सेव करें
@@ -422,14 +464,14 @@ export default function WholesalerDashboardPage() {
 
         <div className="bg-white rounded-3xl border border-line shadow-card p-4 space-y-3 text-xs">
           <h2 className="font-bold text-sm flex items-center gap-1.5">
-            <Upload className="w-4 h-4 text-orange-600" /> रेट लिस्ट अपडेट (CSV)
+            <Upload className="w-4 h-4 text-teal-600" /> रेट लिस्ट अपडेट (CSV)
           </h2>
           <textarea
             rows={4}
             value={csvText}
             onChange={(e) => setCsvText(e.target.value)}
             placeholder={"barcode,item_name,pack_size,rate\n8906007281151,Fortune 15L Tin,15L Tin,1975"}
-            className="w-full rounded-xl border border-stone-300 p-2.5 font-mono"
+            className="w-full rounded-xl border border-slate-300 p-2.5 font-mono"
           />
           <button
             onClick={async () => {
@@ -447,7 +489,7 @@ export default function WholesalerDashboardPage() {
                 flash(d.error || "CSV अपलोड विफल");
               }
             }}
-            className="w-full py-2.5 rounded-2xl bg-stone-900 text-white font-bold cursor-pointer"
+            className="w-full py-2.5 rounded-2xl bg-slate-900 text-white font-bold cursor-pointer"
           >
             CSV रेट अपलोड करें
           </button>

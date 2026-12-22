@@ -65,19 +65,19 @@ export default function AdminControlsPage() {
     setTimeout(() => setToast(null), 3500);
   };
 
-  if (!state.checked) return <main className="p-6 text-sm text-stone-600">लोड हो रहा है…</main>;
+  if (!state.checked) return <main className="p-6 text-sm text-slate-600">लोड हो रहा है…</main>;
   if (!state.role) {
     return (
       <main className="p-6 max-w-md mx-auto space-y-3">
         <h1 className="text-xl font-bold">कंट्रोल पैनल</h1>
-        <p className="text-sm text-stone-700">यह पेज खोलने के लिए एडमिन (मालिक या रिव्यूअर) लॉगिन ज़रूरी है।</p>
-        <Link href="/admin" className="inline-block min-h-[44px] px-4 py-2.5 rounded-xl bg-orange-600 text-white font-semibold">एडमिन लॉगिन</Link>
+        <p className="text-sm text-slate-700">यह पेज खोलने के लिए एडमिन (मालिक या रिव्यूअर) लॉगिन ज़रूरी है।</p>
+        <Link href="/admin" className="inline-block min-h-[44px] px-4 py-2.5 rounded-xl bg-teal-600 text-white font-semibold">एडमिन लॉगिन</Link>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-stone-50 text-stone-900 p-3 sm:p-5 pb-16 text-[15px]">
+    <main className="min-h-screen bg-slate-50 text-slate-900 p-3 sm:p-5 pb-16 text-[15px]">
       {toast && (
         <div role="status" className={`fixed top-4 right-4 z-[60] px-4 py-3 rounded-2xl shadow-lg text-sm font-semibold border ${toast.bad ? "bg-red-50 text-red-900 border-red-200" : "bg-emerald-50 text-emerald-900 border-emerald-200"}`}>
           {toast.msg}
@@ -86,11 +86,11 @@ export default function AdminControlsPage() {
       <header className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <h1 className="text-xl font-bold">कंट्रोल पैनल</h1>
-          <p className="text-xs text-stone-600">
+          <p className="text-xs text-slate-600">
             भूमिका: {state.role === "owner" ? "मालिक (सब कुछ)" : "रिव्यूअर (सत्यापन व मॉडरेशन)"} • हर बदलाव का रिकॉर्ड रखा जाता है
           </p>
         </div>
-        <Link href="/admin" className="min-h-[44px] px-3 rounded-xl border border-stone-200 bg-white text-sm font-semibold inline-flex items-center gap-1">
+        <Link href="/admin" className="min-h-[44px] px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold inline-flex items-center gap-1">
           <ArrowLeft className="w-4 h-4" /> पुराना एडमिन
         </Link>
       </header>
@@ -102,7 +102,7 @@ export default function AdminControlsPage() {
             key={s.id}
             type="button"
             onClick={() => setSection(s.id)}
-            className={`min-h-[44px] px-3 rounded-xl text-sm font-semibold whitespace-nowrap inline-flex items-center gap-1.5 ${section === s.id ? "bg-orange-600 text-white" : "bg-white border border-stone-200"}`}
+            className={`min-h-[44px] px-3 rounded-xl text-sm font-semibold whitespace-nowrap inline-flex items-center gap-1.5 ${section === s.id ? "bg-teal-600 text-white" : "bg-white border border-slate-200"}`}
           >
             <s.icon className="w-4 h-4" /> {s.labelHi}
           </button>
@@ -110,13 +110,13 @@ export default function AdminControlsPage() {
       </nav>
 
       <div className="lg:grid lg:grid-cols-[220px_1fr] lg:gap-5 items-start">
-        <aside className="hidden lg:flex flex-col gap-1 bg-white rounded-2xl border border-stone-200 p-2 sticky top-4">
+        <aside className="hidden lg:flex flex-col gap-1 bg-white rounded-2xl border border-slate-200 p-2 sticky top-4">
           {SECTIONS.map((s) => (
             <button
               key={s.id}
               type="button"
               onClick={() => setSection(s.id)}
-              className={`min-h-[44px] px-3 rounded-xl text-left text-sm font-semibold inline-flex items-center gap-2 ${section === s.id ? "bg-orange-50 text-orange-900" : "text-stone-700 hover:bg-stone-100"}`}
+              className={`min-h-[44px] px-3 rounded-xl text-left text-sm font-semibold inline-flex items-center gap-2 ${section === s.id ? "bg-teal-50 text-teal-900" : "text-slate-700 hover:bg-slate-100"}`}
             >
               <s.icon className="w-4 h-4" /> {s.labelHi}
             </button>

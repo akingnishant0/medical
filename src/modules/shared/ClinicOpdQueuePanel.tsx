@@ -178,39 +178,39 @@ export function ClinicOpdQueuePanel({
           <p className="text-[11px] font-semibold text-emerald-900">आज देखे गए</p>
           <p className="text-2xl font-extrabold text-emerald-950">{doneCount}</p>
         </div>
-        <div className="bg-white border border-stone-200 rounded-2xl p-3">
-          <p className="text-[11px] font-semibold text-stone-600">आज की OPD फ़ीस</p>
-          <p className="text-2xl font-extrabold text-[#0B2454]">₹{todayCollection}</p>
+        <div className="bg-white border border-slate-200 rounded-2xl p-3">
+          <p className="text-[11px] font-semibold text-slate-600">आज की OPD फ़ीस</p>
+          <p className="text-2xl font-extrabold text-[#0A5A72]">₹{todayCollection}</p>
         </div>
       </div>
 
       {/* Quick Walk-in Token Form */}
-      <form onSubmit={addPatient} className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3 print:hidden">
+      <form onSubmit={addPatient} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 print:hidden">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-sm text-[#0B2454] flex items-center gap-1.5">
-            <Stethoscope className="w-4 h-4 text-[#16B83A]" /> नया मरीज़ / Walk-in टोकन जोड़ें
+          <h3 className="font-bold text-sm text-[#0A5A72] flex items-center gap-1.5">
+            <Stethoscope className="w-4 h-4 text-[#0FA67A]" /> नया मरीज़ / Walk-in टोकन जोड़ें
           </h3>
-          <span className="text-[11px] text-stone-500">{today}</span>
+          <span className="text-[11px] text-slate-500">{today}</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
           <input
             placeholder="मरीज़ का नाम *"
             value={patientName}
             onChange={(e) => setPatientName(e.target.value)}
-            className="sm:col-span-2 rounded-xl border border-stone-300 px-3 py-2.5"
+            className="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5"
             required
           />
           <input
             placeholder="उम्र / लिंग (जैसे 32/M)"
             value={ageSex}
             onChange={(e) => setAgeSex(e.target.value)}
-            className="rounded-xl border border-stone-300 px-3 py-2.5"
+            className="rounded-xl border border-slate-300 px-3 py-2.5"
           />
           <input
             placeholder="मोबाइल (10 अंक)"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="rounded-xl border border-stone-300 px-3 py-2.5"
+            className="rounded-xl border border-slate-300 px-3 py-2.5"
           />
           <input
             type="number"
@@ -218,7 +218,7 @@ export function ClinicOpdQueuePanel({
             placeholder="फ़ीस ₹"
             value={fee}
             onChange={(e) => setFee(e.target.value)}
-            className="rounded-xl border border-stone-300 px-3 py-2.5"
+            className="rounded-xl border border-slate-300 px-3 py-2.5"
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -230,7 +230,7 @@ export function ClinicOpdQueuePanel({
                 setDoctorName(e.target.value);
                 if (doc && typeof doc.fee === "number") setFee(String(doc.fee));
               }}
-              className="rounded-xl border border-stone-300 px-3 py-2 bg-white"
+              className="rounded-xl border border-slate-300 px-3 py-2 bg-white"
             >
               {doctors.map((d, i) => (
                 <option key={d.id || i} value={d.name || "डॉक्टर"}>
@@ -243,13 +243,13 @@ export function ClinicOpdQueuePanel({
               placeholder="डॉक्टर का नाम"
               value={doctorName}
               onChange={(e) => setDoctorName(e.target.value)}
-              className="rounded-xl border border-stone-300 px-3 py-2"
+              className="rounded-xl border border-slate-300 px-3 py-2"
             />
           )}
           <button
             type="submit"
             disabled={busy}
-            className="min-h-[42px] px-4 rounded-xl bg-[#0B2454] hover:bg-[#071838] text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[42px] px-4 rounded-xl bg-[#0A5A72] hover:bg-[#074457] text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" /> टोकन जोड़ें
           </button>
@@ -258,7 +258,7 @@ export function ClinicOpdQueuePanel({
 
       {/* Today's Queue List */}
       {todayQueue.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-stone-200 p-6 text-center text-sm text-stone-500 print:hidden">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500 print:hidden">
           आज की OPD कतार अभी खाली है — ऊपर से पहला मरीज़ / टोकन जोड़ें।
         </div>
       ) : (
@@ -274,19 +274,19 @@ export function ClinicOpdQueuePanel({
               <div
                 key={q.id}
                 className={`bg-white rounded-2xl border p-4 space-y-3 ${
-                  rxId === q.id ? "border-[#0B2454] ring-1 ring-[#0B2454]" : "border-stone-200 print:hidden"
+                  rxId === q.id ? "border-[#0A5A72] ring-1 ring-[#0A5A72]" : "border-slate-200 print:hidden"
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2 print:hidden">
                   <div className="flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-xl bg-[#0B2454] text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+                    <span className="w-10 h-10 rounded-xl bg-[#0A5A72] text-white font-extrabold text-sm flex items-center justify-center shrink-0">
                       #{q.token}
                     </span>
                     <div>
-                      <div className="font-bold text-stone-900">
-                        {q.patientName} {q.ageSex ? <span className="text-xs font-normal text-stone-500">({q.ageSex})</span> : null}
+                      <div className="font-bold text-slate-900">
+                        {q.patientName} {q.ageSex ? <span className="text-xs font-normal text-slate-500">({q.ageSex})</span> : null}
                       </div>
-                      <div className="text-xs text-stone-500">
+                      <div className="text-xs text-slate-500">
                         {q.doctorName} • ₹{q.fee} {q.phone ? `• ${q.phone}` : ""}
                       </div>
                     </div>
@@ -310,7 +310,7 @@ export function ClinicOpdQueuePanel({
                       type="button"
                       disabled={busy}
                       onClick={() => setStatus(q.id, "done")}
-                      className="min-h-[38px] px-3 rounded-xl bg-[#16B83A] text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                      className="min-h-[38px] px-3 rounded-xl bg-[#0FA67A] text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" /> पूर्ण करें
                     </button>
@@ -320,7 +320,7 @@ export function ClinicOpdQueuePanel({
                       type="button"
                       disabled={busy}
                       onClick={() => setStatus(q.id, "waiting")}
-                      className="min-h-[38px] px-3 rounded-xl bg-stone-100 text-stone-700 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      className="min-h-[38px] px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Clock className="w-3.5 h-3.5" /> वापस प्रतीक्षा में
                     </button>
@@ -328,7 +328,7 @@ export function ClinicOpdQueuePanel({
                   <button
                     type="button"
                     onClick={() => openRx(q)}
-                    className="min-h-[38px] px-3 rounded-xl bg-[#EEF2F9] text-[#0B2454] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                    className="min-h-[38px] px-3 rounded-xl bg-[#E7F3F6] text-[#0A5A72] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" /> {rxId === q.id ? "पर्ची बंद करें" : "पर्ची / Rx"}
                   </button>
@@ -355,15 +355,15 @@ export function ClinicOpdQueuePanel({
 
                 {/* Printable / Editable Prescription (Rx) Slip */}
                 {rxId === q.id && (
-                  <div className="pt-3 border-t border-stone-200 space-y-3">
-                    <div className="hidden print:block border-b border-stone-300 pb-2 mb-3">
-                      <h2 className="text-lg font-bold text-stone-900">{shop.name}</h2>
-                      <p className="text-xs text-stone-600">{shop.address} • {shop.area}</p>
+                  <div className="pt-3 border-t border-slate-200 space-y-3">
+                    <div className="hidden print:block border-b border-slate-300 pb-2 mb-3">
+                      <h2 className="text-lg font-bold text-slate-900">{shop.name}</h2>
+                      <p className="text-xs text-slate-600">{shop.address} • {shop.area}</p>
                       <div className="mt-2 flex justify-between text-xs font-semibold">
                         <span>मरीज़: {q.patientName} {q.ageSex ? `(${q.ageSex})` : ""}</span>
                         <span>टोकन #{q.token} • तारीख़: {q.date}</span>
                       </div>
-                      <p className="text-xs text-stone-700">डॉक्टर: {q.doctorName}</p>
+                      <p className="text-xs text-slate-700">डॉक्टर: {q.doctorName}</p>
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
@@ -371,39 +371,39 @@ export function ClinicOpdQueuePanel({
                         placeholder="BP (जैसे 120/80)"
                         value={rxDraft.bp}
                         onChange={(e) => setRxDraft({ ...rxDraft, bp: e.target.value })}
-                        className="rounded-lg border border-stone-300 px-2.5 py-1.5"
+                        className="rounded-lg border border-slate-300 px-2.5 py-1.5"
                       />
                       <input
                         placeholder="Temp (जैसे 98.6°F)"
                         value={rxDraft.temp}
                         onChange={(e) => setRxDraft({ ...rxDraft, temp: e.target.value })}
-                        className="rounded-lg border border-stone-300 px-2.5 py-1.5"
+                        className="rounded-lg border border-slate-300 px-2.5 py-1.5"
                       />
                       <input
                         placeholder="SpO2 (जैसे 99%)"
                         value={rxDraft.spo2}
                         onChange={(e) => setRxDraft({ ...rxDraft, spo2: e.target.value })}
-                        className="rounded-lg border border-stone-300 px-2.5 py-1.5"
+                        className="rounded-lg border border-slate-300 px-2.5 py-1.5"
                       />
                       <input
                         placeholder="वज़न (kg)"
                         value={rxDraft.weight}
                         onChange={(e) => setRxDraft({ ...rxDraft, weight: e.target.value })}
-                        className="rounded-lg border border-stone-300 px-2.5 py-1.5"
+                        className="rounded-lg border border-slate-300 px-2.5 py-1.5"
                       />
                     </div>
                     <input
                       placeholder="मुख्य लक्षण / तकलीफ़ (Chief Complaint)"
                       value={rxDraft.complaint}
                       onChange={(e) => setRxDraft({ ...rxDraft, complaint: e.target.value })}
-                      className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs"
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
                     />
                     <textarea
                       rows={3}
                       placeholder="Rx / दवाइयाँ व खुराक (जैसे: 1. Tab Paracetamol 500mg — 1-0-1 x 3 दिन)"
                       value={rxDraft.medicines}
                       onChange={(e) => setRxDraft({ ...rxDraft, medicines: e.target.value })}
-                      className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs"
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
                     />
                     <div className="flex flex-wrap gap-1.5 print:hidden">
                       {RX_QUICK_CHIPS.map((chip) => (
@@ -416,7 +416,7 @@ export function ClinicOpdQueuePanel({
                               medicines: prev.medicines ? `${prev.medicines}\n${chip}` : chip,
                             }))
                           }
-                          className="px-2 py-1 rounded-lg bg-stone-100 hover:bg-sky-50 text-[11px] font-medium text-stone-700 cursor-pointer"
+                          className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-sky-50 text-[11px] font-medium text-slate-700 cursor-pointer"
                         >
                           + {chip}
                         </button>
@@ -427,14 +427,14 @@ export function ClinicOpdQueuePanel({
                         placeholder="सलाह / परहेज़ (Advice)"
                         value={rxDraft.advice}
                         onChange={(e) => setRxDraft({ ...rxDraft, advice: e.target.value })}
-                        className="rounded-lg border border-stone-300 px-3 py-2"
+                        className="rounded-lg border border-slate-300 px-3 py-2"
                       />
                       <input
                         type="date"
                         aria-label="Follow-up date"
                         value={rxDraft.followUp}
                         onChange={(e) => setRxDraft({ ...rxDraft, followUp: e.target.value })}
-                        className="rounded-lg border border-stone-300 px-3 py-2"
+                        className="rounded-lg border border-slate-300 px-3 py-2"
                       />
                     </div>
                     <div className="flex flex-wrap gap-2 print:hidden">
@@ -442,14 +442,14 @@ export function ClinicOpdQueuePanel({
                         type="button"
                         disabled={busy}
                         onClick={() => saveRx(q.id)}
-                        className="min-h-[40px] px-4 rounded-xl bg-[#0B2454] text-white text-xs font-bold cursor-pointer"
+                        className="min-h-[40px] px-4 rounded-xl bg-[#0A5A72] text-white text-xs font-bold cursor-pointer"
                       >
                         पर्ची सेव करें
                       </button>
                       <button
                         type="button"
                         onClick={() => window.print()}
-                        className="min-h-[40px] px-4 rounded-xl bg-stone-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-[40px] px-4 rounded-xl bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Printer className="w-3.5 h-3.5" /> प्रिंट / PDF
                       </button>
