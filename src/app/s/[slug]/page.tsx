@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Stethoscope, Search, Settings } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { trackEvent } from "@/lib/analytics";
 import { getShopTheme, isShopThemeId, type ShopUiTheme } from "@/lib/shop-themes";
 import {
   CatalogView,
@@ -348,15 +349,29 @@ function PublicShopInner() {
   if (Boolean(shop.liveStatus?.emergencyOpen)) badges.push({ label: t("इमरजेंसी चालू", "Emergency open"), tone: "danger" });
   if (medicalInfo?.pharmacistName) badges.push({ label: t("फ़ार्मासिस्ट मौजूद", "Pharmacist on duty"), tone: "info" });
 
-  const callAction: StoreAction = { key: "call", label: t("कॉल करें", "Call"), icon: "call", href: `tel:+${shop.phone}` };
+  const callAction: StoreAction = {
+    key: "call",
+    label: t("कॉल करें", "Call"),
+    icon: "call",
+    href: `tel:+${shop.phone}`,
+    onClick: () => trackEvent("phone_call_clicked", { category: categoryConfig.id, entity_type: kind, source: "profile" }),
+  };
   const waAction: StoreAction = {
     key: "whatsapp",
     label: kind === "pharmacy" ? t("WhatsApp ऑर्डर", "Order on WhatsApp") : "WhatsApp",
     icon: "whatsapp",
     href: `https://wa.me/${shop.phone}?text=${encodeURIComponent(`नमस्ते ${shop.name}, मुझे जानकारी/ऑर्डर करना है।`)}`,
     external: true,
+    onClick: () => trackEvent("whatsapp_clicked", { category: categoryConfig.id, entity_type: kind, source: "profile" }),
   };
-  const dirAction: StoreAction = { key: "directions", label: t("रास्ता देखें", "Directions"), icon: "directions", href: directionsUrl, external: true };
+  const dirAction: StoreAction = {
+    key: "directions",
+    label: t("रास्ता देखें", "Directions"),
+    icon: "directions",
+    href: directionsUrl,
+    external: true,
+    onClick: () => trackEvent("directions_clicked", { category: categoryConfig.id, entity_type: kind, source: "profile" }),
+  };
   const bookAction: StoreAction | null = bookingAllowed
     ? {
         key: "book",

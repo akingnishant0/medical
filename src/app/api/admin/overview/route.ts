@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDataBackend } from "@/db";
 import { listCatalogItems, listShops, listWholesalersRepo } from "@/lib/repo";
 import { getStore, computeShopFreshnessScore, getFreshWholesaleRates } from "@/lib/store";
-import { verifySessionToken } from "@/lib/security";
+import { requireAdminSession } from "@/lib/security";
 import { resolveCategoryId } from "@/config/categories";
 import { getFeatureFlags } from "@/lib/features";
 
 export async function GET(req: NextRequest) {
-  const session = verifySessionToken(req.cookies.get("dy_admin_session")?.value);
+  const session = requireAdminSession(req.cookies.get("dy_admin_session")?.value);
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

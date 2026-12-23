@@ -36,6 +36,8 @@ export function getPool(): Pool {
     poolInstance = new Pool({
       connectionString: conn,
       max: 5,
+      idleTimeoutMillis: 10_000,
+      connectionTimeoutMillis: 10_000,
       // Supabase pooler (port 6543) & Postgres require TLS in production
       ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : undefined,
     });

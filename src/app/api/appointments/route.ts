@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
   const ip = (req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown")
     .split(",")[0]
     .trim();
-  if (!checkRateLimit(`appt:ip:${ip}`, 10, 60 * 60 * 1000)) {
+  if (!checkRateLimit(`appt:ip:${ip}`, 10, 60 * 60 * 1000).allowed) {
     return NextResponse.json(
       { error: "बहुत अधिक प्रयास किए गए हैं। कृपया एक घंटे बाद प्रयास करें।" },
       { status: 429 }

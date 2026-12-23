@@ -17,6 +17,7 @@ import {
   reverseGeocodeIndianCoords,
 } from "@/lib/location";
 import { ShopMapEmbed } from "@/components/ui/ShopMapEmbed";
+import { trackEvent } from "@/lib/analytics";
 
 const WHOLESALE_ELIGIBLE_CATEGORY_IDS = new Set(["medical"]);
 
@@ -193,6 +194,7 @@ export default function VendorPortalPage() {
         return;
       }
       setOtpSent(true);
+      trackEvent("vendor_registration_started", { role, source: "vendor_otp" });
       setMsg(d.devPreviewOtp ? `${d.messageHi || "OTP भेजा गया।"} (Dev: ${d.devPreviewOtp})` : d.messageHi || "OTP भेजा गया।");
     } catch {
       setErr("सर्वर से जुड़ने में दिक्कत आई — कृपया थोड़ी देर बाद प्रयास करें।");
@@ -408,6 +410,7 @@ export default function VendorPortalPage() {
       }
       setMsg(d.messageHi || "दुकान रजिस्टर्ड, जाँच के बाद लाइव होगी।");
       setStep("ready");
+      trackEvent("vendor_registration_completed", { role, category: catId, source: "vendor_onboard" });
       window.dispatchEvent(new Event("dy-auth-changed"));
       if (role === "shopkeeper") await loadPaymentState();
     } finally {

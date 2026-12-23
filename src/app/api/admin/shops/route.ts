@@ -4,7 +4,7 @@ import { getStore, saveStore, makeId } from "@/lib/store";
 import { createShop, findShopById, findShopBySlugOrId, findShopByPhone, updateShop } from "@/lib/repo";
 import { getDataBackend } from "@/db";
 import { resolveCategoryId } from "@/config/categories";
-import { verifySessionToken, normalizePhone } from "@/lib/security";
+import { requireAdminSession, normalizePhone } from "@/lib/security";
 import { resolveAreaOrPincode } from "@/lib/geo";
 import { sendWhatsappMessage } from "@/lib/whatsapp/client";
 
@@ -22,10 +22,16 @@ const createShopSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const session = verifySessionToken(req.cookies.get("dy_admin_session")?.value);
+  const session = requireAdminSession(req.cookies.get("dy_admin_session")?.value);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const body = await req.json();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let body: Record<string, any>;
+  try {
+    body = (await req.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
   const isSupa = getDataBackend() === "supabase";
   const state = isSupa ? null : getStore();
 

@@ -391,7 +391,7 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
         <div className="bg-white rounded-3xl border border-line p-4 space-y-3 text-xs">
           <div className="flex justify-between items-center">
             <h3 className="font-bold text-sm flex items-center gap-1.5"><ShieldAlert className="w-4 h-4 text-rose-700" /> Schedule H1 रजिस्टर ({data?.h1Register.length || 0})</h3>
-            <a href="/api/shop/pharmacy/h1-export" className="px-3 py-1.5 rounded-xl bg-[#0A5A72] text-white font-bold inline-flex items-center gap-1">
+            <a href="/api/shop/pharmacy/h1-export" download className="px-3 py-1.5 rounded-xl bg-[#0A5A72] text-white font-bold inline-flex items-center gap-1">
               <Download className="w-3.5 h-3.5" /> CSV डाउनलोड (ड्रग इंस्पेक्टर)
             </a>
           </div>

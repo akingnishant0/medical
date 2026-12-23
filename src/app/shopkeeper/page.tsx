@@ -2092,12 +2092,14 @@ export default function ShopkeeperAppPage() {
               <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
                 <a
                   href="/api/shop/qr?format=png&download=1"
+                  download
                   className="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-slate-900 text-white font-bold"
                 >
                   <Download className="w-3.5 h-3.5" /> PNG डाउनलोड
                 </a>
                 <a
                   href="/api/shop/qr?format=pdf"
+                  download
                   className="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-teal-600 text-white font-bold"
                 >
                   <Download className="w-3.5 h-3.5" /> प्रिंट PDF

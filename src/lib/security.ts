@@ -126,7 +126,7 @@ export function verifyWhatsappSignature(rawBody: string, signatureHeader: string
   return crypto.timingSafeEqual(a, b);
 }
 
-/** Simple in-memory sliding window rate limiter suitable for MVP / single-instance dev. */
+/** Simple in-memory sliding window rate limiter with bounded TTL cleanup. */
 const buckets = new Map<string, number[]>();
 
 export function checkRateLimit(
@@ -136,6 +136,13 @@ export function checkRateLimit(
 ): { allowed: boolean; remaining: number; resetAt: number } {
   const now = Date.now();
   const cutoff = now - windowMs;
+  if (buckets.size > 1000) {
+    for (const [k, list] of buckets.entries()) {
+      const fresh = list.filter((ts) => ts > cutoff);
+      if (fresh.length === 0) buckets.delete(k);
+      else buckets.set(k, fresh);
+    }
+  }
   const history = (buckets.get(key) || []).filter((ts) => ts > cutoff);
   if (history.length >= limit) {
     buckets.set(key, history);
@@ -144,6 +151,56 @@ export function checkRateLimit(
   history.push(now);
   buckets.set(key, history);
   return { allowed: true, remaining: Math.max(0, limit - history.length), resetAt: now + windowMs };
+}
+
+const ADMIN_ROLES = new Set(["admin", "ops", "owner", "reviewer"]);
+
+/** Verifies `dy_admin_session` cookie AND enforces an admin/ops/owner/reviewer role. */
+export function requireAdminSession(
+  adminCookieValue: string | undefined | null
+): SessionPayload | null {
+  const session = verifySessionToken(adminCookieValue);
+  if (!session || !ADMIN_ROLES.has(session.role)) return null;
+  return session;
+}
+
+/** Extracts the first client IP from x-forwarded-for or x-real-ip. */
+export function normalizeClientIp(headers: Headers): string {
+  const xff = headers.get("x-forwarded-for");
+  if (xff) {
+    const first = xff.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return headers.get("x-real-ip")?.trim() || "local";
+}
+
+/** Blocks loopback, link-local (metadata), and RFC1918 private hosts for SSRF protection. */
+export function isPrivateOrLoopbackHost(hostname: string): boolean {
+  const h = hostname.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (!h) return true;
+  if (
+    h === "localhost" ||
+    h.endsWith(".localhost") ||
+    h.endsWith(".local") ||
+    h.endsWith(".internal") ||
+    h === "::1" ||
+    h === "0.0.0.0" ||
+    h.startsWith("fe80:") ||
+    h.startsWith("fc") ||
+    h.startsWith("fd")
+  ) {
+    return true;
+  }
+  const ipv4 = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4) {
+    const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
+    if (a === 127 || a === 10 || a === 0) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+  }
+  return false;
 }
 
 export function normalizePhone(phone: string): string {

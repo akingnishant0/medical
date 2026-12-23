@@ -136,6 +136,7 @@ export function ActionButton({
         href={action.href}
         target={action.external ? "_blank" : undefined}
         rel={action.external ? "noreferrer" : undefined}
+        onClick={action.onClick}
         className={className}
       >
         {inner}

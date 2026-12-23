@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { Stethoscope, BadgeCheck, MapPin, Clock, ShieldCheck, Search } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
@@ -118,12 +119,12 @@ export default function DoctorsPage() {
         <p className="text-xs text-slate-500">
           {t("यह सुविधा अभी पायलट में उपलब्ध नहीं है।", "This feature is not enabled in this pilot yet.")}
         </p>
-        <a
+        <Link
           href="/"
           className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl bg-[#0A5A72] text-white text-xs font-bold"
         >
           {t("होम पर वापस जाएँ", "Back to Home")}
-        </a>
+        </Link>
       </div>
     );
   }

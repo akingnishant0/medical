@@ -1,12 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { getStore } from "@/lib/store";
 import {
-  verifyPassword,
-  safeEqualString,
+  checkRateLimit,
   createSessionToken,
-  verifySessionToken,
+  normalizeClientIp,
+  requireAdminSession,
+  safeEqualString,
+  verifyPassword,
 } from "@/lib/security";
 import type { AdminRole } from "@/lib/types";
+
+const loginSchema = z.object({
+  email: z.string().email().max(160),
+  password: z.string().min(1).max(200),
+});
 
 interface EnvAdminAccount {
   userId: string;
@@ -51,8 +59,8 @@ function getEnvAdminAccounts(): EnvAdminAccount[] {
 export async function GET(req: NextRequest) {
   const token = req.cookies.get("dy_admin_session")?.value;
   try {
-    const session = verifySessionToken(token);
-    if (!session || session.role === "shopkeeper" || session.role === "wholesaler") {
+    const session = requireAdminSession(token);
+    if (!session) {
       return NextResponse.json({ authenticated: false }, { status: 200 });
     }
     return NextResponse.json({ authenticated: true, user: session });
@@ -62,11 +70,34 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const { email, password } = (await req.json()) as { email?: string; password?: string };
-  if (!email || !password) {
+  const ip = normalizeClientIp(req.headers);
+  const ipRl = checkRateLimit(`admin_login_ip:${ip}`, 15, 10 * 60_000);
+  if (!ipRl.allowed) {
+    return NextResponse.json(
+      { error: "बहुत ज़्यादा गलत प्रयास — कृपया 10 मिनट बाद प्रयास करें।" },
+      { status: 429 }
+    );
+  }
+
+  let raw: unknown;
+  try {
+    raw = await req.json();
+  } catch {
+    return NextResponse.json({ error: "अमान्य JSON अनुरोध।" }, { status: 400 });
+  }
+  const parsed = loginSchema.safeParse(raw);
+  if (!parsed.success) {
     return NextResponse.json({ error: "ईमेल और पासवर्ड ज़रूरी हैं" }, { status: 400 });
   }
+  const { email, password } = parsed.data;
   const cleanEmail = email.toLowerCase().trim();
+  const emailRl = checkRateLimit(`admin_login_email:${cleanEmail}`, 10, 10 * 60_000);
+  if (!emailRl.allowed) {
+    return NextResponse.json(
+      { error: "बहुत ज़्यादा गलत प्रयास — कृपया 10 मिनट बाद प्रयास करें।" },
+      { status: 429 }
+    );
+  }
 
   // Check env-configured accounts first
   const envAccounts = getEnvAdminAccounts();

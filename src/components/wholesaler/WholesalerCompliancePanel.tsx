@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ShieldCheck, ShieldAlert, Camera } from "lucide-react";
 
 export interface WholesalerComplianceView {
@@ -197,12 +198,12 @@ export function WholesalerCompliancePanel({
           >
             {saving ? "सेव हो रहा है..." : "सेव करें और जाँच के लिए भेजें"}
           </button>
-          <a
+          <Link
             href="/wholesaler"
             className="min-h-[44px] px-4 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold inline-flex items-center"
           >
             अभी स्किप करें (बाद में भरें) →
-          </a>
+          </Link>
         </div>
       </form>
     </section>

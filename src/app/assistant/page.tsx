@@ -54,7 +54,10 @@ export default function AssistantSimulatorPage() {
   }, []);
 
   useEffect(() => {
-    load(selectedPhone);
+    const id = window.requestAnimationFrame(() => {
+      void load(selectedPhone);
+    });
+    return () => window.cancelAnimationFrame(id);
   }, [selectedPhone, load]);
 
   const sendMessage = async (textOverride?: string, typeOverride?: "text" | "audio" | "image") => {

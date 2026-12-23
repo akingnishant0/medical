@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { LifeBuoy, CheckCircle2, ArrowLeft, Send } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { trackEvent } from "@/lib/analytics";
 
 export default function SupportPage() {
   const { lang, t } = useI18n();
@@ -37,6 +38,7 @@ export default function SupportPage() {
       }
       setTicketId(d.ticketId || "submitted");
       setMessage("");
+      trackEvent("support_request_submitted", { role, topic });
     } finally {
       setBusy(false);
     }

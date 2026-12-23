@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Search, Mic, Camera, Truck, MessageCircle, Navigation, X, Trophy, ChevronRight, PackageCheck } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { trackEvent } from "@/lib/analytics";
 import { useSearchRadius, useUserLocation } from "@/lib/location";
 import type { BuyerSearchResult } from "@/lib/search";
 import { CATEGORIES, formatQty } from "@/lib/categories";
@@ -164,7 +165,15 @@ function SearchInner() {
             radiusKm: radiusKm ?? "all",
           }),
         });
-        if (res.ok) setResult((await res.json()) as BuyerSearchResult);
+        if (res.ok) {
+          const data = (await res.json()) as BuyerSearchResult;
+          setResult(data);
+          trackEvent("search_performed", {
+            radius_km: String(radiusKm ?? "all"),
+            result_count: data.bestCombo?.length ?? (data.singleShop ? 1 : 0),
+            source: "search_page",
+          });
+        }
       } finally {
         setLoading(false);
       }

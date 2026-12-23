@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MapPin, Phone, MessageCircle, Navigation, ShieldCheck, Star } from "lucide-react";
 import { getCategoryConfig } from "@/config/categories";
 import { useI18n } from "@/lib/i18n";
+import { trackEvent } from "@/lib/analytics";
 
 export interface ShopCardPropsData {
   id: string;
@@ -124,7 +125,17 @@ export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
   return (
     <article className="relative overflow-hidden bg-[var(--surface)] rounded-[var(--radius-card)] border border-[var(--border)] shadow-[var(--shadow-card)] p-4 pt-5 space-y-3 hover:border-[var(--navy)]/30 card-lift">
       <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${accentBar}`} aria-hidden />
-      <Link href={cardHref} className="block space-y-3 group">
+      <Link
+        href={cardHref}
+        onClick={() =>
+          trackEvent("business_profile_viewed", {
+            category: cfg.id,
+            entity_type: shop.isWholesaler ? "wholesaler" : "shop",
+            source: "card",
+          })
+        }
+        className="block space-y-3 group"
+      >
         <div className="flex items-start gap-3.5">
           {shop.photoUrl ? (
             <div className="relative w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-[var(--border)]">
@@ -224,6 +235,7 @@ export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
           {cleanPhone ? (
             <a
               href={`tel:${cleanPhone}`}
+              onClick={() => trackEvent("phone_call_clicked", { category: cfg.id, source: "card" })}
               className="min-h-[48px] rounded-xl bg-[var(--navy-soft)] text-[var(--navy)] text-[13px] font-bold inline-flex items-center justify-center gap-1.5 tap-scale"
             >
               <Phone className="w-4 h-4" /> {t("कॉल", "Call")}
@@ -235,6 +247,7 @@ export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
               href={`https://wa.me/${cleanPhone}`}
               target="_blank"
               rel="noreferrer"
+              onClick={() => trackEvent("whatsapp_clicked", { category: cfg.id, source: "card" })}
               className="min-h-[48px] rounded-xl bg-[var(--emerald)] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5 tap-scale"
             >
               <MessageCircle className="w-4 h-4" /> WhatsApp
@@ -246,6 +259,7 @@ export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
               href={mapUrl}
               target="_blank"
               rel="noreferrer"
+              onClick={() => trackEvent("directions_clicked", { category: cfg.id, source: "card" })}
               className="min-h-[48px] rounded-xl border border-[var(--border)] bg-white text-[var(--foreground)] text-[13px] font-bold inline-flex items-center justify-center gap-1.5 tap-scale"
             >
               <Navigation className="w-4 h-4" /> {t("रास्ता", "Directions")}

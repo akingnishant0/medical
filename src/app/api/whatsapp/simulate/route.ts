@@ -6,7 +6,7 @@ import {
   buildMorningCheckinMessage,
 } from "@/lib/whatsapp/engine";
 import { sendWhatsappMessage } from "@/lib/whatsapp/client";
-import { checkRateLimit, normalizePhone } from "@/lib/security";
+import { checkRateLimit, normalizePhone, requireAdminSession } from "@/lib/security";
 
 const simulateSchema = z.object({
   from: z.string().min(8).max(20),
@@ -16,6 +16,12 @@ const simulateSchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  if (!requireAdminSession(req.cookies.get("dy_admin_session")?.value)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   const phone = req.nextUrl.searchParams.get("phone");
   const state = getStore();
   const normalized = phone ? normalizePhone(phone) : null;
@@ -61,6 +67,12 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  if (!requireAdminSession(req.cookies.get("dy_admin_session")?.value)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   const ip = req.headers.get("x-forwarded-for") || "local";
   const rl = checkRateLimit(`sim:${ip}`, 90, 60_000);
   if (!rl.allowed) {
