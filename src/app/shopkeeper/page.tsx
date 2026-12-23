@@ -1104,7 +1104,10 @@ export default function ShopkeeperAppPage() {
 
           {/* Quick prompts (category-aware) */}
           <div className="px-3 py-2 bg-slate-50 border-t border-line flex gap-1.5 overflow-x-auto no-scrollbar">
-            {bizProfile.quickPromptsHi.map((chip) => (
+            {(lang === "en"
+              ? ["Dolo 650 10 strips arrived", "Show expiry alerts", "Show stock", "Crocin wholesale rate"]
+              : bizProfile.quickPromptsHi
+            ).map((chip) => (
               <button
                 key={chip}
                 type="button"

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Phone, MessageCircle, Navigation, ShieldCheck, Star } from "lucide-react";
 import { getCategoryConfig } from "@/config/categories";
+import { useI18n } from "@/lib/i18n";
 
 export interface ShopCardPropsData {
   id: string;
@@ -32,11 +33,15 @@ export interface ShopCardPropsData {
 
 export function formatIstHoursChip(
   openingHours?: string,
-  nowUtc = new Date()
+  nowUtc = new Date(),
+  lang: "hi" | "en" = "hi"
 ): { label: string; open: boolean } {
   const raw = (openingHours || "").trim();
   if (!raw || raw === "00:00-23:59" || /24\s*[x*×/]?\s*7|24\s*घंटे/i.test(raw)) {
-    return { label: raw ? "24 घंटे खुला" : "समय उपलब्ध नहीं", open: Boolean(raw) };
+    return {
+      label: raw ? (lang === "en" ? "Open 24×7" : "24 घंटे खुला") : lang === "en" ? "Hours unavailable" : "समय उपलब्ध नहीं",
+      open: Boolean(raw),
+    };
   }
   const m = raw.match(/^(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})$/);
   if (!m) {
@@ -51,9 +56,14 @@ export function formatIstHoursChip(
   const curMin = ist.getUTCHours() * 60 + ist.getUTCMinutes();
 
   const fmtTime = (h: number, min: number) => {
-    const period = h >= 12 ? (h >= 20 ? "रात" : h >= 16 ? "शाम" : "दोपहर") : "सुबह";
     const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
-    return `${period} ${h12}${min ? `:${String(min).padStart(2, "0")}` : ""}`;
+    const minStr = min ? `:${String(min).padStart(2, "0")}` : "";
+    if (lang === "en") {
+      const ampm = h >= 12 ? "PM" : "AM";
+      return `${h12}${minStr} ${ampm}`;
+    }
+    const period = h >= 12 ? (h >= 20 ? "रात" : h >= 16 ? "शाम" : "दोपहर") : "सुबह";
+    return `${period} ${h12}${minStr}`;
   };
 
   const isOpen =
@@ -62,9 +72,11 @@ export function formatIstHoursChip(
       : curMin >= openMin || curMin < closeMin;
 
   if (isOpen) {
-    return { label: `अभी खुली, ${fmtTime(Number(m[3]), Number(m[4]))} तक`, open: true };
+    const closeStr = fmtTime(Number(m[3]), Number(m[4]));
+    return { label: lang === "en" ? `Open now, till ${closeStr}` : `अभी खुली, ${closeStr} तक`, open: true };
   }
-  return { label: `बंद, ${fmtTime(Number(m[1]), Number(m[2]))} बजे खुलेगी`, open: false };
+  const openStr = fmtTime(Number(m[1]), Number(m[2]));
+  return { label: lang === "en" ? `Closed, opens ${openStr}` : `बंद, ${openStr} बजे खुलेगी`, open: false };
 }
 
 export function isShopNew(createdAt?: string, nowMs = Date.now()): boolean {
@@ -75,8 +87,9 @@ export function isShopNew(createdAt?: string, nowMs = Date.now()): boolean {
 }
 
 export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
+  const { lang, t } = useI18n();
   const cfg = getCategoryConfig(shop.categoryId || shop.category, shop.name);
-  const status = formatIstHoursChip(shop.openingHours);
+  const status = formatIstHoursChip(shop.openingHours, undefined, lang);
   const docsCount = shop.verifiedDocsCount ?? (shop.verified ? 1 : 0);
   const isNew = isShopNew(shop.createdAt);
   const showStars =
@@ -141,11 +154,11 @@ export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
                 {shop.name}
               </span>
               <span className="shrink-0 text-xs font-bold text-[var(--navy)]/80 group-hover:text-[var(--navy)]">
-                विवरण →
+                {t("विवरण →", "Details →")}
               </span>
             </div>
             <p className="text-[13px] text-[var(--muted)] flex items-center gap-1.5 flex-wrap">
-              <span>{shop.isWholesaler ? "थोक विक्रेता (Wholesaler)" : cfg.labelHi}</span>
+              <span>{shop.isWholesaler ? t("थोक विक्रेता (Wholesaler)", "Wholesaler") : lang === "en" ? cfg.labelEn : cfg.labelHi}</span>
               <span>•</span>
               <span className="inline-flex items-center gap-0.5">
                 <MapPin className="w-3.5 h-3.5 shrink-0" />
@@ -155,7 +168,7 @@ export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
                 <>
                   <span>•</span>
                   <span className="tabular-nums font-semibold text-[var(--foreground)]">
-                    {shop.distanceKm} किमी
+                    {shop.distanceKm} {t("किमी", "km")}
                   </span>
                 </>
               )}
@@ -178,12 +191,12 @@ export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
           {docsCount > 0 && (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald-dark)] font-semibold">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span className="tabular-nums">{docsCount}</span> दस्तावेज़ जाँचे
+              <span className="tabular-nums">{docsCount}</span> {t("दस्तावेज़ जाँचे", "docs verified")}
             </span>
           )}
           {isNew && (
             <span className="px-2.5 py-0.5 rounded-full bg-[var(--navy-soft)] text-[var(--navy)] font-semibold">
-              नया जुड़ा
+              {t("नया जुड़ा", "New")}
             </span>
           )}
           {showStars && (
@@ -213,7 +226,7 @@ export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
               href={`tel:${cleanPhone}`}
               className="min-h-[48px] rounded-xl bg-[var(--navy-soft)] text-[var(--navy)] text-[13px] font-bold inline-flex items-center justify-center gap-1.5 tap-scale"
             >
-              <Phone className="w-4 h-4" /> कॉल
+              <Phone className="w-4 h-4" /> {t("कॉल", "Call")}
             </a>
           ) : null}
 
@@ -235,7 +248,7 @@ export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
               rel="noreferrer"
               className="min-h-[48px] rounded-xl border border-[var(--border)] bg-white text-[var(--foreground)] text-[13px] font-bold inline-flex items-center justify-center gap-1.5 tap-scale"
             >
-              <Navigation className="w-4 h-4" /> रास्ता
+              <Navigation className="w-4 h-4" /> {t("रास्ता", "Directions")}
             </a>
           ) : null}
         </div>

@@ -2,7 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { Clock, ArrowRight } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 import { formatMinutesAgoHi, type ModulePanelProps } from "../types";
+
+const QUICK_ACTION_EN: Record<string, string> = {
+  new_bill: "Pharmacy Bill",
+  check_stock: "Medicine Stock",
+  add_med: "Add Medicine",
+  update_beds: "Update Beds",
+  add_doctor: "Add Doctor",
+  view_inquiries: "View Inquiries",
+  fleet_status: "Update Fleet",
+  edit_rates: "Fare Rates",
+};
 
 export function AajHomePanel({
   shop,
@@ -13,6 +25,7 @@ export function AajHomePanel({
   onUpdateLiveStatus,
   onNavigateModule,
 }: ModulePanelProps) {
+  const { lang, t } = useI18n();
   const live = shop.liveStatus || {};
   const profile = shop.profile || {};
   const catId = categoryConfig.id;
@@ -67,7 +80,7 @@ export function AajHomePanel({
           onClick={() => qa.moduleId && onNavigateModule(qa.moduleId)}
           className="min-h-[48px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left flex items-center justify-between gap-2 text-[15px] font-medium text-slate-800 shadow-xs"
         >
-          <span>{qa.labelHi}</span>
+          <span>{lang === "en" ? QUICK_ACTION_EN[qa.id] || qa.labelHi : qa.labelHi}</span>
           <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
         </button>
       ))}
@@ -82,12 +95,12 @@ export function AajHomePanel({
           onClick={() => onNavigateModule("plan")}
           className="w-full rounded-2xl border border-amber-300 bg-amber-50 p-3 text-left text-xs font-bold text-amber-950"
         >
-          ⏰ आपका प्लान {planExpiryDays} दिन में समाप्त होने वाला है — अभी रिन्यू करें →
+          ⏰ {lang === "en" ? `Your plan expires in ${planExpiryDays} days — Renew now →` : `आपका प्लान ${planExpiryDays} दिन में समाप्त होने वाला है — अभी रिन्यू करें →`}
         </button>
       )}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">आज का कंट्रोल पैनल</h2>
+          <h2 className="text-lg font-bold text-slate-900">{t("आज का कंट्रोल पैनल", "Today's Control Panel")}</h2>
           <p className="text-sm text-slate-500 flex items-center gap-1.5 mt-0.5">
             <Clock className="w-3.5 h-3.5" />
             <span>{updatedLabel}</span>
@@ -309,7 +322,7 @@ export function AajHomePanel({
             onClick={() => onNavigateModule("customer_lists")}
             className="bg-white rounded-2xl border border-slate-200 p-3.5 text-left"
           >
-            <p className="text-xs text-slate-500">ग्राहक लिस्ट</p>
+            <p className="text-xs text-slate-500">{t("ग्राहक लिस्ट", "Customer Lists")}</p>
             <p className="text-2xl font-bold text-slate-900 mt-1">{stockSummary?.pendingListsCount ?? 0}</p>
           </button>
           <button
@@ -317,7 +330,7 @@ export function AajHomePanel({
             onClick={() => onNavigateModule("stock")}
             className="bg-white rounded-2xl border border-slate-200 p-3.5 text-left"
           >
-            <p className="text-xs text-slate-500">कम / खत्म स्टॉक</p>
+            <p className="text-xs text-slate-500">{t("कम / खत्म स्टॉक", "Low / Out of Stock")}</p>
             <p className="text-2xl font-bold text-amber-700 mt-1">
               {(stockSummary?.lowCount ?? 0) + (stockSummary?.outCount ?? 0)}
             </p>
@@ -327,7 +340,7 @@ export function AajHomePanel({
             onClick={() => onNavigateModule("stock")}
             className="bg-white rounded-2xl border border-slate-200 p-3.5 text-left"
           >
-            <p className="text-xs text-slate-500">कुल आइटम</p>
+            <p className="text-xs text-slate-500">{t("कुल आइटम", "Total Items")}</p>
             <p className="text-2xl font-bold text-slate-900 mt-1">{stockSummary?.totalCount ?? 0}</p>
           </button>
         </div>
