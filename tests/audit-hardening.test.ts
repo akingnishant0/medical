@@ -332,6 +332,7 @@ describe("Security Hardening, Support & SEO", () => {
     const store = getStore();
     const baseShop = { ...store.shops[0], category: "Healthcare", categoryId: "health" };
 
+    const medStore = { ...baseShop, name: "Gupta Medical Store", category: "Medical Store", categoryId: "medical", profile: {} };
     const hosp = { ...baseShop, name: "City Care Hospital", profile: { facilityType: "hospital" } };
     const clin = { ...baseShop, name: "Arogya Clinic & Lab", profile: { facilityType: "clinic" } };
     const doc = {
@@ -340,6 +341,9 @@ describe("Security Hardening, Support & SEO", () => {
       profile: { facilityType: "doctor", doctors: [{ name: "Dr. Verma" }] },
     };
 
+    assert.equal(matchesSeoVertical(medStore, "medical-store"), true);
+    assert.equal(matchesSeoVertical(medStore, "hospital"), false);
+    assert.equal(matchesSeoVertical(hosp, "medical-store"), false);
     assert.equal(matchesSeoVertical(hosp, "hospital"), true);
     assert.equal(matchesSeoVertical(hosp, "clinic"), false);
     assert.equal(matchesSeoVertical(clin, "clinic"), true);
@@ -361,5 +365,52 @@ describe("Security Hardening, Support & SEO", () => {
     const cfg = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
     assert.ok(!cfg.includes('"**"'));
     assert.ok(cfg.includes("*.supabase.co"));
+  });
+
+  it("blocks cross-account DPDP deletion and fails closed (500) if Supabase DB persistence fails", async () => {
+    const buyerACookie = `dy_buyer_session=${createSessionToken({
+      userId: "buyer_A",
+      buyerId: "buyer_A",
+      email: "919800000001@buyer.dy",
+      name: "Buyer A",
+      role: "buyer",
+    })}`;
+
+    // Buyer A cannot delete Buyer B
+    const crossBuyer = await privacyPost(
+      new NextRequest("http://localhost/api/privacy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: buyerACookie },
+        body: JSON.stringify({ action: "delete", userType: "buyer", identifier: "buyer_B" }),
+      })
+    );
+    assert.equal(crossBuyer.status, 401);
+
+    // Unauthenticated caller cannot delete shopkeeper or wholesaler
+    const unauthShop = await privacyPost(
+      new NextRequest("http://localhost/api/privacy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete", userType: "shopkeeper", identifier: "shop_medcare" }),
+      })
+    );
+    assert.equal(unauthShop.status, 401);
+
+    // When DATA_BACKEND=supabase fails to connect/commit, /api/privacy must return 500 (never false ok: true)
+    const prevBackend = process.env.DATA_BACKEND;
+    process.env.DATA_BACKEND = "supabase";
+    try {
+      const failRes = await privacyPost(
+        new NextRequest("http://localhost/api/privacy", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", cookie: buyerACookie },
+          body: JSON.stringify({ action: "delete", userType: "buyer", identifier: "buyer_A" }),
+        })
+      );
+      assert.equal(failRes.status, 500);
+    } finally {
+      if (prevBackend === undefined) delete process.env.DATA_BACKEND;
+      else process.env.DATA_BACKEND = prevBackend;
+    }
   });
 });

@@ -67,36 +67,40 @@ export async function POST(req: NextRequest) {
     const norm = normalizePhone(id);
 
     // Verify ownership: caller must be admin OR the authenticated owner of the target account
-    const isAdmin = Boolean(requireAdminSession(req.cookies.get("dy_admin_session")?.value));
-    if (!isAdmin) {
-      if (parsed.data.userType === "buyer") {
-        const buyerAuth = await getAuthenticatedBuyerSession(req);
-        const tokenBuyer = verifySessionToken(req.cookies.get("dy_buyer_session")?.value);
-        const buyerMatches =
-          (buyerAuth && (buyerAuth.buyer.id === id || normalizePhone(buyerAuth.buyer.phone || "") === norm)) ||
-          (tokenBuyer &&
-            tokenBuyer.role === "buyer" &&
-            (tokenBuyer.userId === id ||
-              tokenBuyer.buyerId === id ||
-              normalizePhone(tokenBuyer.email || "") === norm));
-        if (!buyerMatches) {
-          return NextResponse.json({ error: "डेटा हटाने के लिए लॉगिन और स्वामित्व सत्यापन ज़रूरी है।" }, { status: 401 });
-        }
-      } else if (parsed.data.userType === "shopkeeper") {
-        const shopAuth = await getAuthenticatedShopSession(req);
-        const shopMatches =
-          shopAuth && (shopAuth.shop.id === id || normalizePhone(shopAuth.shop.phone) === norm);
-        if (!shopMatches) {
-          return NextResponse.json({ error: "डेटा हटाने के लिए दुकानदार लॉगिन ज़रूरी है।" }, { status: 401 });
-        }
-      } else if (parsed.data.userType === "wholesaler") {
-        const wsAuth = await getAuthenticatedWholesalerSession(req);
-        const wsMatches =
-          wsAuth && (wsAuth.wholesaler.id === id || normalizePhone(wsAuth.wholesaler.phone) === norm);
-        if (!wsMatches) {
-          return NextResponse.json({ error: "डेटा हटाने के लिए होलसेलर लॉगिन ज़रूरी है।" }, { status: 401 });
+    try {
+      const isAdmin = Boolean(requireAdminSession(req.cookies.get("dy_admin_session")?.value));
+      if (!isAdmin) {
+        if (parsed.data.userType === "buyer") {
+          const buyerAuth = await getAuthenticatedBuyerSession(req);
+          const tokenBuyer = verifySessionToken(req.cookies.get("dy_buyer_session")?.value);
+          const buyerMatches =
+            (buyerAuth && (buyerAuth.buyer.id === id || normalizePhone(buyerAuth.buyer.phone || "") === norm)) ||
+            (tokenBuyer &&
+              tokenBuyer.role === "buyer" &&
+              (tokenBuyer.userId === id ||
+                tokenBuyer.buyerId === id ||
+                normalizePhone(tokenBuyer.email || "") === norm));
+          if (!buyerMatches) {
+            return NextResponse.json({ error: "डेटा हटाने के लिए लॉगिन और स्वामित्व सत्यापन ज़रूरी है।" }, { status: 401 });
+          }
+        } else if (parsed.data.userType === "shopkeeper") {
+          const shopAuth = await getAuthenticatedShopSession(req);
+          const shopMatches =
+            shopAuth && (shopAuth.shop.id === id || normalizePhone(shopAuth.shop.phone) === norm);
+          if (!shopMatches) {
+            return NextResponse.json({ error: "डेटा हटाने के लिए दुकानदार लॉगिन ज़रूरी है।" }, { status: 401 });
+          }
+        } else if (parsed.data.userType === "wholesaler") {
+          const wsAuth = await getAuthenticatedWholesalerSession(req);
+          const wsMatches =
+            wsAuth && (wsAuth.wholesaler.id === id || normalizePhone(wsAuth.wholesaler.phone) === norm);
+          if (!wsMatches) {
+            return NextResponse.json({ error: "डेटा हटाने के लिए होलसेलर लॉगिन ज़रूरी है।" }, { status: 401 });
+          }
         }
       }
+    } catch {
+      return NextResponse.json({ error: "सत्यापन के दौरान सर्वर त्रुटि।" }, { status: 500 });
     }
 
     try {
