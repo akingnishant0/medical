@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getStore, saveStore, makeId } from "@/lib/store";
-import { verifySessionToken } from "@/lib/security";
+import { requireAdminSession } from "@/lib/security";
 
 const addRateSchema = z.object({
   wholesalerId: z.string(),
@@ -12,10 +12,16 @@ const addRateSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const session = verifySessionToken(req.cookies.get("dy_admin_session")?.value);
+  const session = requireAdminSession(req.cookies.get("dy_admin_session")?.value);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const body = await req.json();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let body: Record<string, any>;
+  try {
+    body = (await req.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
   const state = getStore();
 
   if (body?.action === "toggle_approve" && typeof body.rateId === "string") {

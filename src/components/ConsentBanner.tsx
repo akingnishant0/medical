@@ -25,6 +25,7 @@ export function ConsentBanner() {
     const now = new Date().toISOString();
     try {
       window.localStorage.setItem("medical_app_consent_at", now);
+      window.dispatchEvent(new Event("dy-consent-granted"));
       const res = await fetch("/api/privacy", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

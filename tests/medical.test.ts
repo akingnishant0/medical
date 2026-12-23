@@ -686,10 +686,17 @@ describe("Medical Core Tests", () => {
     const badRes = await serviceRequestPost(badReq);
     assert.equal(badRes.status, 400);
 
-    // DPDP deletion removes matching buyer service requests
+    // DPDP deletion removes matching buyer service requests (requires buyer or admin auth)
+    const buyerDelCookie = `dy_buyer_session=${createSessionToken({
+      userId: "buyer_srv",
+      email: "919897005678",
+      name: "Buyer",
+      role: "buyer",
+      buyerId: "buyer_srv",
+    })}`;
     const delReq = new NextRequest("http://localhost:3000/api/privacy", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", cookie: buyerDelCookie },
       body: JSON.stringify({
         action: "delete",
         userType: "buyer",
@@ -922,11 +929,18 @@ describe("Medical Core Tests", () => {
     assert.equal(buyerAfterJson.lists[0].status, "ready");
     assert.equal(buyerAfterJson.lists[0].shopNote, "सामान पैक है, आ जाइए!");
 
-    // 6. DPDP deletion removes buyer's packing lists
+    // 6. DPDP deletion removes buyer's packing lists (requires buyer or admin auth)
+    const buyerListCookie = `dy_buyer_session=${createSessionToken({
+      userId: "buyer_list",
+      email: "919897012345",
+      name: "Buyer",
+      role: "buyer",
+      buyerId: "buyer_list",
+    })}`;
     const delRes = await privacyPost(
       new NextRequest("http://localhost:3000/api/privacy", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", cookie: buyerListCookie },
         body: JSON.stringify({
           action: "delete",
           userType: "buyer",

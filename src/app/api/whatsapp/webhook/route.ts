@@ -7,9 +7,13 @@ export async function GET(req: NextRequest) {
   const mode = req.nextUrl.searchParams.get("hub.mode");
   const token = req.nextUrl.searchParams.get("hub.verify_token");
   const challenge = req.nextUrl.searchParams.get("hub.challenge");
-  const expected = process.env.WHATSAPP_VERIFY_TOKEN || "medical-verify-token";
+  const expected = process.env.WHATSAPP_VERIFY_TOKEN;
+  if (!expected && process.env.NODE_ENV === "production") {
+    return NextResponse.json({ error: "Webhook verification not configured" }, { status: 503 });
+  }
+  const verifyToken = expected || "medical-verify-token";
 
-  if (mode === "subscribe" && token === expected && challenge) {
+  if (mode === "subscribe" && token === verifyToken && challenge) {
     return new NextResponse(challenge, { status: 200 });
   }
   return NextResponse.json({ error: "Verification failed" }, { status: 403 });

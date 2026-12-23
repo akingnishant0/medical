@@ -20,12 +20,15 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("hi");
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("medical_app_lang");
-      if (saved === "hi" || saved === "en") setLangState(saved);
-    } catch {
-      // ignore storage errors on restricted browsers
-    }
+    const id = window.requestAnimationFrame(() => {
+      try {
+        const saved = window.localStorage.getItem("medical_app_lang");
+        if (saved === "hi" || saved === "en") setLangState(saved);
+      } catch {
+        // ignore storage errors on restricted browsers
+      }
+    });
+    return () => window.cancelAnimationFrame(id);
   }, []);
 
   const setLang = (next: Lang) => {

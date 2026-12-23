@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getStore, saveStore, makeId } from "@/lib/store";
-import { verifySessionToken } from "@/lib/security";
+import { requireAdminSession } from "@/lib/security";
 
 const campaignSchema = z.object({
   kind: z.literal("campaign"),
@@ -29,10 +29,15 @@ const couponSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const session = verifySessionToken(req.cookies.get("dy_admin_session")?.value);
+  const session = requireAdminSession(req.cookies.get("dy_admin_session")?.value);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const raw = await req.json();
+  let raw: Record<string, unknown>;
+  try {
+    raw = (await req.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
   const state = getStore();
 
   if (raw?.kind === "campaign") {

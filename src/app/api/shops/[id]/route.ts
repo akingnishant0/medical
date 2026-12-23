@@ -3,6 +3,7 @@ import { getDataBackend } from "@/db";
 import { findShopById, listCatalogItems, listShopStock } from "@/lib/repo";
 import { getStore } from "@/lib/store";
 import { isOpenNow } from "@/lib/geo";
+import { evaluateShopVisibility } from "@/lib/compliance";
 import { formatRelativeTime } from "@/lib/search";
 
 export async function GET(
@@ -11,7 +12,11 @@ export async function GET(
 ) {
   const { id } = await context.params;
   const shop = await findShopById(id);
-  if (!shop || shop.status === "deleted") {
+  const isVisible =
+    shop &&
+    (evaluateShopVisibility(shop).publiclyVisible ||
+      (shop.source === "osm" && shop.status === "unclaimed"));
+  if (!shop || shop.status === "deleted" || !isVisible) {
     return NextResponse.json({ error: "Shop not found" }, { status: 404 });
   }
 

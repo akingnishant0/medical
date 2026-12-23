@@ -1,7 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getStore, saveStore, makeId } from "@/lib/store";
-import { normalizePhone } from "@/lib/security";
+import {
+  normalizePhone,
+  requireAdminSession,
+  verifySessionToken,
+} from "@/lib/security";
+import {
+  getAuthenticatedBuyerSession,
+  getAuthenticatedShopSession,
+  getAuthenticatedWholesalerSession,
+} from "@/lib/session";
 
 const consentSchema = z.object({
   action: z.literal("consent"),
@@ -16,7 +25,12 @@ const deleteSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const raw = await req.json();
+  let raw: Record<string, unknown>;
+  try {
+    raw = (await req.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
   const state = getStore();
   const now = new Date().toISOString();
 
@@ -43,6 +57,39 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
     const id = parsed.data.identifier;
     const norm = normalizePhone(id);
+
+    // Verify ownership: caller must be admin OR the authenticated owner of the target account
+    const isAdmin = Boolean(requireAdminSession(req.cookies.get("dy_admin_session")?.value));
+    if (!isAdmin) {
+      if (parsed.data.userType === "buyer") {
+        const buyerAuth = await getAuthenticatedBuyerSession(req);
+        const tokenBuyer = verifySessionToken(req.cookies.get("dy_buyer_session")?.value);
+        const buyerMatches =
+          (buyerAuth && (buyerAuth.buyer.id === id || normalizePhone(buyerAuth.buyer.phone || "") === norm)) ||
+          (tokenBuyer &&
+            tokenBuyer.role === "buyer" &&
+            (tokenBuyer.userId === id ||
+              tokenBuyer.buyerId === id ||
+              normalizePhone(tokenBuyer.email || "") === norm));
+        if (!buyerMatches) {
+          return NextResponse.json({ error: "डेटा हटाने के लिए लॉगिन और स्वामित्व सत्यापन ज़रूरी है।" }, { status: 401 });
+        }
+      } else if (parsed.data.userType === "shopkeeper") {
+        const shopAuth = await getAuthenticatedShopSession(req);
+        const shopMatches =
+          shopAuth && (shopAuth.shop.id === id || normalizePhone(shopAuth.shop.phone) === norm);
+        if (!shopMatches) {
+          return NextResponse.json({ error: "डेटा हटाने के लिए दुकानदार लॉगिन ज़रूरी है।" }, { status: 401 });
+        }
+      } else if (parsed.data.userType === "wholesaler") {
+        const wsAuth = await getAuthenticatedWholesalerSession(req);
+        const wsMatches =
+          wsAuth && (wsAuth.wholesaler.id === id || normalizePhone(wsAuth.wholesaler.phone) === norm);
+        if (!wsMatches) {
+          return NextResponse.json({ error: "डेटा हटाने के लिए होलसेलर लॉगिन ज़रूरी है।" }, { status: 401 });
+        }
+      }
+    }
 
     if (parsed.data.userType === "buyer") {
       state.buyers = state.buyers.filter((b) => b.id !== id && (!norm || b.phone !== norm));

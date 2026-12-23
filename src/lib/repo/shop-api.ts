@@ -4,6 +4,7 @@ import { getDataBackend, getDb } from "@/db";
 import { shopApiKey, shopWebhook, webhookDelivery } from "@/db/schema";
 import { getStore, saveStore } from "@/lib/store";
 import { decryptSecret, encryptSecret, hashApiKey, signWebhookPayload } from "@/lib/crypto/vault";
+import { isPrivateOrLoopbackHost } from "@/lib/security";
 import {
   authenticateShopApiKey,
   createShopApiKey,
@@ -250,8 +251,8 @@ export async function createShopWebhookRepo(params: {
   } catch {
     return { ok: false, error: "अमान्य वेबहुक URL।" };
   }
-  if (parsed.protocol !== "https:") {
-    return { ok: false, error: "वेबहुक URL केवल https:// होना चाहिए।" };
+  if (parsed.protocol !== "https:" || isPrivateOrLoopbackHost(parsed.hostname)) {
+    return { ok: false, error: "वेबहुक URL केवल पब्लिक https:// होना चाहिए।" };
   }
 
   const secret = crypto.randomBytes(24).toString("hex");

@@ -1,13 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseCatalogCsv } from "@/lib/csv";
 import { importCatalogItemsRepo } from "@/lib/repo";
-import { verifySessionToken } from "@/lib/security";
+import { requireAdminSession } from "@/lib/security";
 
 export async function POST(req: NextRequest) {
-  const session = verifySessionToken(req.cookies.get("dy_admin_session")?.value);
+  const session = requireAdminSession(req.cookies.get("dy_admin_session")?.value);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { csvText } = (await req.json()) as { csvText?: string };
+  let body: { csvText?: string };
+  try {
+    body = (await req.json()) as { csvText?: string };
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+  const { csvText } = body;
   if (!csvText || typeof csvText !== "string" || !csvText.trim()) {
     return NextResponse.json({ error: "कृपया CSV फ़ाइल चुनें या डेटा पेस्ट करें।" }, { status: 400 });
   }

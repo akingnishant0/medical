@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { listCatalogItems } from "@/lib/repo";
 import { getStore, saveStore, makeId } from "@/lib/store";
-import { verifySessionToken } from "@/lib/security";
+import { requireAdminSession } from "@/lib/security";
 
 const createSchema = z.object({
   barcode: z.string().nullable().optional(),
@@ -23,10 +23,15 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const session = verifySessionToken(req.cookies.get("dy_admin_session")?.value);
+  const session = requireAdminSession(req.cookies.get("dy_admin_session")?.value);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const body = await req.json();
+  let body: Record<string, unknown>;
+  try {
+    body = (await req.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
   const state = getStore();
 
   // Merge duplicates by barcode

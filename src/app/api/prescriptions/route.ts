@@ -40,7 +40,10 @@ export async function POST(req: NextRequest) {
     );
   }
   const actor = await resolveActor(req);
-  const buyerId = actor?.role === "buyer" ? actor.id : null;
+  if (!actor) {
+    return NextResponse.json({ error: "प्रिस्क्रिप्शन अपलोड के लिए लॉगिन ज़रूरी है।" }, { status: 401 });
+  }
+  const buyerId = actor.role === "buyer" ? actor.id : null;
 
   let shopId = "";
   let patientName = "";

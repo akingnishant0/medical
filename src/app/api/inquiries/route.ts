@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   const phone = normalizePhone(parsed.data.contactPhone);
 
   const ipAllowed = checkRateLimit(`inquiry:ip:${ip}`, 15, 15 * 60 * 1000);
-  if (!ipAllowed) {
+  if (!ipAllowed.allowed) {
     return NextResponse.json(
       { error: "बहुत अधिक अनुरोध भेजे गए हैं। कृपया 15 मिनट बाद प्रयास करें।" },
       { status: 429 }
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
   }
 
   const phoneAllowed = checkRateLimit(`inquiry:phone:${phone}`, 5, 15 * 60 * 1000);
-  if (!phoneAllowed) {
+  if (!phoneAllowed.allowed) {
     return NextResponse.json(
       { error: "इस नंबर से थोड़ी देर पहले पूछताछ भेजी जा चुकी है। कृपया कुछ देर प्रतीक्षा करें।" },
       { status: 429 }
