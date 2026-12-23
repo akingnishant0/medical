@@ -165,6 +165,11 @@ function Monogram({ theme, name, kind, photoUrl, size = "md" }: { theme: ShopThe
     trust: "bg-[#0F1F3D] text-[#E9D7A1] rounded-full ring-2 ring-[#C9A24B]",
     minimal: "bg-slate-900 text-white rounded-full",
     night: "bg-green-500 text-[#05210F] rounded-2xl",
+    herbal: "bg-[#3F6B3A] text-[#FFF8E6] rounded-full ring-4 ring-[#E8EFD9]",
+    pulse: "bg-white/20 backdrop-blur text-white rounded-2xl ring-1 ring-white/40",
+    rx: "bg-white text-[#1E3A8A] rounded-md border-2 border-[#1E3A8A]",
+    bento: "bg-[#FDBA74] text-[#1E1B4B] rounded-2xl",
+    editorial: "bg-[#F97366] text-white rounded-none",
   };
   return (
     <span className={cx(dim, map[theme.hero], "relative inline-flex items-center justify-center font-extrabold shrink-0", theme.fontHeading)}>
@@ -229,6 +234,16 @@ export function StoreHero(props: StoreHeroProps) {
       return <HeroMinimal {...props} />;
     case "night":
       return <HeroNight {...props} />;
+    case "herbal":
+      return <HeroHerbal {...props} />;
+    case "pulse":
+      return <HeroPulse {...props} />;
+    case "rx":
+      return <HeroRx {...props} />;
+    case "bento":
+      return <HeroBento {...props} />;
+    case "editorial":
+      return <HeroEditorial {...props} />;
     default:
       return <HeroCare {...props} />;
   }
@@ -592,6 +607,358 @@ function HeroNight(p: StoreHeroProps) {
   );
 }
 
+/** 6. Herbal Leaf: arched doorway header, leaf ornaments, warm sand ground. */
+function Leaf({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" className={className} fill="currentColor" aria-hidden>
+      <path d="M34 4C18 4 6 12 6 26c0 3 1 6 2 8 2-9 8-16 18-20-8 6-12 12-14 21 2 1 4 1 6 1 12 0 18-12 16-32Z" />
+    </svg>
+  );
+}
+
+function HeroHerbal(p: StoreHeroProps) {
+  const { theme } = p;
+  return (
+    <section className="space-y-3">
+      <div className="relative overflow-hidden rounded-t-[999px] rounded-b-[2rem] bg-gradient-to-b from-[#3F6B3A] to-[#24402A] text-[#FFF8E6] px-5 pt-14 pb-7 sm:pt-20 text-center">
+        <Leaf className="absolute left-4 top-24 w-14 h-14 text-[#8DB27A]/40 -rotate-12" />
+        <Leaf className="absolute right-4 top-28 w-12 h-12 text-[#8DB27A]/40 scale-x-[-1] rotate-12" />
+        <div className="absolute right-4 top-4 sm:right-8 sm:top-8">{p.topRight}</div>
+        <div className="relative space-y-3">
+          <div className="flex justify-center">
+            <Monogram theme={theme} name={p.name} kind={p.kind} photoUrl={p.photoUrl} size="lg" />
+          </div>
+          <p className="text-[11px] font-semibold tracking-widest text-[#D7E4C6]">❦ {p.kindLabel} ❦</p>
+          <h1 translate="no" className={cx("text-3xl sm:text-4xl font-extrabold leading-tight break-words", theme.fontHeading)}>
+            {p.name}
+          </h1>
+          <p className="text-sm text-[#E8EFD9] max-w-md mx-auto">{p.tagline}</p>
+          <div className="flex flex-wrap justify-center gap-1.5 text-xs font-bold">
+            <span className={cx("px-3 py-1 rounded-full", p.open ? "bg-[#E8EFD9] text-[#24402A]" : "bg-black/20")}>● {p.openLabel}</span>
+            {p.badges.map((b) => (
+              <span key={b.label} className="px-3 py-1 rounded-full border border-[#D7E4C6]/50">{b.label}</span>
+            ))}
+            <RatingPill rating={p.rating} light />
+          </div>
+          <div className="flex flex-wrap justify-center gap-2 pt-1">
+            {p.actions.map((a, i) => (
+              <ActionButton
+                key={a.key}
+                action={a}
+                className={cx(
+                  "min-h-[46px] inline-flex items-center gap-2 px-5 rounded-full text-sm font-bold tap-scale",
+                  a.icon === "emergency" ? "bg-red-600 text-white" : i === 0 ? "bg-[#C2703D] hover:bg-[#A85A2C] text-white" : "bg-[#FFF8E6]/15 hover:bg-[#FFF8E6]/25 text-[#FFF8E6]"
+                )}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {p.stats.slice(0, 3).map((s) => (
+          <div key={s.label} className="rounded-2xl bg-[#FFFCF3] border border-[#E4D9BE] p-3 text-center">
+            <Leaf className="w-4 h-4 mx-auto text-[#8DB27A]" />
+            <div className={cx("text-sm sm:text-base font-extrabold text-[#24402A] leading-tight mt-1", theme.fontHeading)}>{s.value}</div>
+            <div className="text-[11px] text-[#7A6F55] leading-snug">{s.label}</div>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-[#7A6F55]">
+        <span className="inline-flex items-center gap-1.5">
+          <MapPin className="w-3.5 h-3.5 text-[#A85A2C]" aria-hidden /> {p.address} · {p.hoursLabel}
+        </span>
+        <VerifiedLink theme={theme} count={p.verifiedCount} href={p.licenceHref} />
+      </div>
+      {p.search}
+    </section>
+  );
+}
+
+/** 7. Pulse Gradient: vivid gradient, floating glass card, round stat bubbles. */
+function HeroPulse(p: StoreHeroProps) {
+  const { theme } = p;
+  return (
+    <section className="space-y-3">
+      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 text-white p-4 sm:p-6 pb-6">
+        <div className="absolute -left-10 -bottom-16 w-56 h-56 rounded-full bg-cyan-300/30 blur-2xl" aria-hidden />
+        <div className="absolute -right-8 -top-10 w-48 h-48 rounded-full bg-fuchsia-400/30 blur-2xl" aria-hidden />
+        <EcgLine className="absolute inset-x-0 top-1/2 w-full h-16 text-white/20" />
+        <div className="relative flex items-start justify-between gap-3">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold">
+            <Activity className="w-3.5 h-3.5" aria-hidden /> {p.kindLabel}
+          </span>
+          {p.topRight}
+        </div>
+        <div className="relative mt-5 rounded-3xl bg-white/15 backdrop-blur-md border border-white/30 p-4 sm:p-5 space-y-3 shadow-lift">
+          <div className="flex items-center gap-3">
+            <Monogram theme={theme} name={p.name} kind={p.kind} photoUrl={p.photoUrl} />
+            <div className="min-w-0">
+              <h1 translate="no" className="text-2xl sm:text-3xl font-black leading-tight tracking-tight break-words">
+                {p.name}
+              </h1>
+              <p className="text-xs text-indigo-50">
+                {p.openLabel} · {p.hoursLabel}
+              </p>
+            </div>
+          </div>
+          <p className="text-sm text-indigo-50">{p.tagline}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {p.badges.map((b) => (
+              <span key={b.label} className="px-2.5 py-1 rounded-full bg-white/20 text-[11px] font-bold">{b.label}</span>
+            ))}
+            <RatingPill rating={p.rating} light />
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {p.actions.map((a, i) => (
+              <ActionButton
+                key={a.key}
+                action={a}
+                className={cx(
+                  "min-h-[46px] inline-flex items-center justify-center gap-2 rounded-2xl text-sm font-bold tap-scale",
+                  a.icon === "emergency" ? "bg-red-500 text-white" : i === 0 ? "bg-white text-indigo-700 col-span-2 sm:col-span-1" : "bg-white/15 hover:bg-white/25 text-white"
+                )}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="flex justify-around gap-2">
+        {p.stats.slice(0, 3).map((s) => (
+          <div key={s.label} className="flex flex-col items-center text-center">
+            <span className="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-400 p-[3px]">
+              <span className="w-full h-full rounded-full bg-white flex items-center justify-center text-sm font-black text-indigo-700">{s.value}</span>
+            </span>
+            <span className="text-[11px] text-slate-500 mt-1 max-w-[6rem] leading-snug">{s.label}</span>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-slate-500">
+        <span className="inline-flex items-center gap-1.5">
+          <MapPin className="w-3.5 h-3.5 text-indigo-500" aria-hidden /> {p.address}
+        </span>
+        <VerifiedLink theme={theme} count={p.verifiedCount} href={p.licenceHref} />
+      </div>
+      {p.search}
+    </section>
+  );
+}
+
+/** 8. Rx Prescription: letterhead with the Rx mark, double rule, details line. */
+function HeroRx(p: StoreHeroProps) {
+  const { theme } = p;
+  return (
+    <section className="space-y-3">
+      <div className="relative bg-white border border-[#D9D2BF] rounded-md px-4 sm:px-6 pt-4 pb-5 shadow-[0_2px_0_#E9E2D0,0_4px_0_#F3EEE1]">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            <span className={cx("text-5xl sm:text-6xl leading-none font-bold text-[#B91C1C] -mt-1", theme.fontHeading)} aria-hidden>
+              ℞
+            </span>
+            <div className="min-w-0">
+              <h1 translate="no" className={cx("text-2xl sm:text-3xl font-bold text-[#1E3A8A] leading-tight break-words", theme.fontHeading)}>
+                {p.name}
+              </h1>
+              <p className="text-xs text-[#6B6656] mt-0.5">{p.kindLabel}</p>
+            </div>
+          </div>
+          {p.topRight}
+        </div>
+        <div className="mt-3 border-t-2 border-b border-[#1E3A8A] h-1.5" aria-hidden />
+        <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-1 text-[11px] text-[#273457] font-mono">
+          <span>पता: {p.address}</span>
+          <span>समय: {p.hoursLabel}</span>
+          <span className={p.open ? "text-emerald-700 font-bold" : ""}>स्थिति: {p.openLabel}</span>
+        </div>
+        <p className={cx("mt-3 text-sm italic text-[#273457]", theme.fontHeading)}>“{p.tagline}”</p>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {p.badges.map((b) => (
+            <span key={b.label} className="px-2 py-0.5 border border-[#1E3A8A]/40 rounded text-[11px] font-semibold text-[#1E3A8A]">✓ {b.label}</span>
+          ))}
+          <RatingPill rating={p.rating} />
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {p.actions.map((a, i) => (
+            <ActionButton
+              key={a.key}
+              action={a}
+              className={cx(
+                "min-h-[44px] inline-flex items-center gap-2 px-4 rounded-md text-sm font-semibold tap-scale",
+                a.icon === "emergency" ? "bg-red-700 text-white" : i === 0 ? "bg-[#1E3A8A] text-white" : "border border-[#1E3A8A]/40 text-[#1E3A8A] hover:bg-[#F3EFE3]"
+              )}
+            />
+          ))}
+        </div>
+        <div className="mt-4 flex items-end justify-between gap-3">
+          <div className="grid grid-cols-3 gap-3 text-center flex-1">
+            {p.stats.slice(0, 3).map((s) => (
+              <div key={s.label} className="border-t border-dashed border-[#C9C1AA] pt-1.5">
+                <div className="text-sm font-bold text-[#1E3A8A] font-mono">{s.value}</div>
+                <div className="text-[10px] text-[#6B6656]">{s.label}</div>
+              </div>
+            ))}
+          </div>
+          {p.verifiedCount > 0 && (
+            <a href={p.licenceHref || "#licences"} className="shrink-0 -rotate-6 border-2 border-[#B91C1C] text-[#B91C1C] rounded-md px-2 py-1 text-[10px] font-black uppercase leading-tight text-center">
+              लाइसेंस
+              <br />
+              सत्यापित
+            </a>
+          )}
+        </div>
+      </div>
+      {p.search}
+    </section>
+  );
+}
+
+/** 9. Bento Grid: colourful tiles, each fact in its own box. */
+function HeroBento(p: StoreHeroProps) {
+  const { theme } = p;
+  const call = p.actions.find((a) => a.icon === "call");
+  const firstAction = p.actions[0];
+  const others = p.actions.filter((a) => a !== call && a !== firstAction);
+  return (
+    <section className="space-y-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 auto-rows-[minmax(88px,auto)]">
+        <div className="col-span-2 row-span-2 rounded-3xl bg-[#4338CA] text-white p-4 sm:p-5 flex flex-col justify-between gap-3 relative overflow-hidden">
+          <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-white/10" aria-hidden />
+          <div className="flex items-start justify-between gap-2">
+            <Monogram theme={theme} name={p.name} kind={p.kind} photoUrl={p.photoUrl} />
+            {p.topRight}
+          </div>
+          <div>
+            <p className="text-[11px] font-semibold text-indigo-200">{p.kindLabel}</p>
+            <h1 translate="no" className={cx("text-2xl sm:text-3xl font-extrabold leading-tight break-words", theme.fontHeading)}>
+              {p.name}
+            </h1>
+            <p className="text-xs text-indigo-100 mt-1">{p.tagline}</p>
+          </div>
+        </div>
+        <div className={cx("rounded-3xl p-3 flex flex-col justify-between", p.open ? "bg-emerald-200 text-emerald-950" : "bg-slate-200 text-slate-800")}>
+          <Clock className="w-5 h-5" aria-hidden />
+          <div>
+            <div className="text-sm font-extrabold leading-tight">{p.openLabel}</div>
+            <div className="text-[11px] opacity-80">{p.hoursLabel}</div>
+          </div>
+        </div>
+        {call ? (
+          <ActionButton
+            action={call}
+            iconCls="w-6 h-6"
+            className="rounded-3xl bg-[#FDBA74] hover:bg-[#FB923C] text-[#1E1B4B] p-3 flex flex-col items-start justify-between text-sm font-extrabold tap-scale"
+          />
+        ) : (
+          <div className="rounded-3xl bg-[#FDBA74]" />
+        )}
+        {firstAction && firstAction !== call && (
+          <ActionButton
+            action={firstAction}
+            iconCls="w-6 h-6"
+            className="rounded-3xl bg-[#1E1B4B] text-white p-3 flex flex-col items-start justify-between text-sm font-extrabold tap-scale"
+          />
+        )}
+        <a href={p.licenceHref || "#licences"} className="rounded-3xl bg-white border border-violet-100 p-3 flex flex-col justify-between">
+          <BadgeCheck className="w-5 h-5 text-emerald-600" aria-hidden />
+          <div>
+            <div className="text-sm font-extrabold text-[#1E1B4B]">{p.verifiedCount}</div>
+            <div className="text-[11px] text-slate-500">सत्यापित लाइसेंस</div>
+          </div>
+        </a>
+        <div className="col-span-2 rounded-3xl bg-white border border-violet-100 p-3 flex items-center gap-2 text-xs text-slate-600">
+          <MapPin className="w-5 h-5 text-[#4338CA] shrink-0" aria-hidden /> {p.address}
+        </div>
+        {p.stats.slice(0, 2).map((s, i) => (
+          <div key={s.label} className={cx("rounded-3xl p-3 flex flex-col justify-end", i === 0 ? "bg-pink-100 text-pink-950" : "bg-sky-100 text-sky-950")}>
+            <div className={cx("text-lg font-extrabold leading-tight", theme.fontHeading)}>{s.value}</div>
+            <div className="text-[11px] opacity-80">{s.label}</div>
+          </div>
+        ))}
+      </div>
+      {(others.length > 0 || p.badges.length > 0) && (
+        <div className="flex flex-wrap gap-2">
+          {others.map((a) => (
+            <ActionButton
+              key={a.key}
+              action={a}
+              className={cx("min-h-[44px] inline-flex items-center gap-2 px-4 rounded-2xl text-sm font-bold tap-scale", a.icon === "emergency" ? "bg-red-600 text-white" : "bg-white border border-violet-200 text-[#1E1B4B]")}
+            />
+          ))}
+          {p.badges.map((b) => (
+            <span key={b.label} className={cx("inline-flex items-center px-3 rounded-2xl text-xs font-bold", toneCls(theme, b.tone))}>{b.label}</span>
+          ))}
+          <RatingPill rating={p.rating} />
+        </div>
+      )}
+      {p.search}
+    </section>
+  );
+}
+
+/** 10. Magazine Cover: issue strip, huge headline, cover lines. */
+function HeroEditorial(p: StoreHeroProps) {
+  const { theme } = p;
+  return (
+    <section className="space-y-3">
+      <div className="bg-[#134E4A] text-[#FAF7F2] overflow-hidden">
+        <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-white/15 text-[11px] font-semibold">
+          <span className="uppercase tracking-[0.2em]">{p.kindLabel}</span>
+          <div className="flex items-center gap-2">
+            <span className="hidden min-[380px]:inline">{p.hoursLabel}</span>
+            {p.topRight}
+          </div>
+        </div>
+        <div className="relative px-4 sm:px-7 pt-5 pb-6">
+          <span className="absolute right-3 top-3 text-[64px] sm:text-[96px] leading-none font-black text-white/5 select-none" aria-hidden>
+            +
+          </span>
+          <h1 translate="no" className={cx("relative text-[2.6rem] sm:text-6xl font-bold leading-[0.95] tracking-tight break-words", theme.fontHeading)}>
+            {p.name}
+          </h1>
+          <div className="mt-3 h-1 w-20 bg-[#F97366]" aria-hidden />
+          <p className={cx("mt-3 text-base sm:text-lg text-[#D8E6E2] max-w-xl", theme.fontHeading)}>{p.tagline}</p>
+          <ul className="mt-4 space-y-1.5 text-sm">
+            <li className="flex items-center gap-2">
+              <span className={cx("w-2 h-2", p.open ? "bg-emerald-400" : "bg-slate-400")} /> {p.openLabel}
+            </li>
+            {p.badges.map((b) => (
+              <li key={b.label} className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-[#F97366]" /> {b.label}
+              </li>
+            ))}
+            <li className="flex items-center gap-2 text-[#D8E6E2] text-xs">
+              <MapPin className="w-3.5 h-3.5" aria-hidden /> {p.address}
+            </li>
+          </ul>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {p.actions.map((a, i) => (
+              <ActionButton
+                key={a.key}
+                action={a}
+                className={cx(
+                  "min-h-[46px] inline-flex items-center gap-2 px-5 text-sm font-bold tap-scale",
+                  a.icon === "emergency" ? "bg-red-600 text-white" : i === 0 ? "bg-[#F97366] hover:bg-[#EF5A4C] text-white" : "border-2 border-[#FAF7F2]/70 text-[#FAF7F2] hover:bg-white/10"
+                )}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="grid grid-cols-3 bg-[#FAF7F2] text-[#134E4A] divide-x divide-[#E7E0D4]">
+          {p.stats.slice(0, 3).map((s) => (
+            <div key={s.label} className="px-2 py-3">
+              <div className={cx("text-xl font-bold leading-none", theme.fontHeading)}>{s.value}</div>
+              <div className="text-[10px] uppercase tracking-wider text-[#6B6259] mt-1">{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex justify-end px-1">
+        <VerifiedLink theme={theme} count={p.verifiedCount} href={p.licenceHref} />
+      </div>
+      {p.search}
+    </section>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Sections                                                             */
 /* ------------------------------------------------------------------ */
@@ -772,6 +1139,146 @@ export function CatalogView({ theme, entries }: { theme: ShopThemeDef; entries: 
                 {e.hrefLabel || "पूछें"}
               </a>
             )}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (theme.catalog === "shelf") {
+    const rows: CatalogEntry[][] = [];
+    for (let i = 0; i < entries.length; i += 2) rows.push(entries.slice(i, i + 2));
+    return (
+      <div className="space-y-4">
+        {rows.map((row, ri) => (
+          <div key={ri} className="relative pb-3">
+            <div className="grid grid-cols-2 gap-3 px-1">
+              {row.map((e) => (
+                <div key={e.key} className="rounded-t-2xl bg-[#FFFCF3] border border-[#E4D9BE] border-b-0 p-3 flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-1">
+                    <Leaf className="w-4 h-4 text-[#8DB27A]" />
+                    {e.badge && <span className={cx("px-1.5 py-0.5 rounded-full text-[10px] font-bold", toneCls(theme, e.badge.tone))}>{e.badge.label}</span>}
+                  </div>
+                  <div className={cx("text-sm font-bold leading-snug text-[#24402A] line-clamp-2", theme.fontHeading)}>{e.title}</div>
+                  <div className="text-[11px] text-[#7A6F55] truncate">{e.sub}</div>
+                  <div className="flex items-center justify-between gap-1 mt-auto">
+                    <PriceTag theme={theme} e={e} />
+                    {e.href && (
+                      <a href={e.href} target="_blank" rel="noreferrer" className="text-[11px] font-bold text-[#3F6B3A] underline underline-offset-2">
+                        {e.hrefLabel || "पूछें"}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="absolute inset-x-0 bottom-0 h-3 rounded-md bg-gradient-to-b from-[#B98A5A] to-[#8C6239] shadow-[0_4px_6px_-2px_rgb(0_0_0/0.25)]" aria-hidden />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (theme.catalog === "carousel") {
+    return (
+      <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-1 px-1 pb-2">
+        {entries.map((e, i) => {
+          const Icon = ENTRY_ICON[e.icon || "pill"];
+          return (
+            <div key={e.key} className="snap-start shrink-0 w-44 rounded-3xl bg-white border border-indigo-100 shadow-card overflow-hidden flex flex-col">
+              <div className={cx("h-24 flex items-center justify-center bg-gradient-to-br", i % 2 ? "from-cyan-400 to-indigo-500" : "from-indigo-500 to-fuchsia-500")}>
+                <Icon className="w-9 h-9 text-white" aria-hidden />
+              </div>
+              <div className="p-3 flex flex-col gap-1.5 flex-1">
+                {e.badge && <span className={cx("self-start px-2 py-0.5 rounded-full text-[10px] font-bold", toneCls(theme, e.badge.tone))}>{e.badge.label}</span>}
+                <div className="text-sm font-bold text-indigo-950 leading-snug line-clamp-2">{e.title}</div>
+                <div className="text-[11px] text-slate-500 truncate">{e.sub}</div>
+                <div className="mt-auto pt-1 space-y-2">
+                  <PriceTag theme={theme} e={e} />
+                  {linkBtn(e, "w-full")}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (theme.catalog === "rx") {
+    return (
+      <ol className="space-y-0">
+        {entries.map((e, i) => (
+          <li key={e.key} className="flex items-baseline gap-3 py-2.5 border-b border-dashed border-[#C9C1AA]">
+            <span className={cx("text-lg font-bold text-[#B91C1C] w-6 shrink-0", theme.fontHeading)}>{i + 1}.</span>
+            <div className="min-w-0 flex-1">
+              <div className={cx("text-[15px] font-semibold text-[#1E3A8A]", theme.fontHeading)}>{e.title}</div>
+              <div className="text-[11px] text-[#6B6656] font-mono">
+                {e.sub}
+                {e.badge && <span className="ml-2 text-[#B91C1C]">[{e.badge.label}]</span>}
+              </div>
+            </div>
+            <div className="shrink-0 text-right">
+              <PriceTag theme={theme} e={e} />
+              {e.href && (
+                <a href={e.href} target="_blank" rel="noreferrer" className="block text-[11px] font-semibold text-[#1E3A8A] underline underline-offset-2">
+                  {e.hrefLabel || "पूछें"}
+                </a>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    );
+  }
+
+  if (theme.catalog === "bento") {
+    const colors = ["bg-violet-100", "bg-orange-100", "bg-emerald-100", "bg-sky-100", "bg-pink-100"];
+    return (
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        {entries.map((e, i) => (
+          <div
+            key={e.key}
+            className={cx("rounded-3xl p-3 flex flex-col gap-1.5", colors[i % colors.length], i === 0 && "col-span-2 row-span-2 p-4")}
+          >
+            {e.badge && <span className={cx("self-start px-2 py-0.5 rounded-full text-[10px] font-bold", toneCls(theme, e.badge.tone))}>{e.badge.label}</span>}
+            <div className={cx("font-extrabold text-[#1E1B4B] leading-snug", theme.fontHeading, i === 0 ? "text-xl" : "text-sm line-clamp-2")}>{e.title}</div>
+            <div className="text-[11px] text-slate-600 truncate">{e.sub}</div>
+            <div className="mt-auto flex items-center justify-between gap-1">
+              <PriceTag theme={theme} e={e} />
+              {e.href && (
+                <a href={e.href} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-[#1E1B4B] text-white flex items-center justify-center shrink-0" aria-label={e.hrefLabel || "पूछें"}>
+                  <MessageCircle className="w-4 h-4" aria-hidden />
+                </a>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (theme.catalog === "columns") {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
+        {entries.map((e, i) => (
+          <div key={e.key} className="flex gap-3 py-3 border-b border-[#E7E0D4]">
+            <span className={cx("text-4xl font-bold leading-none text-[#F97366]/80 w-10 shrink-0", theme.fontHeading)}>{String(i + 1).padStart(2, "0")}</span>
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className={cx("text-base font-bold text-[#134E4A] leading-snug", theme.fontHeading)}>{e.title}</div>
+              <div className="text-xs text-[#6B6259]">
+                {e.sub}
+                {e.badge && <span className="ml-1.5 uppercase text-[10px] font-bold tracking-wider text-[#D94F42]">· {e.badge.label}</span>}
+              </div>
+              <div className="flex items-center gap-3">
+                <PriceTag theme={theme} e={e} />
+                {e.href && (
+                  <a href={e.href} target="_blank" rel="noreferrer" className="text-[11px] font-bold uppercase tracking-wider text-[#134E4A] border-b-2 border-[#F97366]">
+                    {e.hrefLabel || "पूछें"}
+                  </a>
+                )}
+              </div>
+            </div>
           </div>
         ))}
       </div>

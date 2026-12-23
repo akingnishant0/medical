@@ -412,7 +412,7 @@ export default function HomePage() {
             </p>
             <p className="text-xs text-slate-200 inline-flex items-center gap-1">
               <LayoutTemplate className="w-3.5 h-3.5" aria-hidden />
-              {t("अपना पेज 5 डिज़ाइन में से चुनें, लाइसेंस जाँच के बाद लाइव", "Pick from 5 page designs, live after licence check")}
+              {t("अपना पेज 10 डिज़ाइन में से चुनें, लाइसेंस जाँच के बाद लाइव", "Pick from 10 page designs, live after licence check")}
             </p>
           </div>
         </div>

@@ -438,7 +438,7 @@ export default function VendorPortalPage() {
     ...(role === "shopkeeper"
       ? [
           { key: "categoryProfile", label: "आपकी जानकारी (ज़रूरी विवरण)", placeholder: "" },
-          { key: "uiTheme", label: "अपने पब्लिक पेज का डिज़ाइन चुनें (5 टेम्पलेट, बाद में भी बदल सकते हैं)", placeholder: "" },
+          { key: "uiTheme", label: "अपने पब्लिक पेज का डिज़ाइन चुनें (10 टेम्पलेट, बाद में भी बदल सकते हैं)", placeholder: "" },
         ]
       : []),
   ];

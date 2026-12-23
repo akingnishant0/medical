@@ -448,7 +448,8 @@ export async function updateWholesalerDeliveryRepo(
 /**
  * Saves the wholesaler's public page template.
  * Needs supabase/migrations/20261223000100_wholesaler_ui_theme.sql on Supabase.
- * Returns false when the column is missing (migration not run yet).
+ * and 20261223000300_wholesaler_ui_theme_10.sql for the 5 newer designs.
+ * Returns false when the column or the newer designs are missing (migration not run yet).
  */
 export async function updateWholesalerUiThemeRepo(wholesalerId: string, uiTheme: string): Promise<boolean> {
   if (getDataBackend() === "supabase") {
@@ -457,7 +458,9 @@ export async function updateWholesalerUiThemeRepo(wholesalerId: string, uiTheme:
       await pool.query(`UPDATE public.wholesaler SET ui_theme = $2 WHERE id = $1`, [wholesalerId, uiTheme]);
       return true;
     } catch (err) {
-      if ((err as { code?: string }).code === "42703") return false; // undefined_column
+      const code = (err as { code?: string }).code;
+      // 42703 undefined_column (first SQL not run), 23514 check_violation (10-design SQL not run)
+      if (code === "42703" || code === "23514") return false;
       throw err;
     }
   }

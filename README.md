@@ -59,13 +59,13 @@ Set these in `.env.local` locally and in the Vercel project's Environment Variab
 
 Before turning on H1 register, prescriptions or doctor features for real shops, check the Schedule H / H1 and doctor-registration rules with a pharmacist or lawyer.
 
-## Public page templates (5 designs)
+## Public page templates (10 designs)
 
-Every medical store, wholesaler, hospital, clinic, lab and ambulance picks one of 5 public page designs in its dashboard (and during registration): **Care Green**, **Clinic Blue**, **Premium Navy**, **Minimal White**, **24x7 Emergency**. Each one changes the layout (hero, medicine / service list, section order), colours and heading font; licence and verification info is shown on all of them.
+Every medical store, wholesaler, hospital, clinic, lab and ambulance picks one of 10 public page designs in its dashboard (and during registration): **Care Green**, **Clinic Blue**, **Premium Navy**, **Minimal White**, **24x7 Emergency**, **Herbal Leaf**, **Pulse Gradient**, **Rx Prescription**, **Bento Grid**, **Magazine Cover**. Each one changes the layout (hero, medicine / service list, section order), colours and heading font; licence and verification info is shown on all of them.
 
 - Code: `src/lib/shop-themes.ts` (definitions), `src/components/storefront/` (layouts and picker).
-- Shops store the choice in `onboarding_checklist.uiTheme` (no SQL needed). Wholesalers need `supabase/migrations/20261223000100_wholesaler_ui_theme.sql` (adds `wholesaler.ui_theme`).
-- Preview any design without saving: add `?design=care|clinic|trust|minimal|night` to `/s/[slug]` or `/w/[id]`.
+- Shops store the choice in `onboarding_checklist.uiTheme` (no SQL needed). Wholesalers need `supabase/migrations/20261223000100_wholesaler_ui_theme.sql` (adds `wholesaler.ui_theme`) and `20261223000300_wholesaler_ui_theme_10.sql` (allows the 5 newer designs).
+- Preview any design without saving: add `?design=care|clinic|trust|minimal|night|herbal|pulse|rx|bento|editorial` to `/s/[slug]` or `/w/[id]`.
 - Old Dukaan Yaar theme ids still work (mapped to the closest new design).
 
 ## Main routes
