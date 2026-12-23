@@ -45,7 +45,8 @@ const mukta = Mukta({
 export const metadata: Metadata = {
   title: "मेडिलिस्ट | MediList (medilist.in)",
   description:
-    "मेडिलिस्ट (medilist.in) — पास के मेडिकल स्टोर, क्लिनिक, अस्पताल और एम्बुलेंस खोजें। मेडिकल स्टोर के लिए बिलिंग, स्टॉक, एक्सपायरी और Schedule H1 रजिस्टर।",
+    "मेडिलिस्ट (medilist.in): पास के मेडिकल स्टोर, डॉक्टर, क्लिनिक, अस्पताल और एम्बुलेंस की लिस्टिंग। दवा की उपलब्धता, समय और लाइसेंस देखें, सीधे संपर्क करें। स्टोर के लिए बिलिंग, स्टॉक, एक्सपायरी और Schedule H1 रजिस्टर।",
+  applicationName: "MediList",
   manifest: "/manifest.json",
 };
 

@@ -369,7 +369,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen flex flex-col bg-[#F3F8F9]">
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5">{children}</main>
         <footer className="py-4 text-center text-[11px] text-slate-400">
-          Powered by <Link href="/" className="font-semibold text-slate-500 hover:underline">MediList</Link>
+          Powered by <Link href="/" className="font-semibold text-slate-500 hover:underline" translate="no">MediList</Link>
         </footer>
         <ConsentBanner />
       </div>
@@ -637,8 +637,8 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
               </div>
               <p className="text-slate-300 leading-relaxed">
                 {t(
-                  "पास के मेडिकल स्टोर, क्लिनिक, अस्पताल और एम्बुलेंस, एक जगह। बिना कमीशन सीधे जुड़ें।",
-                  "Nearby medical stores, clinics, hospitals and ambulances in one place. Connect directly with zero commission."
+                  "पास के मेडिकल, डॉक्टर और अस्पताल एक जगह। हम दवा नहीं बेचते, सिर्फ़ सही जानकारी देते हैं और आप सीधे स्टोर या अस्पताल से बात करते हैं।",
+                  "Nearby medical stores, doctors and hospitals in one place. We don't sell medicines: we list them so you can contact the store or hospital directly."
                 )}
               </p>
             </div>
@@ -682,7 +682,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-5 pt-4 border-t border-white/10 text-[13px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
-            <span>© 2026 medilist.in • {t("दवा, डॉक्टर और अस्पताल, आपके पास", "Medicines, doctors and hospitals near you")}</span>
+            <span>© 2026 medilist.in • {t("पास के मेडिकल, डॉक्टर और अस्पताल एक जगह", "Nearby medical stores, doctors and hospitals in one place")}</span>
             <a
               href="https://www.openstreetmap.org/copyright"
               target="_blank"

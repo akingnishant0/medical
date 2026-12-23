@@ -1,4 +1,6 @@
-# Medical — मेडिकल स्टोर, दवा होलसेलर, क्लिनिक, अस्पताल और एम्बुलेंस
+# MediList — मेडिकल स्टोर, दवा होलसेलर, क्लिनिक, अस्पताल और एम्बुलेंस
+
+**MediList** (medilist.in): "पास के मेडिकल, डॉक्टर और अस्पताल एक जगह" / "Nearby medical stores, doctors and hospitals in one place". A listing app: it does not sell medicines; customers see availability, hours and licences and contact the store or hospital directly.
 
 Hindi-first (Devanagari, English toggle), mobile-first app for:
 

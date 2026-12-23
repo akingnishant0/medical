@@ -385,7 +385,7 @@ export default function AdminPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-teal-100 p-4">
         <div>
           <h1 className="text-lg font-bold text-slate-900">
-            {t("मेडिकल — एडमिन और ऑप्स पैनल", "Medical — Admin & Ops")}
+            MediList — {t("एडमिन और ऑप्स पैनल", "Admin & Ops")}
           </h1>
           <p className="text-xs text-slate-500">
             {auth.name} • <span className="uppercase font-semibold text-teal-700">{auth.role}</span>

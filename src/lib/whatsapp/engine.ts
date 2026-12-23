@@ -285,7 +285,7 @@ async function handleShopkeeperMessage(
     }
     cs.step = "awaiting_consent";
     saveStore(state);
-    const msg = `नमस्ते ${shop.ownerName} जी! मैं आपका "मेडिकल" हूँ। क्या आप सहमति देते हैं कि हम WhatsApp से आपका स्टॉक अपडेट लेकर पास के ग्राहकों को उपलब्धता दिखा सकें? (आपका हिसाब-किताब बिल्कुल निजी रहेगा। 'हाँ' लिखकर सहमति दें।)`;
+    const msg = `नमस्ते ${shop.ownerName} जी! मैं MediList का सहायक हूँ। क्या आप सहमति देते हैं कि हम WhatsApp से आपका स्टॉक अपडेट लेकर पास के ग्राहकों को उपलब्धता दिखा सकें? (आपका हिसाब-किताब बिल्कुल निजी रहेगा। 'हाँ' लिखकर सहमति दें।)`;
     await sendWhatsappMessage({ to: shop.phone, body: msg });
     return { reply: msg, intent: "consent_prompt", phone: shop.phone, transcript };
   }

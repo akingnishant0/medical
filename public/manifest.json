@@ -1,11 +1,11 @@
 {
   "name": "मेडिलिस्ट — MediList",
   "short_name": "MediList",
-  "description": "पास के मेडिकल स्टोर, क्लिनिक, अस्पताल और एम्बुलेंस खोजें।",
+  "description": "पास के मेडिकल स्टोर, डॉक्टर, क्लिनिक, अस्पताल और एम्बुलेंस एक जगह। हम दवा नहीं बेचते, सिर्फ़ लिस्टिंग और सीधा संपर्क।",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFFBF5",
-  "theme_color": "#EA580C",
+  "background_color": "#F3F8F9",
+  "theme_color": "#0A5A72",
   "lang": "hi",
   "icons": [
     {
