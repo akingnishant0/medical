@@ -1,20 +1,20 @@
 /** Plain Hindi label and tone for a shop's plan status, shared by the shop dashboard and admin. */
 export type PlanStatusTone = "live" | "waiting" | "action" | "rejected";
 
-export function planStatusInfo(planStatus?: string | null): { labelHi: string; tone: PlanStatusTone } {
+export function planStatusInfo(planStatus?: string | null): { labelHi: string; labelEn: string; tone: PlanStatusTone } {
   switch (planStatus) {
     case "active":
-      return { labelHi: "लाइव", tone: "live" };
+      return { labelHi: "लाइव", labelEn: "Live", tone: "live" };
     case "verified_awaiting_payment":
-      return { labelHi: "जाँच पूरी, ₹99 भुगतान बाकी", tone: "action" };
+      return { labelHi: "जाँच पूरी, ₹99 भुगतान बाकी", labelEn: "Verified, ₹99 payment due", tone: "action" };
     case "payment_submitted":
-      return { labelHi: "भुगतान की जाँच हो रही है", tone: "waiting" };
+      return { labelHi: "भुगतान की जाँच हो रही है", labelEn: "Payment under review", tone: "waiting" };
     case "expired":
-      return { labelHi: "प्लान खत्म, भुगतान बाकी", tone: "action" };
+      return { labelHi: "प्लान खत्म, भुगतान बाकी", labelEn: "Plan expired, payment due", tone: "action" };
     case "rejected":
-      return { labelHi: "जाँच में लौटाई गई", tone: "rejected" };
+      return { labelHi: "जाँच में लौटाई गई", labelEn: "Verification returned", tone: "rejected" };
     default:
-      return { labelHi: "जाँच बाकी", tone: "waiting" };
+      return { labelHi: "जाँच बाकी", labelEn: "Pending verification", tone: "waiting" };
   }
 }
 

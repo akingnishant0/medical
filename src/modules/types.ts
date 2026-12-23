@@ -51,6 +51,7 @@ export interface ModulePanelProps {
 export interface ModuleDefinition {
   id: ModuleId;
   labelHi: string;
+  labelEn?: string;
   icon: LucideIcon;
   Panel: React.ComponentType<ModulePanelProps>;
   featureFlag?: FeatureFlagKey;

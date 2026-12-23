@@ -3,6 +3,7 @@ import { planStatusInfo, PLAN_TONE_CLASS } from "@/lib/plan-status";
 
 import { useState, type ReactNode } from "react";
 import { QrCode, ExternalLink, LogOut, MoreHorizontal, X } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 import type { CategoryConfig, ModuleId } from "@/config/categories";
 import type { ModuleDefinition } from "@/modules";
 
@@ -23,9 +24,9 @@ export interface DashboardShellProps {
   children: ReactNode;
 }
 
-function getStatusPill(planStatus?: string): { label: string; cls: string } {
+function getStatusPill(planStatus?: string, lang: "hi" | "en" = "hi"): { label: string; cls: string } {
   const info = planStatusInfo(planStatus);
-  return { label: info.labelHi, cls: PLAN_TONE_CLASS[info.tone] };
+  return { label: lang === "en" ? info.labelEn : info.labelHi, cls: PLAN_TONE_CLASS[info.tone] };
 }
 
 export function DashboardShell({
@@ -44,9 +45,11 @@ export function DashboardShell({
   toast,
   children,
 }: DashboardShellProps) {
+  const { lang, t } = useI18n();
   const [moreOpen, setMoreOpen] = useState(false);
 
-  const pill = getStatusPill(planStatus);
+  const pill = getStatusPill(planStatus, lang);
+  const modLabel = (m: ModuleDefinition) => (lang === "en" ? m.labelEn || m.labelHi : m.labelHi);
   const aajMod = modules.find((m) => m.id === "aaj") || modules[0];
   const otherMods = modules.filter((m) => m.id !== aajMod?.id);
   const bottomPrimary = otherMods.slice(0, 2);
@@ -90,7 +93,7 @@ export function DashboardShell({
               </span>
             </div>
             <p className="text-sm text-white/90 mt-0.5">
-              {ownerName} • {categoryConfig.dashboard.titleHi}
+              {ownerName} • {lang === "en" ? `${categoryConfig.labelEn} Dashboard` : categoryConfig.dashboard.titleHi}
             </p>
           </div>
 
@@ -108,7 +111,7 @@ export function DashboardShell({
               rel="noreferrer"
               className="min-h-[48px] px-3.5 rounded-xl bg-black/20 hover:bg-black/30 text-white text-sm font-semibold inline-flex items-center gap-1.5"
             >
-              <ExternalLink className="w-4 h-4" /> पेज देखें
+              <ExternalLink className="w-4 h-4" /> {t("पेज देखें", "View Page")}
             </a>
             {headerExtra}
             <button
@@ -116,7 +119,7 @@ export function DashboardShell({
               onClick={onLogout}
               className="min-h-[48px] px-3 rounded-xl bg-black/20 hover:bg-black/30 text-white text-sm font-semibold inline-flex items-center gap-1"
             >
-              <LogOut className="w-4 h-4" /> लॉगआउट
+              <LogOut className="w-4 h-4" /> {t("लॉगआउट", "Logout")}
             </button>
           </div>
         </div>
@@ -146,7 +149,7 @@ export function DashboardShell({
                 }`}
               >
                 <Icon className="w-5 h-5 shrink-0" />
-                <span className="truncate">{mod.labelHi}</span>
+                <span className="truncate">{modLabel(mod)}</span>
               </button>
             );
           })}
@@ -172,7 +175,7 @@ export function DashboardShell({
             className="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-slate-700"
           >
             <aajMod.icon className="w-5 h-5" />
-            <span>{aajMod.labelHi}</span>
+            <span>{modLabel(aajMod)}</span>
           </button>
         )}
 
@@ -193,7 +196,7 @@ export function DashboardShell({
               className="relative min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-slate-700"
             >
               <Icon className="w-5 h-5" />
-              <span className="truncate max-w-full px-1">{mod.labelHi}</span>
+              <span className="truncate max-w-full px-1">{modLabel(mod)}</span>
               {badge > 0 && (
                 <span className="absolute top-1 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">
                   {badge}
@@ -209,7 +212,7 @@ export function DashboardShell({
           className="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-slate-700"
         >
           <MoreHorizontal className="w-5 h-5" />
-          <span>और ({bottomMore.length})</span>
+          <span>{t("और", "More")} ({bottomMore.length})</span>
         </button>
       </nav>
 
@@ -221,7 +224,7 @@ export function DashboardShell({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900">सभी विकल्प</h3>
+              <h3 className="text-base font-bold text-slate-900">{t("सभी विकल्प", "All options")}</h3>
               <button
                 type="button"
                 onClick={() => setMoreOpen(false)}
@@ -250,7 +253,7 @@ export function DashboardShell({
                     className="min-h-[48px] px-3 rounded-2xl border border-slate-200 flex items-center gap-2.5 text-sm font-semibold text-slate-800 text-left"
                   >
                     <Icon className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{mod.labelHi}</span>
+                    <span className="truncate">{modLabel(mod)}</span>
                   </button>
                 );
               })}

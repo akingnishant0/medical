@@ -27,6 +27,7 @@ import {
   ClipboardList,
   Receipt,
 } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 import { getVoiceStt, getVoiceTts } from "@/lib/voice/client";
 import type { WholesaleOrderComparison } from "@/lib/wholesale";
 import type { StockBriefing, ComplianceReminders } from "@/lib/store";
@@ -228,6 +229,7 @@ function ShopNextStepBanner({
 }
 
 export default function ShopkeeperAppPage() {
+  const { lang, t } = useI18n();
   const [checkedAuth, setCheckedAuth] = useState(false);
   const [shop, setShop] = useState<ShopInfo | null>(null);
   const [loadError, setLoadError] = useState("");
@@ -458,12 +460,16 @@ export default function ShopkeeperAppPage() {
     // Every time app opens, give spoken + chat stock briefing (+ 30d expiry / 7d medical reminders)
     if (!briefedOnceRef.current) {
       briefedOnceRef.current = true;
-      const firstName = (d.shop.ownerName || "दोस्त").split(/\s+/)[0];
+      const firstName = (d.shop.ownerName || t("दोस्त", "Friend")).split(/\s+/)[0];
+      const reminderList = d.complianceReminders?.messagesHi;
       const reminderText =
-        d.complianceReminders?.messagesHi?.length > 0
-          ? `\n\n${d.complianceReminders.messagesHi.join("\n")}`
+        reminderList && reminderList.length > 0
+          ? `\n\n${reminderList.join("\n")}`
           : "";
-      const fullOpening = `हाय ${firstName}! क्या हो रहा है? बताइए मैं तुम्हारी क्या मदद कर सकता हूँ — अभी हम स्टॉक बनाएँ या ऑर्डर लगाएँ?\n\n${d.briefing.summaryHi}${reminderText}`;
+      const fullOpening =
+        lang === "en"
+          ? `Hi ${firstName}! How can I help you today — update stock or place a wholesale order?\n\n${d.briefing.summaryEn || d.briefing.summaryHi}${reminderText}`
+          : `हाय ${firstName}! क्या हो रहा है? बताइए मैं तुम्हारी क्या मदद कर सकता हूँ — अभी हम स्टॉक बनाएँ या ऑर्डर लगाएँ?\n\n${d.briefing.summaryHi}${reminderText}`;
       setMessages([
         {
           id: `brief_${Date.now()}`,
@@ -1141,7 +1147,7 @@ export default function ShopkeeperAppPage() {
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="यहाँ लिखकर पूछें या माइक दबाकर बोलें..."
+                placeholder={t("यहाँ लिखकर पूछें या माइक दबाकर बोलें...", "Type your question or tap mic to speak...")}
                 className="flex-1 min-w-0 bg-transparent px-2 py-2 text-sm outline-none text-slate-900 placeholder:text-slate-400"
               />
               <button
@@ -1160,7 +1166,7 @@ export default function ShopkeeperAppPage() {
                 }`}
               >
                 {voiceEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-                <span className="hidden sm:inline">{voiceEnabled ? "आवाज़ चालू" : "आवाज़ बंद"}</span>
+                <span className="hidden sm:inline">{voiceEnabled ? t("आवाज़ चालू", "Voice On") : t("आवाज़ बंद", "Voice Off")}</span>
               </button>
               <button
                 type="submit"
