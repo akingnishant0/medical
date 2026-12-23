@@ -513,7 +513,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
                 className="hidden md:inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl bg-[var(--emerald)] hover:bg-[var(--emerald-dark)] text-[13px] font-bold text-white transition focus-visible:outline-2 focus-visible:outline-[var(--navy)]"
               >
                 <PlusCircle className="w-4 h-4" />
-                <span>{t("दुकान जोड़ें", "Add Shop")}</span>
+                <span>{t("लिस्ट जोड़ें", "Add List")}</span>
               </Link>
             )}
 
