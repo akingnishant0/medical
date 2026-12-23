@@ -68,8 +68,15 @@ export default function HomePage() {
       fetch(`/api/shops${qs}`)
         .then((r) => r.json())
         .catch(() => ({ shops: [] })),
-      fetch("/api/doctors")
-        .then((r) => (r.ok ? r.json() : { doctors: [] }))
+      fetch("/api/features")
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((f: { FEATURE_DOCTOR_DIRECTORY?: boolean }) =>
+          f.FEATURE_DOCTOR_DIRECTORY
+            ? fetch("/api/doctors")
+                .then((r) => (r.ok ? r.json() : { doctors: [] }))
+                .catch(() => ({ doctors: [] }))
+            : { doctors: [] }
+        )
         .catch(() => ({ doctors: [] })),
     ])
       .then(([sData, dData]) => {

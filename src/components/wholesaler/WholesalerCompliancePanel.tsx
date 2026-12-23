@@ -176,7 +176,7 @@ export function WholesalerCompliancePanel({
       >
         <div className="grid sm:grid-cols-2 gap-3">
           {field("licenceHolderName", "लाइसेंस होल्डर का नाम *")}
-          {field("gstin", "GSTIN", { placeholder: "09ABCDE1234F1Z5", mono: true })}
+          {field("gstin", "GSTIN (वैकल्पिक — अभी स्किप कर सकते हैं)", { placeholder: "09ABCDE1234F1Z5", mono: true })}
           {field("drugLicense20b", compliance.medicine ? "ड्रग लाइसेंस Form 20B *" : "ड्रग लाइसेंस Form 20B", { mono: true })}
           {field("drugLicense21b", compliance.medicine ? "ड्रग लाइसेंस Form 21B *" : "ड्रग लाइसेंस Form 21B", { mono: true })}
           {field("drugLicenseValidTill", "लाइसेंस वैध तारीख़ तक", { type: "date" })}
@@ -189,13 +189,21 @@ export function WholesalerCompliancePanel({
           {photoBox("vendor", "विक्रेता (आपकी) फ़ोटो", compliance.vendorPhotoUrl)}
           {photoBox("licence", "ड्रग लाइसेंस की फ़ोटो", compliance.licencePhotoUrl)}
         </div>
-        <button
-          type="submit"
-          disabled={saving}
-          className="min-h-[44px] px-5 rounded-xl bg-[#0A5A72] text-white text-sm font-bold disabled:opacity-60 cursor-pointer"
-        >
-          {saving ? "सेव हो रहा है..." : "सेव करें और जाँच के लिए भेजें"}
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            disabled={saving}
+            className="min-h-[44px] px-5 rounded-xl bg-[#0A5A72] text-white text-sm font-bold disabled:opacity-60 cursor-pointer"
+          >
+            {saving ? "सेव हो रहा है..." : "सेव करें और जाँच के लिए भेजें"}
+          </button>
+          <a
+            href="/wholesaler"
+            className="min-h-[44px] px-4 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold inline-flex items-center"
+          >
+            अभी स्किप करें (बाद में भरें) →
+          </a>
+        </div>
       </form>
     </section>
   );

@@ -91,7 +91,7 @@ function DesktopNav({ auth, isAdminMode }: { auth: AuthStatus; isAdminMode: bool
 
   if (isAdminMode) {
     return (
-      <nav className="hidden md:flex items-center gap-1 bg-[#F3F8F9] border border-[#DDEAEF] rounded-2xl p-1 whitespace-nowrap shrink-0">
+      <nav className="hidden lg:flex items-center gap-1 bg-[#F3F8F9] border border-[#DDEAEF] rounded-2xl p-1 whitespace-nowrap shrink-0">
         <Link
           href="/admin"
           className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-[#0A5A72] text-white shadow-card"
@@ -106,7 +106,7 @@ function DesktopNav({ auth, isAdminMode }: { auth: AuthStatus; isAdminMode: bool
   if (auth.role === "shopkeeper" || auth.role === "wholesaler") {
     const dashHref = auth.role === "shopkeeper" ? "/shopkeeper" : "/wholesaler";
     return (
-      <nav className="hidden md:flex items-center gap-1 bg-[#F3F8F9] border border-[#DDEAEF] rounded-2xl p-1 whitespace-nowrap shrink-0">
+      <nav className="hidden lg:flex items-center gap-1 bg-[#F3F8F9] border border-[#DDEAEF] rounded-2xl p-1 whitespace-nowrap shrink-0">
         <Link
           href={dashHref}
           className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-semibold transition ${
@@ -143,7 +143,7 @@ function DesktopNav({ auth, isAdminMode }: { auth: AuthStatus; isAdminMode: bool
   }
 
   return (
-    <nav className="hidden md:flex items-center gap-1 bg-[#F3F8F9] border border-[#DDEAEF] rounded-2xl p-1">
+    <nav className="hidden lg:flex items-center gap-1 bg-[#F3F8F9] border border-[#DDEAEF] rounded-2xl p-1">
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
         const active = isActive(item.href);
@@ -185,7 +185,7 @@ function MobileBottomNav({
     return (
       <nav
         aria-label={t("मोबाइल नेविगेशन", "Mobile navigation")}
-        className={`md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)]/95 backdrop-blur border-t border-[var(--border)] transition-transform duration-200 ${translateClass}`}
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)]/95 backdrop-blur border-t border-[var(--border)] transition-transform duration-200 ${translateClass}`}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className={`grid ${(auth.role === "shopkeeper" && auth.shopSlug) || (auth.role === "wholesaler" && auth.userId) ? "grid-cols-2" : "grid-cols-1"} min-h-[56px]`}>

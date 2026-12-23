@@ -113,11 +113,17 @@ export default function DoctorsPage() {
 
   if (directoryEnabled === false) {
     return (
-      <div className="max-w-lg mx-auto mt-8 bg-white rounded-3xl border border-slate-200 p-6 text-center space-y-2">
-        <h1 className="text-lg font-bold text-[#0A5A72]">डॉक्टर व क्लिनिक निर्देशिका अभी बंद है</h1>
+      <div className="max-w-lg mx-auto mt-8 bg-white rounded-3xl border border-slate-200 p-6 text-center space-y-3">
+        <h1 className="text-lg font-bold text-[#0A5A72]">{t("डॉक्टर व क्लिनिक निर्देशिका अभी बंद है", "Doctors & Clinics Directory is currently off")}</h1>
         <p className="text-xs text-slate-500">
-          यह सुविधा अभी पायलट में उपलब्ध नहीं है।
+          {t("यह सुविधा अभी पायलट में उपलब्ध नहीं है।", "This feature is not enabled in this pilot yet.")}
         </p>
+        <a
+          href="/"
+          className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl bg-[#0A5A72] text-white text-xs font-bold"
+        >
+          {t("होम पर वापस जाएँ", "Back to Home")}
+        </a>
       </div>
     );
   }
