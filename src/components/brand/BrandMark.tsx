@@ -1,4 +1,4 @@
-/** App mark: a rounded medical cross with a pulse dot. Placeholder brand until a name is chosen. */
+/** MediList app mark: a rounded medical cross with a pulse dot. */
 export function BrandMark({ vendor = false, className = "w-9 h-9 sm:w-10 sm:h-10" }: { vendor?: boolean; className?: string }) {
   return (
     <span

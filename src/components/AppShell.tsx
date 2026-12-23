@@ -369,7 +369,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen flex flex-col bg-[#F3F8F9]">
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5">{children}</main>
         <footer className="py-4 text-center text-[11px] text-slate-400">
-          Powered by <Link href="/" className="font-semibold text-slate-500 hover:underline">Medical</Link>
+          Powered by <Link href="/" className="font-semibold text-slate-500 hover:underline" translate="no">MediList</Link>
         </footer>
         <ConsentBanner />
       </div>
@@ -424,11 +424,11 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
               <div className={`leading-tight ${!isAdminMode && !isVendorMode ? "max-sm:hidden" : ""}`}>
                 <div className="font-bold text-[0.95rem] sm:text-[1.05rem] text-[var(--navy)] tracking-tight whitespace-nowrap">
                   {isAdminMode ? (
-                    t("मेडिकल — एडमिन", "Medical Admin")
+                    <><span translate="no">MediList</span> {t("एडमिन", "Admin")}</>
                   ) : isVendorMode ? (
-                    t("मेडिकल — विक्रेता ऐप", "Medical Vendor")
+                    <><span translate="no">MediList</span> {t("विक्रेता", "Vendor")}</>
                   ) : (
-                    <span translate="no">{lang === "hi" ? "मेडिकल" : "Medical"}</span>
+                    <span translate="no">MediList</span>
                   )}
                 </div>
                 {isAdminMode && (
@@ -600,7 +600,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
         <footer className="bg-[#062F3C] text-slate-300 pb-8 pt-5 mt-6">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="font-bold text-white">
-              {t("मेडिकल — एडमिन और ऑप्स", "Medical — Admin & Ops")}
+              <span translate="no">MediList</span> — {t("एडमिन और ऑप्स", "Admin & Ops")}
             </div>
             <Link href="/privacy" className="hover:text-white">
               {t("DPDP गोपनीयता", "DPDP Privacy")}
@@ -611,7 +611,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
         <footer className="bg-[#062F3C] text-slate-300 pb-20 md:pb-6 pt-5 mt-6">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="font-bold text-white">
-              {t("मेडिकल — विक्रेता ऐप", "Medical — Vendor App")} • {auth.name}
+              <span translate="no">MediList</span> — {t("विक्रेता ऐप", "Vendor App")} • {auth.name}
             </div>
             <div className="flex items-center gap-4">
               <Link href={accountHref} className="hover:text-white">
@@ -633,12 +633,12 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-[13px]">
             <div className="space-y-2">
               <div className="font-bold text-base text-white">
-                <span translate="no">मेडिकल</span> (Medical)
+                <span translate="no">MediList</span> <span className="font-semibold text-slate-300 text-sm">(मेडीलिस्ट)</span>
               </div>
               <p className="text-slate-300 leading-relaxed">
                 {t(
-                  "पास के मेडिकल स्टोर, क्लिनिक, अस्पताल और एम्बुलेंस, एक जगह। बिना कमीशन सीधे जुड़ें।",
-                  "Nearby medical stores, clinics, hospitals and ambulances in one place. Connect directly with zero commission."
+                  "पास के मेडिकल, डॉक्टर और अस्पताल एक जगह। हम दवा नहीं बेचते, सिर्फ़ सही जानकारी देते हैं और आप सीधे स्टोर या अस्पताल से बात करते हैं।",
+                  "Nearby medical stores, doctors and hospitals in one place. We don't sell medicines: we list them so you can contact the store or hospital directly."
                 )}
               </p>
             </div>
@@ -682,7 +682,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-5 pt-4 border-t border-white/10 text-[13px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
-            <span>© 2026 Medical • {t("दवा, डॉक्टर और अस्पताल, आपके पास", "Medicines, doctors and hospitals near you")}</span>
+            <span>© 2026 <span translate="no">MediList</span> • {t("पास के मेडिकल, डॉक्टर और अस्पताल एक जगह", "Nearby medical stores, doctors and hospitals in one place")}</span>
             <a
               href="https://www.openstreetmap.org/copyright"
               target="_blank"

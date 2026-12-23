@@ -1,6 +1,6 @@
 {
-  "name": "मेडिकल — विक्रेता ऐप",
-  "short_name": "मेडिकल विक्रेता",
+  "name": "MediList — विक्रेता ऐप",
+  "short_name": "MediList विक्रेता",
   "description": "मेडिकल स्टोर, दवा होलसेलर, क्लिनिक और अस्पताल के लिए स्टॉक, बिलिंग, अपॉइंटमेंट और लाइसेंस ऐप।",
   "start_url": "/vendor",
   "display": "standalone",

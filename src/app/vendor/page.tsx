@@ -447,7 +447,7 @@ export default function VendorPortalPage() {
     <div className="max-w-lg mx-auto space-y-5">
       <div className="text-center space-y-1">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-bold">
-          <ShieldCheck className="w-3.5 h-3.5" /> मेडिकल — पूरे भारत के लिए (All India)
+          <ShieldCheck className="w-3.5 h-3.5" /> MediList — पूरे भारत के लिए (All India)
         </span>
         <h1 className="text-2xl font-bold text-slate-900">अपना व्यापार जोड़ें (List Your Business)</h1>
       </div>

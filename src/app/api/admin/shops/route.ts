@@ -126,7 +126,7 @@ export async function POST(req: NextRequest) {
     saveStore(state);
   }
 
-  const welcome = `नमस्ते ${shop.ownerName} जी! मैं आपका "मेडिकल" हूँ। क्या आप सहमति देते हैं कि हम WhatsApp से आपका स्टॉक अपडेट लेकर पास के ग्राहकों को उपलब्धता दिखा सकें? ('हाँ' लिखकर सहमति दें।)`;
+  const welcome = `नमस्ते ${shop.ownerName} जी! मैं MediList का सहायक हूँ। क्या आप सहमति देते हैं कि हम WhatsApp से आपका स्टॉक अपडेट लेकर पास के ग्राहकों को उपलब्धता दिखा सकें? ('हाँ' लिखकर सहमति दें।)`;
   await sendWhatsappMessage({ to: shop.phone, body: welcome });
 
   return NextResponse.json({ ok: true, shop, welcomeSent: true });

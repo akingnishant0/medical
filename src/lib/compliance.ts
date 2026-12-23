@@ -48,7 +48,7 @@ export function buildUpiPaymentLink(params: { shopId: string; amount?: number; u
   if (!upiId) return null;
   const amount = params.amount ?? SUBSCRIPTION_CONFIG.monthlyFeeInr;
   const tn = `MedicalApp-${params.shopId}`;
-  return `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent("Medical")}&am=${encodeURIComponent(String(amount))}&cu=INR&tn=${encodeURIComponent(tn)}`;
+  return `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent("MediList")}&am=${encodeURIComponent(String(amount))}&cu=INR&tn=${encodeURIComponent(tn)}`;
 }
 
 export const COMPLIANCE_RULES = {
