@@ -1,4 +1,6 @@
 -- Performance indexes for high-traffic foreign keys and query filters
+-- (Excludes indexes already covered by earlier migrations:
+--  idx_customer_list_shop, idx_customer_list_buyer, idx_prescription_shop, idx_h1_register_shop)
 CREATE INDEX IF NOT EXISTS bill_shop_created_idx ON public.bill (shop_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS bill_line_bill_idx ON public.bill_line (bill_id);
 CREATE INDEX IF NOT EXISTS wholesale_order_shop_idx ON public.wholesale_order (shop_id, created_at DESC);
@@ -9,12 +11,8 @@ CREATE INDEX IF NOT EXISTS coupon_claim_coupon_idx ON public.coupon_claim (coupo
 CREATE INDEX IF NOT EXISTS coupon_claim_buyer_idx ON public.coupon_claim (buyer_id);
 CREATE INDEX IF NOT EXISTS coupon_redemption_shop_idx ON public.coupon_redemption (shop_id);
 CREATE INDEX IF NOT EXISTS coupon_redemption_coupon_idx ON public.coupon_redemption (coupon_id);
-CREATE INDEX IF NOT EXISTS customer_list_order_shop_idx ON public.customer_list_order (shop_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS customer_list_order_buyer_idx ON public.customer_list_order (buyer_id);
 CREATE INDEX IF NOT EXISTS payment_submission_shop_idx ON public.payment_submission (shop_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS catalog_submission_shop_idx ON public.catalog_submission (shop_id);
-CREATE INDEX IF NOT EXISTS prescription_upload_shop_idx ON public.prescription_upload (shop_id);
 CREATE INDEX IF NOT EXISTS prescription_upload_buyer_idx ON public.prescription_upload (buyer_id);
-CREATE INDEX IF NOT EXISTS schedule_h1_register_shop_idx ON public.schedule_h1_register (shop_id);
 CREATE INDEX IF NOT EXISTS schedule_h1_register_bill_idx ON public.schedule_h1_register (bill_id);
 CREATE INDEX IF NOT EXISTS webhook_delivery_webhook_idx ON public.webhook_delivery (webhook_id, created_at DESC);
