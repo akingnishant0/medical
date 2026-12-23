@@ -37,7 +37,7 @@ export function AnalyticsScripts() {
             strategy="afterInteractive"
           />
           <Script id="ga4-init" strategy="afterInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied'});gtag('config','${GA_ID}',{anonymize_ip:true});`}
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied'});gtag('config','${GA_ID}',{anonymize_ip:true${GTM_ID ? ",send_page_view:false" : ""}});`}
           </Script>
         </>
       )}

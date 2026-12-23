@@ -13,6 +13,7 @@ import { GET as supportGet, POST as supportPost, PATCH as supportPatch } from ".
 import robots from "../src/app/robots";
 import sitemap from "../src/app/sitemap";
 import { buildBreadcrumbSchema, buildOrganizationSchema, buildWebSiteSchema } from "../src/lib/seo/schema";
+import { resetAnalyticsDedupe, sanitizeAnalyticsParams, trackEvent } from "../src/lib/analytics";
 
 describe("Security Hardening, Support & SEO", () => {
   beforeEach(() => {
@@ -151,5 +152,53 @@ describe("Security Hardening, Support & SEO", () => {
     assert.equal(web["@type"], "WebSite");
     const bc = buildBreadcrumbSchema([{ name: "Home", url: "/" }]);
     assert.equal(bc["@type"], "BreadcrumbList");
+  });
+
+  it("enforces analytics consent, deduplicates rapid identical events, and strips PII/medical fields", () => {
+    const clean = sanitizeAnalyticsParams({
+      category: "medical",
+      radius_km: "10",
+      result_count: 5,
+      // PII & medical fields that must never be forwarded
+      phone: "9876543210",
+      email: "patient@example.com",
+      rawList: "Paracetamol 500mg",
+      medicine: "Azithromycin",
+      lat: 28.58,
+      lng: 78.57,
+    } as Record<string, string | number | boolean>);
+    assert.deepEqual(clean, { category: "medical", radius_km: "10", result_count: 5 });
+
+    const origWindow = (globalThis as { window?: unknown }).window;
+    const calls: unknown[] = [];
+    let consented = false;
+    (globalThis as { window?: unknown }).window = {
+      localStorage: {
+        getItem: (k: string) => (k === "medical_app_consent_at" && consented ? "2026-12-23T00:00:00Z" : null),
+      },
+      gtag: (...args: unknown[]) => calls.push(args),
+    };
+    try {
+      resetAnalyticsDedupe();
+      // Before consent: must NOT fire
+      assert.equal(trackEvent("search_performed", { radius_km: "10", result_count: 3 }), false);
+      assert.equal(calls.length, 0);
+
+      // After consent: fires once, rapid duplicate is suppressed
+      consented = true;
+      assert.equal(trackEvent("search_performed", { radius_km: "10", result_count: 3 }), true);
+      assert.equal(trackEvent("search_performed", { radius_km: "10", result_count: 3 }), false);
+      assert.equal(calls.length, 1);
+
+      // Distinct params still fire
+      assert.equal(trackEvent("search_performed", { radius_km: "25", result_count: 7 }), true);
+      assert.equal(calls.length, 2);
+    } finally {
+      if (origWindow === undefined) {
+        delete (globalThis as { window?: unknown }).window;
+      } else {
+        (globalThis as { window?: unknown }).window = origWindow;
+      }
+    }
   });
 });
