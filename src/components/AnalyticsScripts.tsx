@@ -15,14 +15,25 @@ export function AnalyticsScripts() {
   const [consented, setConsented] = useState(false);
 
   useEffect(() => {
-    const sync = () => setConsented(hasAnalyticsConsent());
+    const sync = () => {
+      const ok = hasAnalyticsConsent();
+      setConsented(ok);
+      if (!ok) {
+        const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+        if (typeof w.gtag === "function") {
+          w.gtag("consent", "update", { analytics_storage: "denied", ad_storage: "denied" });
+        }
+      }
+    };
     const id = window.requestAnimationFrame(sync);
     window.addEventListener("storage", sync);
     window.addEventListener("dy-consent-granted", sync);
+    window.addEventListener("dy-consent-revoked", sync);
     return () => {
       window.cancelAnimationFrame(id);
       window.removeEventListener("storage", sync);
       window.removeEventListener("dy-consent-granted", sync);
+      window.removeEventListener("dy-consent-revoked", sync);
     };
   }, []);
 

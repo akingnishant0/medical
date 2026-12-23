@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {
-  checkRateLimit,
+  checkRateLimitDistributed,
+  RATE_LIMIT_POLICIES,
+  normalizeClientIp,
   normalizePhone,
   sanitizeText,
   verifySessionToken,
@@ -68,8 +70,12 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for") || "local";
-  const rl = checkRateLimit(`support:${ip}`, 20, 60_000);
+  const ip = normalizeClientIp(req.headers);
+  const rl = await checkRateLimitDistributed(
+    `support:${ip}`,
+    RATE_LIMIT_POLICIES.support.limit,
+    RATE_LIMIT_POLICIES.support.windowMs
+  );
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "बहुत ज़्यादा अनुरोध — कृपया थोड़ी देर बाद कोशिश करें।" },
