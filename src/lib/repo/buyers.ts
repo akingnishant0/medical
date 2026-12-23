@@ -377,6 +377,27 @@ export async function listServiceRequestsRepo(): Promise<ServiceRequestRecord[]>
   return (getStore().serviceRequests || []).slice(-50).reverse();
 }
 
+export async function updateServiceRequestStatusRepo(
+  id: string,
+  status: ServiceRequestRecord["status"]
+): Promise<boolean> {
+  if (getDataBackend() === "supabase") {
+    const db = getDb();
+    const updated = await db
+      .update(serviceRequest)
+      .set({ status })
+      .where(eq(serviceRequest.id, id))
+      .returning({ id: serviceRequest.id });
+    return updated.length > 0;
+  }
+  const state = getStore();
+  const row = (state.serviceRequests || []).find((r) => r.id === id);
+  if (!row) return false;
+  row.status = status;
+  saveStore(state);
+  return true;
+}
+
 export async function deleteBuyerDataDpdp(identifier: string): Promise<void> {
   const norm = normalizePhone(identifier);
   if (getDataBackend() === "supabase") {

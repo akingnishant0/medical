@@ -203,6 +203,18 @@ export default function AdminPage() {
     trashWholesalers?: Array<{ id: string; name: string; phone: string; area: string; categories: string[]; deletedAt: string; purgeAfter: string; daysLeft: number }>;
   } | null>(null);
   const [notice, setNotice] = useState("");
+  const [supportTickets, setSupportTickets] = useState<
+    Array<{
+      id: string;
+      name: string;
+      phone: string;
+      role: string;
+      topic: string;
+      message: string;
+      status: string;
+      createdAt: string;
+    }>
+  >([]);
 
   // Forms
   const [csvText, setCsvText] = useState("");
@@ -239,14 +251,19 @@ export default function AdminPage() {
   });
 
   const loadAll = useCallback(async () => {
-    const [ovRes, catRes, docRes, qRes, otpRes, auditRes] = await Promise.all([
+    const [ovRes, catRes, docRes, qRes, otpRes, auditRes, supRes] = await Promise.all([
       fetch("/api/admin/overview", { cache: "no-store" }),
       fetch("/api/admin/catalog", { cache: "no-store" }),
       fetch("/api/admin/documents", { cache: "no-store" }),
       fetch("/api/admin/queues", { cache: "no-store" }),
       fetch("/api/admin/otp-test", { cache: "no-store" }),
       fetch("/api/admin/audit-logs", { cache: "no-store" }),
+      fetch("/api/support", { cache: "no-store" }),
     ]);
+    if (supRes.ok) {
+      const sp = (await supRes.json()) as { tickets?: typeof supportTickets };
+      setSupportTickets(sp.tickets || []);
+    }
     if (otpRes.ok) {
       setOtpTestState((await otpRes.json()) as typeof otpTestState);
     } else {
@@ -1303,6 +1320,62 @@ export default function AdminPage() {
                   </button>
                 </div>
               ))
+            )}
+          </div>
+
+          <div className="bg-white rounded-2xl border border-sky-200 p-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-bold text-sm text-[#0A5A72]">
+                🛟 सहायता / सपोर्ट टिकट ({supportTickets.length})
+              </h2>
+              <span className="text-[11px] text-slate-500">/support फॉर्म से आए अनुरोध</span>
+            </div>
+            {supportTickets.length === 0 ? (
+              <p className="text-xs text-slate-500">अभी कोई सपोर्ट टिकट नहीं आया है।</p>
+            ) : (
+              <div className="space-y-2">
+                {supportTickets.map((tk) => (
+                  <div key={tk.id} className="p-3 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-wrap items-start justify-between gap-3 text-xs">
+                    <div className="space-y-1 min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-slate-900">{tk.name}</span>
+                        <a href={`tel:${tk.phone}`} className="font-mono text-[#0A5A72] underline">{tk.phone}</a>
+                        <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">{tk.role}</span>
+                        <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-semibold">{tk.topic}</span>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          tk.status === "completed" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                        }`}>
+                          {tk.status === "completed" ? "हल हो गया" : "लंबित"}
+                        </span>
+                      </div>
+                      <p className="text-slate-700 whitespace-pre-wrap">{tk.message}</p>
+                      <p className="text-[10px] text-slate-400">{tk.createdAt.slice(0, 16).replace("T", " ")}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const nextStatus = tk.status === "completed" ? "requested" : "completed";
+                        const r = await fetch("/api/support", {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ id: tk.id, status: nextStatus }),
+                        }).catch(() => null);
+                        if (r && r.ok) {
+                          flash(nextStatus === "completed" ? "टिकट हल चिह्नित किया गया।" : "टिकट फिर से खोला गया।");
+                          await loadAll();
+                        }
+                      }}
+                      className={`px-3 py-1.5 rounded-lg font-bold cursor-pointer shrink-0 ${
+                        tk.status === "completed"
+                          ? "bg-slate-200 text-slate-800"
+                          : "bg-emerald-700 text-white"
+                      }`}
+                    >
+                      {tk.status === "completed" ? "पुनः खोलें" : "✅ हल हो गया"}
+                    </button>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
 
