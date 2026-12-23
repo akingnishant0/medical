@@ -421,7 +421,7 @@ function PublicShopInner() {
       onClick={() => setLang(lang === "hi" ? "en" : "hi")}
       className={cx(
         "shrink-0 px-3 py-1.5 text-xs font-bold cursor-pointer",
-        theme.hero === "care" || theme.hero === "clinic" || theme.hero === "trust"
+        theme.hero === "care" || theme.hero === "clinic" || theme.hero === "trust" || theme.hero === "pulse"
           ? "rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25"
           : cx(theme.btnRadiusCls === "rounded-none" ? "rounded-full" : theme.btnRadiusCls, theme.secondaryBtnCls)
       )}

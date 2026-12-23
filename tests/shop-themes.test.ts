@@ -8,19 +8,19 @@ import {
   getShopTheme,
 } from "../src/lib/shop-themes";
 
-test("there are exactly 5 templates and each has its own layout", () => {
-  assert.equal(SHOP_THEMES.length, 5);
+test("there are exactly 10 templates and each has its own layout", () => {
+  assert.equal(SHOP_THEMES.length, 10);
   assert.deepEqual(SHOP_THEMES.map((t) => t.id), [...SHOP_THEME_IDS]);
-  assert.equal(new Set(SHOP_THEMES.map((t) => t.hero)).size, 5);
-  assert.equal(new Set(SHOP_THEMES.map((t) => t.catalog)).size, 5);
+  assert.equal(new Set(SHOP_THEMES.map((t) => t.hero)).size, 10);
+  assert.equal(new Set(SHOP_THEMES.map((t) => t.catalog)).size, 10);
   assert.equal(new Set(SHOP_THEMES.map((t) => t.fontHeading)).size >= 3, true);
 });
 
-test("every category gets all 5 templates with its best fit first", () => {
+test("every category gets all 10 templates with its best fit first", () => {
   for (const cat of ["Medical", "medical", "health", "ambulance", "wholesaler", "other", null]) {
     const list = getTemplatesForCategory(cat);
-    assert.equal(list.length, 5);
-    assert.equal(new Set(list.map((t) => t.id)).size, 5);
+    assert.equal(list.length, 10);
+    assert.equal(new Set(list.map((t) => t.id)).size, 10);
   }
   assert.equal(getTemplatesForCategory("medical")[0].id, "care");
   assert.equal(getTemplatesForCategory("health")[0].id, "clinic");
@@ -35,6 +35,8 @@ test("old Dukaan Yaar theme ids still open a valid template", () => {
   assert.equal(normalizeTemplateId("dark", "medical"), "night");
   assert.equal(normalizeTemplateId("kirana", "medical"), "minimal");
   assert.equal(normalizeTemplateId("trust", "medical"), "trust");
+  assert.equal(normalizeTemplateId("editorial", "health"), "editorial");
+  assert.equal(normalizeTemplateId("rx", "medical"), "rx");
   assert.equal(normalizeTemplateId(undefined, "health"), "clinic");
   assert.equal(normalizeTemplateId("nonsense", "medical"), "care");
   assert.equal(getShopTheme(null, "ambulance").id, "night");
@@ -59,4 +61,10 @@ test("public profile never carries the OPD queue or other patient data", async (
     assert.equal(pub.beds, 10);
     assert.equal("opdQueue" in stripPrivateFields(cat, raw), false, cat);
   }
+});
+
+test("the wholesaler SQL allows every template id", async () => {
+  const { readFileSync } = await import("node:fs");
+  const sql = readFileSync(new URL("../supabase/migrations/20261223000300_wholesaler_ui_theme_10.sql", import.meta.url), "utf8");
+  for (const id of SHOP_THEME_IDS) assert.match(sql, new RegExp(`'${id}'`));
 });

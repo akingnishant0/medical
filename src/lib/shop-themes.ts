@@ -1,21 +1,32 @@
 import { getBusinessProfile } from "@/config/business-profiles";
 
 /**
- * The 5 public page templates for medical stores, wholesalers, hospitals, clinics, labs and ambulances.
+ * The 10 public page templates for medical stores, wholesalers, hospitals, clinics, labs and ambulances.
  * Each template changes the layout (hero, catalog and section order), colours and typography,
  * not only the colour. Licence / verification info is shown on every template.
  *
  * Shops keep their choice in `onboardingChecklist.uiTheme` (JSON, no migration needed).
  * Wholesalers keep it in `wholesaler.ui_theme` (see supabase/migrations/20261223000100_wholesaler_ui_theme.sql).
  */
-export const SHOP_THEME_IDS = ["care", "clinic", "trust", "minimal", "night"] as const;
+export const SHOP_THEME_IDS = [
+  "care",
+  "clinic",
+  "trust",
+  "minimal",
+  "night",
+  "herbal",
+  "pulse",
+  "rx",
+  "bento",
+  "editorial",
+] as const;
 
 export type ShopUiTheme = (typeof SHOP_THEME_IDS)[number];
 
 /** Hero layout. One distinct layout per template. */
-export type HeroLayout = "care" | "clinic" | "trust" | "minimal" | "night";
+export type HeroLayout = ShopUiTheme;
 /** How medicines / services are listed. */
-export type CatalogLayout = "grid" | "rows" | "cards" | "list" | "tiles";
+export type CatalogLayout = "grid" | "rows" | "cards" | "list" | "tiles" | "shelf" | "carousel" | "rx" | "bento" | "columns";
 
 export interface ShopThemeDef {
   id: ShopUiTheme;
@@ -227,6 +238,171 @@ export const SHOP_THEMES: ShopThemeDef[] = [
     radiusCls: "rounded-2xl",
     btnRadiusCls: "rounded-xl",
   },
+  {
+    id: "herbal",
+    labelHi: "6. आयुर्वेद हर्बल",
+    labelEn: "6. Herbal Leaf",
+    descHi: "मंदिर के द्वार जैसा गोल मेहराब, पत्तियों की सजावट, दवाएँ लकड़ी की शेल्फ़ पर",
+    descEn: "Arched doorway header with leaf ornaments, medicines on wooden shelves",
+    bestForHi: "आयुर्वेदिक / जनरल स्टोर / वेलनेस",
+    swatches: ["#3F6B3A", "#C2703D", "#F6F1E4"],
+    dark: false,
+    hero: "herbal",
+    catalog: "shelf",
+    trustFirst: false,
+    fontHeading: "font-care",
+    pageCls: "bg-[#F6F1E4] rounded-[2rem] p-2 sm:p-4",
+    cardCls: "bg-[#FFFCF3] border border-[#E4D9BE] shadow-[0_1px_2px_rgb(63_107_58/0.06),0_10px_24px_-14px_rgb(63_107_58/0.3)]",
+    tileCls: "bg-[#F6F1E4] border border-[#E4D9BE]",
+    titleCls: "text-[#24402A]",
+    mutedCls: "text-[#7A6F55]",
+    bodyCls: "text-[#3B4A35]",
+    accentBtnCls: "bg-[#3F6B3A] hover:bg-[#2F5530] text-[#FFF8E6]",
+    secondaryBtnCls: "bg-[#FFFCF3] hover:bg-[#F1E8D2] text-[#24402A] border border-[#D9CBA6]",
+    accentTextCls: "text-[#A85A2C]",
+    chipCls: "bg-[#E8EFD9] text-[#3F6B3A]",
+    chipActiveCls: "bg-[#3F6B3A] text-[#FFF8E6]",
+    chipIdleCls: "bg-[#FFFCF3] text-[#3F6B3A] border border-[#D9CBA6]",
+    inputCls: "bg-[#FFFCF3] border border-[#D9CBA6] text-[#24402A] placeholder:text-[#A3977A]",
+    dividerCls: "border-[#E4D9BE]",
+    barCls: "bg-[#FFFCF3] border-t border-[#E4D9BE]",
+    barPrimaryCls: "bg-[#3F6B3A] text-[#FFF8E6]",
+    barSecondaryCls: "bg-[#F1E8D2] text-[#24402A]",
+    radiusCls: "rounded-[1.5rem]",
+    btnRadiusCls: "rounded-full",
+  },
+  {
+    id: "pulse",
+    labelHi: "7. पल्स ग्रेडिएंट",
+    labelEn: "7. Pulse Gradient",
+    descHi: "चमकीला नीला-बैंगनी ग्रेडिएंट, काँच जैसे कार्ड, दवाएँ खिसकाने वाली पट्टी में",
+    descEn: "Bright indigo-cyan gradient, glass cards, swipeable medicine strip",
+    bestForHi: "मॉडर्न फ़ार्मेसी / डायग्नोस्टिक लैब",
+    swatches: ["#4F46E5", "#06B6D4", "#EEF2FF"],
+    dark: false,
+    hero: "pulse",
+    catalog: "carousel",
+    trustFirst: false,
+    fontHeading: "font-sans",
+    pageCls: "bg-gradient-to-b from-indigo-50 via-white to-cyan-50 rounded-[2rem] p-2 sm:p-4",
+    cardCls: "bg-white/80 backdrop-blur border border-indigo-100 shadow-[0_10px_30px_-18px_rgb(79_70_229/0.45)]",
+    tileCls: "bg-indigo-50/60 border border-indigo-100",
+    titleCls: "text-indigo-950",
+    mutedCls: "text-slate-500",
+    bodyCls: "text-slate-700",
+    accentBtnCls: "bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-700 hover:to-cyan-600 text-white",
+    secondaryBtnCls: "bg-white hover:bg-indigo-50 text-indigo-900 border border-indigo-200",
+    accentTextCls: "text-indigo-600",
+    chipCls: "bg-cyan-100 text-cyan-800",
+    chipActiveCls: "bg-indigo-600 text-white",
+    chipIdleCls: "bg-white text-indigo-900 border border-indigo-100",
+    inputCls: "bg-white border border-indigo-100 text-slate-900 placeholder:text-slate-400",
+    dividerCls: "border-indigo-100",
+    barCls: "bg-white/95 backdrop-blur border-t border-indigo-100",
+    barPrimaryCls: "bg-gradient-to-r from-indigo-600 to-cyan-500 text-white",
+    barSecondaryCls: "bg-indigo-50 text-indigo-900",
+    radiusCls: "rounded-[1.75rem]",
+    btnRadiusCls: "rounded-2xl",
+  },
+  {
+    id: "rx",
+    labelHi: "8. Rx पर्ची",
+    labelEn: "8. Rx Prescription",
+    descHi: "डॉक्टर की पर्ची जैसा लेटरहेड, ℞ निशान, लाइन वाला कागज़ और नंबर वाली दवा लिस्ट",
+    descEn: "Prescription-pad letterhead with the Rx mark, ruled paper and a numbered list",
+    bestForHi: "डॉक्टर क्लिनिक / पुरानी भरोसेमंद फ़ार्मेसी",
+    swatches: ["#1E3A8A", "#B91C1C", "#FFFDF8"],
+    dark: false,
+    hero: "rx",
+    catalog: "rx",
+    trustFirst: false,
+    fontHeading: "font-trust",
+    pageCls: "bg-[#FFFDF8] rounded-lg p-2 sm:p-5 border border-[#E9E2D0] bg-[repeating-linear-gradient(180deg,transparent_0,transparent_31px,rgb(30_58_138/0.06)_31px,rgb(30_58_138/0.06)_32px)]",
+    cardCls: "bg-[#FFFDF8] border border-[#D9D2BF] shadow-none",
+    tileCls: "bg-white border border-dashed border-[#C9C1AA]",
+    titleCls: "text-[#1E3A8A]",
+    mutedCls: "text-[#6B6656]",
+    bodyCls: "text-[#273457]",
+    accentBtnCls: "bg-[#1E3A8A] hover:bg-[#172E6E] text-white",
+    secondaryBtnCls: "bg-white hover:bg-[#F3EFE3] text-[#1E3A8A] border border-[#1E3A8A]/40",
+    accentTextCls: "text-[#B91C1C]",
+    chipCls: "bg-[#FDECEC] text-[#B91C1C]",
+    chipActiveCls: "bg-[#1E3A8A] text-white",
+    chipIdleCls: "bg-white text-[#1E3A8A] border border-[#1E3A8A]/30",
+    inputCls: "bg-white border-b-2 border-[#1E3A8A]/30 rounded-none! text-[#1E3A8A] placeholder:text-[#8B93B0]",
+    dividerCls: "border-[#D9D2BF]",
+    barCls: "bg-[#FFFDF8] border-t-2 border-[#1E3A8A]",
+    barPrimaryCls: "bg-[#1E3A8A] text-white",
+    barSecondaryCls: "bg-white text-[#1E3A8A] border border-[#1E3A8A]/40",
+    radiusCls: "rounded-md",
+    btnRadiusCls: "rounded-md",
+  },
+  {
+    id: "bento",
+    labelHi: "9. बेंटो ग्रिड",
+    labelEn: "9. Bento Grid",
+    descHi: "रंगीन टाइलों वाला ग्रिड: नाम, समय, कॉल, रेटिंग सब अलग खानों में",
+    descEn: "Colourful tile grid: name, hours, call and rating each in their own box",
+    bestForHi: "मल्टी-स्पेशियलिटी अस्पताल / बड़ा स्टोर",
+    swatches: ["#4338CA", "#FDBA74", "#F5F3FF"],
+    dark: false,
+    hero: "bento",
+    catalog: "bento",
+    trustFirst: false,
+    fontHeading: "font-minimal",
+    pageCls: "bg-[#F5F3FF] rounded-[1.75rem] p-2 sm:p-4",
+    cardCls: "bg-white border border-violet-100 shadow-card",
+    tileCls: "bg-violet-50 border border-violet-100",
+    titleCls: "text-[#1E1B4B]",
+    mutedCls: "text-slate-500",
+    bodyCls: "text-slate-700",
+    accentBtnCls: "bg-[#4338CA] hover:bg-[#3730A3] text-white",
+    secondaryBtnCls: "bg-white hover:bg-violet-50 text-[#1E1B4B] border border-violet-200",
+    accentTextCls: "text-[#4338CA]",
+    chipCls: "bg-orange-100 text-orange-800",
+    chipActiveCls: "bg-[#1E1B4B] text-white",
+    chipIdleCls: "bg-white text-[#1E1B4B] border border-violet-200",
+    inputCls: "bg-white border border-violet-200 text-slate-900 placeholder:text-slate-400",
+    dividerCls: "border-violet-100",
+    barCls: "bg-white border-t border-violet-100",
+    barPrimaryCls: "bg-[#4338CA] text-white",
+    barSecondaryCls: "bg-orange-100 text-orange-900",
+    radiusCls: "rounded-3xl",
+    btnRadiusCls: "rounded-2xl",
+  },
+  {
+    id: "editorial",
+    labelHi: "10. मैगज़ीन कवर",
+    labelEn: "10. Magazine Cover",
+    descHi: "पत्रिका के कवर जैसा बड़ा नाम, ऊपर अंक-पट्टी, दो कॉलम में नंबर वाली लिस्ट",
+    descEn: "Magazine-cover headline, issue strip on top and a two-column numbered list",
+    bestForHi: "बड़ा अस्पताल / ब्रांडेड चेन",
+    swatches: ["#134E4A", "#F97366", "#FAF7F2"],
+    dark: false,
+    hero: "editorial",
+    catalog: "columns",
+    trustFirst: true,
+    fontHeading: "font-trust",
+    pageCls: "bg-[#FAF7F2] rounded-xl p-2 sm:p-5",
+    cardCls: "bg-[#FAF7F2] border-t-4 border-[#134E4A] shadow-none rounded-none!",
+    tileCls: "bg-white border border-[#E7E0D4]",
+    titleCls: "text-[#134E4A]",
+    mutedCls: "text-[#6B6259]",
+    bodyCls: "text-[#2B2A28]",
+    accentBtnCls: "bg-[#F97366] hover:bg-[#EF5A4C] text-white",
+    secondaryBtnCls: "bg-transparent hover:bg-[#EFE8DD] text-[#134E4A] border-2 border-[#134E4A]",
+    accentTextCls: "text-[#D94F42]",
+    chipCls: "bg-[#FDE3DF] text-[#B23C30]",
+    chipActiveCls: "bg-[#134E4A] text-[#FAF7F2]",
+    chipIdleCls: "bg-transparent text-[#134E4A] border border-[#134E4A]/40",
+    inputCls: "bg-white border-2 border-[#134E4A] text-[#134E4A] placeholder:text-[#8A8178]",
+    dividerCls: "border-[#E7E0D4]",
+    barCls: "bg-[#134E4A] border-t border-[#0E3B38]",
+    barPrimaryCls: "bg-[#F97366] text-white",
+    barSecondaryCls: "bg-white/10 text-[#FAF7F2]",
+    radiusCls: "rounded-none",
+    btnRadiusCls: "rounded-none",
+  },
 ];
 
 /** Older theme ids (from Dukaan Yaar) mapped to the new medical templates. */
@@ -271,7 +447,7 @@ export function getShopTheme(raw: string | null | undefined, category?: string |
 }
 
 /**
- * All 5 templates for every medical category, with the category's best fit first.
+ * All templates for every medical category, with the category's best fit first.
  * (Kept under the old name so existing callers keep working.)
  */
 export function getTemplatesForCategory(category: string | null | undefined): ShopThemeDef[] {

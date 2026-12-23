@@ -229,7 +229,7 @@ export async function POST(req: NextRequest) {
     const saved = await updateWholesalerUiThemeRepo(auth.wholesaler.id, parsed.data.uiTheme);
     if (!saved) {
       return NextResponse.json(
-        { error: "डिज़ाइन अभी सेव नहीं हो सकता। Supabase में wholesaler_ui_theme वाली SQL फ़ाइल चलानी है।" },
+        { error: "डिज़ाइन अभी सेव नहीं हो सकता। Supabase में wholesaler_ui_theme_10 वाली SQL फ़ाइल चलानी है।" },
         { status: 503 }
       );
     }

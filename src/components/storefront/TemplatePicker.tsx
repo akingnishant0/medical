@@ -106,6 +106,107 @@ export function TemplateThumb({ theme }: { theme: ShopThemeDef }) {
           </div>
         </div>
       );
+    case "herbal":
+      return (
+        <div className="h-full bg-[#F6F1E4] p-1.5 flex flex-col gap-1">
+          <div className="rounded-t-full rounded-b-lg bg-gradient-to-b from-[#3F6B3A] to-[#24402A] pt-4 pb-2 flex flex-col items-center gap-1">
+            <span className="w-4 h-4 rounded-full bg-[#E8EFD9]" />
+            <Bar cls="h-1.5 w-12 bg-[#FFF8E6]" />
+            <span className="h-2.5 w-8 rounded-full bg-[#C2703D]" />
+          </div>
+          <div className="grid grid-cols-3 gap-1">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="h-3 rounded bg-[#FFFCF3] border border-[#E4D9BE]" />
+            ))}
+          </div>
+          {[0, 1].map((r) => (
+            <div key={r} className="relative pb-1">
+              <div className="grid grid-cols-2 gap-1 px-0.5">
+                <span className="h-5 rounded-t bg-[#FFFCF3] border border-[#E4D9BE]" />
+                <span className="h-5 rounded-t bg-[#FFFCF3] border border-[#E4D9BE]" />
+              </div>
+              <span className="absolute inset-x-0 bottom-0 h-1 rounded bg-[#8C6239]" />
+            </div>
+          ))}
+        </div>
+      );
+    case "pulse":
+      return (
+        <div className="h-full bg-indigo-50 p-1.5 flex flex-col gap-1">
+          <div className="rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 p-1.5">
+            <div className="rounded-lg bg-white/20 border border-white/40 p-1 space-y-1">
+              <Bar cls="h-1.5 w-12 bg-white" />
+              <div className="grid grid-cols-2 gap-0.5">
+                <span className="h-2 rounded bg-white" />
+                <span className="h-2 rounded bg-white/30" />
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-around">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="w-5 h-5 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-400" />
+            ))}
+          </div>
+          <div className="flex gap-1 flex-1 overflow-hidden">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="w-9 shrink-0 rounded-lg bg-white border border-indigo-100 overflow-hidden">
+                <span className={cx("block h-5", i % 2 ? "bg-cyan-400" : "bg-indigo-500")} />
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    case "rx":
+      return (
+        <div className="h-full bg-[#FFFDF8] p-2 flex flex-col gap-1 bg-[repeating-linear-gradient(180deg,transparent_0,transparent_7px,rgb(30_58_138/0.08)_7px,rgb(30_58_138/0.08)_8px)]">
+          <div className="flex items-start gap-1">
+            <span className="text-lg leading-none font-bold text-[#B91C1C]">℞</span>
+            <Bar cls="h-2 w-14 bg-[#1E3A8A] mt-1" />
+          </div>
+          <span className="block border-t-2 border-b border-[#1E3A8A] h-1" />
+          <Bar cls="h-1 w-16 bg-slate-300" />
+          <div className="space-y-1.5 mt-1">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex items-center gap-1 border-b border-dashed border-[#C9C1AA] pb-0.5">
+                <span className="text-[8px] font-bold text-[#B91C1C]">{i}.</span>
+                <Bar cls="h-1 flex-1 bg-[#1E3A8A]/60" />
+              </div>
+            ))}
+          </div>
+          <span className="self-end mt-auto -rotate-6 border border-[#B91C1C] rounded px-1 text-[7px] font-black text-[#B91C1C]">✓</span>
+        </div>
+      );
+    case "bento":
+      return (
+        <div className="h-full bg-[#F5F3FF] p-1.5 grid grid-cols-2 gap-1 auto-rows-fr">
+          <span className="col-span-2 row-span-2 rounded-xl bg-[#4338CA]" />
+          <span className="rounded-xl bg-emerald-200" />
+          <span className="rounded-xl bg-[#FDBA74]" />
+          <span className="rounded-xl bg-[#1E1B4B]" />
+          <span className="rounded-xl bg-white border border-violet-100" />
+          <span className="col-span-2 rounded-xl bg-pink-100" />
+        </div>
+      );
+    case "editorial":
+      return (
+        <div className="h-full bg-[#FAF7F2] flex flex-col">
+          <div className="bg-[#134E4A] p-1.5 space-y-1">
+            <Bar cls="h-0.5 w-full bg-white/30" />
+            <Bar cls="h-3 w-16 bg-[#FAF7F2]" />
+            <Bar cls="h-3 w-12 bg-[#FAF7F2]" />
+            <span className="block h-0.5 w-6 bg-[#F97366]" />
+            <span className="block h-2.5 w-9 bg-[#F97366]" />
+          </div>
+          <div className="p-1.5 space-y-1.5">
+            {["01", "02", "03"].map((n) => (
+              <div key={n} className="flex items-center gap-1 border-b border-[#E7E0D4] pb-0.5">
+                <span className="text-[9px] font-bold text-[#F97366]">{n}</span>
+                <Bar cls="h-1 flex-1 bg-[#134E4A]/60" />
+              </div>
+            ))}
+          </div>
+        </div>
+      );
     default:
       return (
         <div className="h-full bg-emerald-50 p-1.5 flex flex-col gap-1">
