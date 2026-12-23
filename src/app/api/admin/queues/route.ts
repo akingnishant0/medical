@@ -92,7 +92,7 @@ export async function GET(req: NextRequest) {
       documentsCount: docsByShop.get(s.id) || 0,
     }));
 
-  const shopNameMap = new Map(allShops.map((s) => [s.id, s.name]));
+  const shopNameMap = new Map(allShopsIncludingDeleted.map((s) => [s.id, s.name]));
   const paymentQueue = payments.map((p) => ({
     ...p,
     shopName: shopNameMap.get(p.shopId) || p.shopId,
@@ -138,6 +138,7 @@ export async function GET(req: NextRequest) {
       (s) =>
         s.planStatus === "pending_verification" ||
         s.planStatus === "rejected" ||
+        !s.planStatus ||
         String(s.planStatus) === "none"
     ),
     paymentQueue,
@@ -150,6 +151,7 @@ export async function GET(req: NextRequest) {
       area: w.area,
       categories: w.categories,
       delivers: w.delivers,
+      complianceStatus: w.compliance?.status || "not_submitted",
     })),
     trashShops: trashedShopRows.map((s) => {
       const trash = (s.profile as { _trash?: ShopTrashMeta } | undefined)?._trash;

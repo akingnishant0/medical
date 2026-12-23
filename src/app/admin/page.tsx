@@ -198,7 +198,7 @@ export default function AdminPage() {
     paymentQueue: Array<{ id: string; shopName: string; amount: number; utr: string; status: string; createdAt: string }>;
     catalogQueue: Array<{ id: string; shopName: string; nameHi: string; brand: string; sizeValue: number; sizeUnit: string; status: string }>;
     allShops?: Array<{ id: string; name: string; ownerName: string; area: string; category?: string; planStatus: string; paidUntil: string | null }>;
-    allWholesalers?: Array<{ id: string; name: string; phone: string; area: string; categories: string[]; delivers: boolean }>;
+    allWholesalers?: Array<{ id: string; name: string; phone: string; area: string; categories: string[]; delivers: boolean; complianceStatus?: string }>;
     trashShops?: Array<{ id: string; name: string; ownerName: string; area: string; category?: string; deletedAt: string; purgeAfter: string; daysLeft: number }>;
     trashWholesalers?: Array<{ id: string; name: string; phone: string; area: string; categories: string[]; deletedAt: string; purgeAfter: string; daysLeft: number }>;
   } | null>(null);
@@ -1274,7 +1274,22 @@ export default function AdminPage() {
               (queues.allWholesalers || []).map((w) => (
                 <div key={w.id} className="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
-                    <div className="font-bold">{w.name}</div>
+                    <div className="font-bold flex items-center gap-2">
+                      <span>{w.name}</span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        w.complianceStatus === "verified"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : w.complianceStatus === "submitted"
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-slate-100 text-slate-600"
+                      }`}>
+                        {w.complianceStatus === "verified"
+                          ? "सत्यापित"
+                          : w.complianceStatus === "submitted"
+                            ? "जाँच लंबित"
+                            : "दस्तावेज़ सबमिट बाकी"}
+                      </span>
+                    </div>
                     <div className="text-slate-500">{(w.categories || []).join(", ") || "Wholesaler"} • {w.area} • {w.phone}</div>
                   </div>
                   <button

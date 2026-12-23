@@ -116,16 +116,28 @@ export async function POST(req: NextRequest) {
       ? hashPassword(parsed.data.password)
       : pending?.passwordHash || "";
 
-    const ws = await createWholesalerRepo({
-      name: parsed.data.name,
-      phone,
-      email,
-      passwordHash,
-      area: effectiveArea,
-      // Use the GPS pin the vendor set; the district centre only when there is none.
-      location: hasGps ? { lat: parsed.data.lat as number, lng: parsed.data.lng as number } : resolved.point,
-      categories: wsCategories,
-    });
+    let ws;
+    try {
+      ws = await createWholesalerRepo({
+        name: parsed.data.name,
+        phone,
+        email,
+        passwordHash,
+        area: effectiveArea,
+        // Use the GPS pin the vendor set; the district centre only when there is none.
+        location: hasGps ? { lat: parsed.data.lat as number, lng: parsed.data.lng as number } : resolved.point,
+        categories: wsCategories,
+      });
+    } catch (err) {
+      const code = (err as { code?: string })?.code;
+      if (code === "23505") {
+        return NextResponse.json(
+          { error: "यह मोबाइल नंबर या ईमेल पहले से रजिस्टर्ड है (या एडमिन के ट्रैश में है)।" },
+          { status: 409 }
+        );
+      }
+      throw err;
+    }
 
     const token = createSessionToken({
       userId: ws.id,
@@ -215,46 +227,58 @@ export async function POST(req: NextRequest) {
   const slugTaken = RESERVED_SLUGS.has(slugBase) || Boolean(await findShopBySlugOrId(slugBase).catch(() => null));
   const finalSlug = slugTaken ? `${slugBase}-${Math.random().toString(36).slice(2, 6)}` : slugBase;
 
-  const shop = await createShop({
-    slug: finalSlug,
-    shortId: Math.random().toString(36).slice(2, 8),
-    name: parsed.data.name,
-    ownerName: parsed.data.ownerName,
-    phone,
-    email,
-    passwordHash,
-    category: parsed.data.category,
-    categoryId: catCfg.id,
-    profile: validatedProfile,
-    listingGroup: (catMeta?.group || "shopping") as "shopping" | "places",
-    address: parsed.data.address,
-    area: effectiveArea,
-    pincode: parsed.data.pincode || resolved.pincode,
-    location: {
-      lat: parsed.data.lat ?? resolved.point.lat,
-      lng: parsed.data.lng ?? resolved.point.lng,
-    },
-    openingHours: parsed.data.openingHours,
-    homeDelivery: parsed.data.homeDelivery,
-    deliveryRadiusKm: parsed.data.deliveryRadiusKm,
-    status: "onboarding",
-    planStatus: "pending_verification",
-    verificationRejectionReason: null,
-    paidUntil: null,
-    sellsFood: parsed.data.sellsFood ?? false,
-    pharmacyType: parsed.data.pharmacyType ?? null,
-    onboardingChecklist: {
-      created: true,
-      consent: true,
-      fastMovers: false,
-      firstStockUpdate: false,
-      qrPrinted: false,
-      uiTheme: parsed.data.uiTheme || getBusinessProfile(parsed.data.category).defaultTheme,
-    } as { created: boolean; consent: boolean; fastMovers: boolean; firstStockUpdate: boolean; qrPrinted: boolean },
-    morningCheckinTime: parsed.data.morningCheckinTime,
-    lowStockThreshold: 5,
-    consentAt: now,
-  });
+  let shop;
+  try {
+    shop = await createShop({
+      slug: finalSlug,
+      shortId: Math.random().toString(36).slice(2, 8),
+      name: parsed.data.name,
+      ownerName: parsed.data.ownerName,
+      phone,
+      email,
+      passwordHash,
+      category: parsed.data.category,
+      categoryId: catCfg.id,
+      profile: validatedProfile,
+      listingGroup: (catMeta?.group || "shopping") as "shopping" | "places",
+      address: parsed.data.address,
+      area: effectiveArea,
+      pincode: parsed.data.pincode || resolved.pincode,
+      location: {
+        lat: parsed.data.lat ?? resolved.point.lat,
+        lng: parsed.data.lng ?? resolved.point.lng,
+      },
+      openingHours: parsed.data.openingHours,
+      homeDelivery: parsed.data.homeDelivery,
+      deliveryRadiusKm: parsed.data.deliveryRadiusKm,
+      status: "onboarding",
+      planStatus: "pending_verification",
+      verificationRejectionReason: null,
+      paidUntil: null,
+      sellsFood: parsed.data.sellsFood ?? false,
+      pharmacyType: parsed.data.pharmacyType ?? null,
+      onboardingChecklist: {
+        created: true,
+        consent: true,
+        fastMovers: false,
+        firstStockUpdate: false,
+        qrPrinted: false,
+        uiTheme: parsed.data.uiTheme || getBusinessProfile(parsed.data.category).defaultTheme,
+      } as { created: boolean; consent: boolean; fastMovers: boolean; firstStockUpdate: boolean; qrPrinted: boolean },
+      morningCheckinTime: parsed.data.morningCheckinTime,
+      lowStockThreshold: 5,
+      consentAt: now,
+    });
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    if (code === "23505") {
+      return NextResponse.json(
+        { error: "यह मोबाइल नंबर या ईमेल पहले से रजिस्टर्ड है (या एडमिन के ट्रैश में है)।" },
+        { status: 409 }
+      );
+    }
+    throw err;
+  }
 
   const token = createSessionToken({
     userId: shop.id,

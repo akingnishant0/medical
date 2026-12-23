@@ -401,7 +401,7 @@ export default function VendorPortalPage() {
           pharmacyType: resolveCategoryId(onboard.category) === "medical" ? onboard.pharmacyType : null,
         }),
       });
-      const d = (await res.json()) as { ok?: boolean; error?: string; messageHi?: string };
+      const d = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; messageHi?: string };
       if (!res.ok || !d.ok) {
         setErr(d.error || "रजिस्ट्रेशन विफल।");
         return;
@@ -1410,7 +1410,7 @@ export default function VendorPortalPage() {
                       fd.set("utr", utr);
                       if (screenshot) fd.set("screenshot", screenshot);
                       const res = await fetch("/api/shop/payment", { method: "POST", body: fd });
-                      const d = (await res.json()) as { ok?: boolean; error?: string; messageHi?: string };
+                      const d = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; messageHi?: string };
                       if (res.ok && d.ok) {
                         setMsg(d.messageHi || "UTR सबमिट हो गया।");
                         setUtr("");
