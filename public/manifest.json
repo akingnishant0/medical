@@ -1,6 +1,6 @@
 {
-  "name": "मेडिकल — Medical",
-  "short_name": "मेडिकल",
+  "name": "मेडिलिस्ट — MediList",
+  "short_name": "MediList",
   "description": "पास के मेडिकल स्टोर, क्लिनिक, अस्पताल और एम्बुलेंस खोजें।",
   "start_url": "/",
   "display": "standalone",

@@ -369,7 +369,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen flex flex-col bg-[#F3F8F9]">
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5">{children}</main>
         <footer className="py-4 text-center text-[11px] text-slate-400">
-          Powered by <Link href="/" className="font-semibold text-slate-500 hover:underline">Medical</Link>
+          Powered by <Link href="/" className="font-semibold text-slate-500 hover:underline">MediList</Link>
         </footer>
         <ConsentBanner />
       </div>
@@ -424,11 +424,11 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
               <div className={`leading-tight ${!isAdminMode && !isVendorMode ? "max-sm:hidden" : ""}`}>
                 <div className="font-bold text-[0.95rem] sm:text-[1.05rem] text-[var(--navy)] tracking-tight whitespace-nowrap">
                   {isAdminMode ? (
-                    t("मेडिकल — एडमिन", "Medical Admin")
+                    t("मेडिलिस्ट — एडमिन", "MediList Admin")
                   ) : isVendorMode ? (
-                    t("मेडिकल — विक्रेता ऐप", "Medical Vendor")
+                    t("मेडिलिस्ट — विक्रेता ऐप", "MediList Vendor")
                   ) : (
-                    <span translate="no">{lang === "hi" ? "मेडिकल" : "Medical"}</span>
+                    <span translate="no">{lang === "hi" ? "मेडिलिस्ट" : "MediList"}</span>
                   )}
                 </div>
                 {isAdminMode && (
@@ -600,7 +600,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
         <footer className="bg-[#062F3C] text-slate-300 pb-8 pt-5 mt-6">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="font-bold text-white">
-              {t("मेडिकल — एडमिन और ऑप्स", "Medical — Admin & Ops")}
+              {t("मेडिलिस्ट — एडमिन और ऑप्स", "MediList — Admin & Ops")}
             </div>
             <Link href="/privacy" className="hover:text-white">
               {t("DPDP गोपनीयता", "DPDP Privacy")}
@@ -611,7 +611,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
         <footer className="bg-[#062F3C] text-slate-300 pb-20 md:pb-6 pt-5 mt-6">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="font-bold text-white">
-              {t("मेडिकल — विक्रेता ऐप", "Medical — Vendor App")} • {auth.name}
+              {t("मेडिलिस्ट — विक्रेता ऐप", "MediList — Vendor App")} • {auth.name}
             </div>
             <div className="flex items-center gap-4">
               <Link href={accountHref} className="hover:text-white">
@@ -633,7 +633,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-[13px]">
             <div className="space-y-2">
               <div className="font-bold text-base text-white">
-                <span translate="no">मेडिकल</span> (Medical)
+                <span translate="no">मेडिलिस्ट</span> (MediList)
               </div>
               <p className="text-slate-300 leading-relaxed">
                 {t(
@@ -682,7 +682,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-5 pt-4 border-t border-white/10 text-[13px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
-            <span>© 2026 Medical • {t("दवा, डॉक्टर और अस्पताल, आपके पास", "Medicines, doctors and hospitals near you")}</span>
+            <span>© 2026 medilist.in • {t("दवा, डॉक्टर और अस्पताल, आपके पास", "Medicines, doctors and hospitals near you")}</span>
             <a
               href="https://www.openstreetmap.org/copyright"
               target="_blank"
