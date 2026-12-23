@@ -10,7 +10,14 @@ function appHost(): string | null {
 }
 
 const PRIMARY_HOSTS = new Set(
-  ["localhost", "127.0.0.1", appHost(), appHost() ? `www.${appHost()}` : null].filter((h): h is string => Boolean(h))
+  [
+    "localhost",
+    "127.0.0.1",
+    "medilist.in",
+    "www.medilist.in",
+    appHost(),
+    appHost() ? `www.${appHost()}` : null,
+  ].filter((h): h is string => Boolean(h))
 );
 
 /**
