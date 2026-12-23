@@ -1098,8 +1098,13 @@ export function getStore(): DatabaseState {
 
 export function saveStore(state: DatabaseState): void {
   cachedState = state;
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(STORE_PATH, JSON.stringify(state, null, 2), "utf8");
+  if (process.env.DATA_BACKEND === "supabase") return;
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(STORE_PATH, JSON.stringify(state, null, 2), "utf8");
+  } catch {
+    // Ignore read-only filesystem errors on serverless hosts (e.g. Vercel).
+  }
 }
 
 export function resetStoreForTests(state?: DatabaseState): DatabaseState {
@@ -1303,7 +1308,7 @@ export function buildShopStockBriefing(state: DatabaseState, shop: Shop): StockB
     }
   }
 
-  const firstName = shop.ownerName.split(" ")[0] || "भैया";
+  const firstName = (shop.ownerName || "").split(" ")[0] || "भैया";
   const partsHi: string[] = [`नमस्ते ${firstName} भैया! आपकी दुकान का स्टॉक अपडेट (खुलने का समय ${openingTime}):`];
   const partsEn: string[] = [`Hello ${firstName}! Your stock briefing (opening ${openingTime}):`];
 

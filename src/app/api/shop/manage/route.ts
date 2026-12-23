@@ -101,7 +101,10 @@ export async function GET(req: NextRequest) {
       categories: w.categories,
       minOrder: w.minOrder,
       delivers: w.delivers,
-      distanceKm: Number(haversineKm(shop.location, w.location).toFixed(1)),
+      distanceKm:
+        shop.location && w.location
+          ? Number(haversineKm(shop.location, w.location).toFixed(1))
+          : 0,
       freshRates: freshRates
         .filter((r) => r.wholesalerId === w.id)
         .map((r) => ({
