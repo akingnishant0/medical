@@ -4,10 +4,29 @@ import { catalogItem, catalogSubmission } from "@/db/schema";
 import { getStore, saveStore, makeId } from "@/lib/store";
 import type { CatalogItem, CatalogSubmission } from "@/lib/types";
 
+const catalogItemSelect = {
+  id: catalogItem.id,
+  barcode: catalogItem.barcode,
+  brand: catalogItem.brand,
+  nameHi: catalogItem.nameHi,
+  nameEn: catalogItem.nameEn,
+  category: catalogItem.category,
+  sizeValue: catalogItem.sizeValue,
+  sizeUnit: catalogItem.sizeUnit,
+  mrp: catalogItem.mrp,
+  imageUrl: catalogItem.imageUrl,
+  imageSource: catalogItem.imageSource,
+  imageLicense: catalogItem.imageLicense,
+  isLoose: catalogItem.isLoose,
+  aliases: catalogItem.aliases,
+  createdAt: catalogItem.createdAt,
+  updatedAt: catalogItem.updatedAt,
+};
+
 export async function listCatalogItems(): Promise<CatalogItem[]> {
   if (getDataBackend() === "supabase") {
     const db = getDb();
-    const rows = await db.select().from(catalogItem);
+    const rows = await db.select(catalogItemSelect).from(catalogItem);
     return rows.map((r) => ({
       id: r.id,
       barcode: r.barcode,
@@ -108,7 +127,7 @@ export async function importCatalogItemsRepo(
 
   if (getDataBackend() === "supabase") {
     const db = getDb();
-    const existingRows = await db.select().from(catalogItem);
+    const existingRows = await db.select(catalogItemSelect).from(catalogItem);
     for (const row of items) {
       const existing = existingRows.find(
         (c) =>
