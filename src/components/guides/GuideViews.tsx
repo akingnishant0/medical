@@ -264,13 +264,24 @@ export function GuideDetailView({ guide }: { guide: PharmacyGuide }) {
             <span>{t(guide.ctaLabelHi, guide.ctaLabelEn)}</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
-          <Link
-            href="/support"
-            className="min-h-[44px] px-4 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5"
-          >
-            <LifeBuoy className="w-4 h-4" />
-            <span>{t("मदद चाहिए? सपोर्ट टीम से बात करें", "Need help? Contact Support")}</span>
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href="https://wa.me/917055333390?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%81%E0%A4%9D%E0%A5%87%20MediList%20%E0%A4%AA%E0%A4%B0%20%E0%A4%B8%E0%A4%B9%E0%A4%BE%E0%A4%AF%E0%A4%A4%E0%A4%BE%20%E0%A4%9A%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%8F%E0%A5%A4"
+              target="_blank"
+              rel="noreferrer"
+              className="min-h-[44px] px-4 rounded-xl bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <Phone className="w-4 h-4" />
+              <span>{t("WhatsApp मदद: 7055333390", "WhatsApp Help: 7055333390")}</span>
+            </a>
+            <Link
+              href="/support"
+              className="min-h-[44px] px-4 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5"
+            >
+              <LifeBuoy className="w-4 h-4" />
+              <span>{t("मदद चाहिए? सपोर्ट टीम से बात करें", "Need help? Contact Support")}</span>
+            </Link>
+          </div>
         </div>
       </article>
     </div>
