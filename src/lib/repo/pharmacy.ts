@@ -86,7 +86,7 @@ async function loadShopSlice(client: PoolClient, shop: Shop): Promise<DatabaseSt
   const q = <T extends Record<string, unknown>>(sql: string) => () =>
     client.query<T>(sql, [shop.id]).then((r) => r.rows);
 
-  const [gstRows, batchRows, movRows, billRows, lineRows, purRows, h1Rows, stockRows, rxRows, impRows] = await sequential([
+  const [gstRows, batchRows, movRows, billRows, lineRows, purRows, h1Rows, stockRows, rxRows, impRows, subRows] = await sequential([
     q(`SELECT gstin, state, invoice_prefix FROM public.shop WHERE id = $1`),
     q(`SELECT * FROM public.stock_batch WHERE shop_id = $1`),
     q(`SELECT * FROM public.stock_movement WHERE shop_id = $1 ORDER BY created_at DESC LIMIT 500`),
@@ -98,6 +98,8 @@ async function loadShopSlice(client: PoolClient, shop: Shop): Promise<DatabaseSt
     q(`SELECT * FROM public.shop_stock WHERE shop_id = $1`),
     q(`SELECT * FROM public.prescription_upload WHERE shop_id = $1`),
     q(`SELECT * FROM public.stock_import_log WHERE shop_id = $1 ORDER BY created_at DESC LIMIT 20`),
+    q(`SELECT id, name_hi, name_en, mrp, barcode, status, created_at FROM public.catalog_submission
+       WHERE shop_id = $1 AND status = 'pending' ORDER BY created_at DESC LIMIT 5000`),
   ] as const);
 
   const g = gstRows[0] || {};
@@ -253,7 +255,25 @@ async function loadShopSlice(client: PoolClient, shop: Shop): Promise<DatabaseSt
     ),
     prescriptionAccessLogs: [] as PrescriptionAccessLog[],
     khataEntries: [] as KhataEntry[],
-    catalogSubmissions: [] as CatalogSubmission[],
+    // Pending ones only, so a weekly re-import does not send the same new medicine to admin again.
+    catalogSubmissions: subRows.map(
+      (r): CatalogSubmission => ({
+        id: String(r.id),
+        shopId: shop.id,
+        nameHi: String(r.name_hi),
+        nameEn: String(r.name_en),
+        brand: "",
+        category: "Medical",
+        sizeValue: 1,
+        sizeUnit: "pcs",
+        mrp: numOrNull(r.mrp),
+        barcode: (r.barcode as string | null) ?? null,
+        status: "pending",
+        reviewedBy: null,
+        reviewedAt: null,
+        createdAt: iso(r.created_at as Date)!,
+      })
+    ),
   };
   return state as unknown as DatabaseState;
 }
@@ -308,13 +328,23 @@ function assignUuids(changes: ReturnType<typeof diff>, state: DatabaseState) {
     }
   }
   if (idMap.size === 0) return;
+  // One pass per object (a weekly stock file can add thousands of rows at once).
+  const idRe = /"([A-Za-z0-9]+_[A-Za-z0-9]+)"/g;
   const rewrite = (obj: Record<string, unknown>) => {
-    let json = JSON.stringify(obj);
-    for (const [from, to] of idMap) json = json.split(JSON.stringify(from)).join(JSON.stringify(to));
-    Object.assign(obj, JSON.parse(json));
+    const json = JSON.stringify(obj);
+    if (!json.includes("_")) return;
+    const next = json.replace(idRe, (m, id: string) => (idMap.has(id) ? JSON.stringify(idMap.get(id)) : m));
+    if (next !== json) Object.assign(obj, JSON.parse(next));
   };
   for (const key of TRACKED) {
     for (const item of ((state[key] as unknown as Array<Record<string, unknown>> | undefined) || [])) rewrite(item);
+  }
+}
+
+/** Runs `sql` (which reads rows from $1::jsonb) in chunks: one query per 500 rows, not per row. */
+async function bulk(client: PoolClient, sql: string, rows: Array<Record<string, unknown>>, chunk = 500) {
+  for (let i = 0; i < rows.length; i += chunk) {
+    await client.query(sql, [JSON.stringify(rows.slice(i, i + chunk))]);
   }
 }
 
@@ -333,15 +363,27 @@ async function persist(client: PoolClient, shopId: string, state: DatabaseState,
   }
 
   // Batches first (bill lines and movements point at them).
-  for (const b of [...changes.stockBatches.added, ...changes.stockBatches.changed] as unknown as StockBatch[]) {
-    await client.query(
-      `INSERT INTO public.stock_batch (id, shop_id, catalog_item_id, batch_no, expiry_date, quantity, purchase_rate, mrp, created_at, updated_at)
-       VALUES ($1,$2,$3,$4,$5::date,$6,$7,$8,$9,$10)
-       ON CONFLICT (id) DO UPDATE SET quantity = EXCLUDED.quantity, purchase_rate = EXCLUDED.purchase_rate,
-         mrp = EXCLUDED.mrp, expiry_date = EXCLUDED.expiry_date, updated_at = EXCLUDED.updated_at`,
-      [b.id, shopId, b.catalogItemId, b.batchNo, b.expiryDate, Math.round(b.quantity), b.purchaseRate, b.mrp, b.createdAt, b.updatedAt]
-    );
-  }
+  await bulk(
+    client,
+    `INSERT INTO public.stock_batch (id, shop_id, catalog_item_id, batch_no, expiry_date, quantity, purchase_rate, mrp, created_at, updated_at)
+     SELECT r.id, r.shop_id, r.catalog_item_id, r.batch_no, r.expiry_date, r.quantity, r.purchase_rate, r.mrp, r.created_at, r.updated_at
+     FROM jsonb_to_recordset($1::jsonb) AS r(id uuid, shop_id uuid, catalog_item_id uuid, batch_no text, expiry_date date,
+       quantity int, purchase_rate numeric, mrp numeric, created_at timestamptz, updated_at timestamptz)
+     ON CONFLICT (id) DO UPDATE SET quantity = EXCLUDED.quantity, purchase_rate = EXCLUDED.purchase_rate,
+       mrp = EXCLUDED.mrp, expiry_date = EXCLUDED.expiry_date, updated_at = EXCLUDED.updated_at`,
+    ([...changes.stockBatches.added, ...changes.stockBatches.changed] as unknown as StockBatch[]).map((b) => ({
+      id: b.id,
+      shop_id: shopId,
+      catalog_item_id: b.catalogItemId,
+      batch_no: b.batchNo,
+      expiry_date: b.expiryDate,
+      quantity: Math.round(b.quantity),
+      purchase_rate: b.purchaseRate,
+      mrp: b.mrp,
+      created_at: b.createdAt || new Date().toISOString(),
+      updated_at: b.updatedAt || new Date().toISOString(),
+    }))
+  );
 
   for (const b of changes.bills.added as unknown as Bill[]) {
     await client.query(
@@ -404,23 +446,24 @@ async function persist(client: PoolClient, shopId: string, state: DatabaseState,
     );
   }
 
-  for (const m of changes.stockMovements.added as unknown as StockMovement[]) {
-    await client.query(
-      `INSERT INTO public.stock_movement (id, shop_id, catalog_item_id, batch_id, change, reason, ref_id, override_reason, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [
-        m.id,
-        shopId,
-        m.catalogItemId,
-        m.batchId && UUID_RE.test(m.batchId) ? m.batchId : null,
-        Math.round(m.change),
-        m.reason,
-        m.refId,
-        m.overrideReason || null,
-        m.createdAt,
-      ]
-    );
-  }
+  await bulk(
+    client,
+    `INSERT INTO public.stock_movement (id, shop_id, catalog_item_id, batch_id, change, reason, ref_id, override_reason, created_at)
+     SELECT r.id, r.shop_id, r.catalog_item_id, r.batch_id, r.change, r.reason, r.ref_id, r.override_reason, r.created_at
+     FROM jsonb_to_recordset($1::jsonb) AS r(id uuid, shop_id uuid, catalog_item_id uuid, batch_id uuid, change int,
+       reason text, ref_id text, override_reason text, created_at timestamptz)`,
+    (changes.stockMovements.added as unknown as StockMovement[]).map((m) => ({
+      id: m.id,
+      shop_id: shopId,
+      catalog_item_id: m.catalogItemId,
+      batch_id: m.batchId && UUID_RE.test(m.batchId) ? m.batchId : null,
+      change: Math.round(m.change),
+      reason: m.reason,
+      ref_id: m.refId,
+      override_reason: m.overrideReason || null,
+      created_at: m.createdAt,
+    }))
+  );
 
   for (const h of changes.scheduleH1Register.added as unknown as ScheduleH1Entry[]) {
     await client.query(
@@ -452,15 +495,23 @@ async function persist(client: PoolClient, shopId: string, state: DatabaseState,
     );
   }
 
-  for (const st of [...changes.shopStock.added, ...changes.shopStock.changed] as unknown as ShopStock[]) {
-    await client.query(
-      `INSERT INTO public.shop_stock (shop_id, catalog_item_id, quantity, price, updated_at, source)
-       VALUES ($1,$2,$3,$4,$5,$6)
-       ON CONFLICT (shop_id, catalog_item_id) DO UPDATE SET quantity = EXCLUDED.quantity, price = EXCLUDED.price,
-         updated_at = EXCLUDED.updated_at, source = EXCLUDED.source`,
-      [shopId, st.catalogItemId, st.quantity === null ? null : Math.round(st.quantity), st.price, st.updatedAt, st.source]
-    );
-  }
+  await bulk(
+    client,
+    `INSERT INTO public.shop_stock (shop_id, catalog_item_id, quantity, price, updated_at, source)
+     SELECT r.shop_id, r.catalog_item_id, r.quantity, r.price, r.updated_at, r.source
+     FROM jsonb_to_recordset($1::jsonb) AS r(shop_id uuid, catalog_item_id uuid, quantity int, price numeric,
+       updated_at timestamptz, source text)
+     ON CONFLICT (shop_id, catalog_item_id) DO UPDATE SET quantity = EXCLUDED.quantity, price = EXCLUDED.price,
+       updated_at = EXCLUDED.updated_at, source = EXCLUDED.source`,
+    ([...changes.shopStock.added, ...changes.shopStock.changed] as unknown as ShopStock[]).map((st) => ({
+      shop_id: shopId,
+      catalog_item_id: st.catalogItemId,
+      quantity: st.quantity === null ? null : Math.round(st.quantity),
+      price: st.price,
+      updated_at: st.updatedAt,
+      source: st.source,
+    }))
+  );
 
   for (const k of changes.khataEntries.added as unknown as KhataEntry[]) {
     await client.query(
@@ -469,13 +520,26 @@ async function persist(client: PoolClient, shopId: string, state: DatabaseState,
     );
   }
 
-  for (const c of changes.catalogSubmissions.added as unknown as CatalogSubmission[]) {
-    await client.query(
-      `INSERT INTO public.catalog_submission (id, shop_id, name_hi, name_en, brand, category, size_value, size_unit, mrp, barcode, status, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'pending',$11)`,
-      [c.id, shopId, c.nameHi, c.nameEn, c.brand || "", c.category || "General", c.sizeValue || 1, c.sizeUnit || "pcs", c.mrp, c.barcode, c.createdAt]
-    );
-  }
+  await bulk(
+    client,
+    `INSERT INTO public.catalog_submission (id, shop_id, name_hi, name_en, brand, category, size_value, size_unit, mrp, barcode, status, created_at)
+     SELECT r.id, r.shop_id, r.name_hi, r.name_en, r.brand, r.category, r.size_value, r.size_unit, r.mrp, r.barcode, 'pending', r.created_at
+     FROM jsonb_to_recordset($1::jsonb) AS r(id uuid, shop_id uuid, name_hi text, name_en text, brand text, category text,
+       size_value numeric, size_unit text, mrp numeric, barcode text, created_at timestamptz)`,
+    (changes.catalogSubmissions.added as unknown as CatalogSubmission[]).map((c) => ({
+      id: c.id,
+      shop_id: shopId,
+      name_hi: c.nameHi,
+      name_en: c.nameEn,
+      brand: c.brand || "",
+      category: c.category || "General",
+      size_value: c.sizeValue || 1,
+      size_unit: c.sizeUnit || "pcs",
+      mrp: c.mrp,
+      barcode: c.barcode,
+      created_at: c.createdAt,
+    }))
+  );
 
   for (const l of changes.stockImportLogs.added as unknown as StockImportLog[]) {
     await client.query(

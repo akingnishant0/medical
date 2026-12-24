@@ -373,4 +373,67 @@ describe("Stock import helpers", () => {
   it("file too big is refused before reading", () => {
     assert.throws(() => parseImportFile(Buffer.alloc(3 * 1024 * 1024 + 1, 65)), SpreadsheetError);
   });
+
+  it("Marg / Tally details: value, mfg date, company columns are not picked; group and repeated header lines are skipped", () => {
+    const tally = ["Particulars", "Closing Balance Quantity", "Closing Balance Rate", "Closing Balance Value"];
+    const mt = autoGuessImportMapping(tally);
+    assert.equal(mt.itemName, "Particulars");
+    assert.equal(mt.quantity, "Closing Balance Quantity");
+
+    const marg = ["Company", "Item Name", "Packing", "Batch", "Mfg. Date", "Exp. Date", "Qty.", "Free", "M.R.P.", "PTR", "Value"];
+    const mm = autoGuessImportMapping(marg);
+    assert.equal(mm.itemName, "Item Name");
+    assert.equal(mm.expiryDate, "Exp. Date");
+    assert.equal(mm.quantity, "Qty.");
+    assert.equal(mm.rate, "PTR");
+    assert.equal(mm.mrp, "M.R.P.");
+
+    const state = resetStoreForTests(createSeedState());
+    const name = state.catalogItems[0].nameEn;
+    const csv = [
+      "Particulars,Closing Balance Quantity",
+      "Tablets,",
+      `${name},12`,
+      "Particulars,Closing Balance Quantity",
+      `${name},3`,
+    ].join("\n");
+    const { headers, rows } = parseImportFile(Buffer.from(csv));
+    const pv = previewStockImport(state, rows, autoGuessImportMapping(headers));
+    assert.equal(pv.matched.length, 2);
+    assert.equal(pv.unmatched.length, 0, "group line 'Tablets' must not become a new medicine");
+  });
+
+  it("re-importing last week's file does not send the same new medicine to admin again", () => {
+    const state = resetStoreForTests(createSeedState());
+    const { headers, rows } = parseImportFile(Buffer.from("Item Name,Qty\nBrand New Syrup 60ml,4\nBRAND NEW SYRUP 60 ML,1\n"));
+    const pv = previewStockImport(state, rows, autoGuessImportMapping(headers));
+    const r1 = commitStockImport(state, { shopId: "shop_lifeline", matched: pv.matched, unmatchedToSubmit: pv.unmatched });
+    assert.equal(r1.submittedCatalogCount, 1);
+    const r2 = commitStockImport(state, { shopId: "shop_lifeline", matched: pv.matched, unmatchedToSubmit: pv.unmatched });
+    assert.equal(r2.submittedCatalogCount, 0);
+  });
+
+  it("day-first dates with a time part (CSV saved from Excel)", () => {
+    assert.equal(normalizeExpiryDate("31-12-2027 00:00:00"), "2027-12-31");
+    assert.equal(normalizeExpiryDate("2027-12-31T00:00:00.000Z"), "2027-12-31");
+  });
+
+  it("after an import, billing sells the batch that expires first (FEFO) and skips expired ones", async () => {
+    const { createPharmacyBill } = await import("../src/lib/pharmacy/billing");
+    const state = resetStoreForTests(createSeedState());
+    const item = state.catalogItems[0];
+    item.scheduleType = "none";
+    const csv = `Item Name,Batch,Expiry,Qty\n${item.nameEn},LATE,12/2029,10\n${item.nameEn},EARLY,06/2028,4\n${item.nameEn},GONE,01/2020,9\n`;
+    const { headers, rows } = parseImportFile(Buffer.from(csv));
+    const pv = previewStockImport(state, rows, autoGuessImportMapping(headers), { todayIso: "2026-12-24" });
+    commitStockImport(state, { shopId: "shop_lifeline", matched: pv.matched });
+    const r = createPharmacyBill(state, {
+      shopId: "shop_lifeline",
+      payment: "cash",
+      todayIso: "2026-12-24",
+      lines: [{ catalogItemId: item.id, itemName: item.nameEn, quantity: 1, unitPrice: 10 }],
+    });
+    assert.ok(r.ok);
+    if (r.ok) assert.equal(r.bill.lines[0].batchNo, "EARLY");
+  });
 });

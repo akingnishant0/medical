@@ -64,15 +64,17 @@ const FIELD_SYNONYMS: Record<Field, string[]> = {
   itemName: [
     "item name", "itemname", "item", "product name", "product", "particulars", "medicine name", "medicine",
     "item description", "description", "drug name", "name of item", "name", "item details", "product description",
+    "item name with pack", "medicine description",
     "दवा", "दवा का नाम", "नाम", "आइटम",
   ],
-  batchNo: ["batch no", "batch", "batch number", "batchno", "b no", "lot no", "lot", "lot number", "बैच"],
+  batchNo: ["batch no", "batch", "batch number", "batchno", "b no", "bno", "batch code", "lot no", "lot", "lot number", "बैच"],
   expiryDate: [
     "expiry", "exp", "exp date", "expiry date", "expdt", "exp dt", "expiry dt", "expiry mm yy", "exp mm yy",
-    "use before", "best before", "एक्सपायरी",
+    "use before", "best before", "expiry date mm yy", "exp date mm yy", "exp mmyy", "expiry mmyy", "एक्सपायरी",
   ],
   quantity: [
     "closing stock", "closing qty", "closing quantity", "cl stock", "cl qty", "clqty", "clstock", "closing",
+    "closing balance", "closing balance quantity", "closing stock qty", "cl bal", "cl balance",
     "qty", "quantity", "stock", "stock qty", "current stock", "balance", "bal qty", "balance qty",
     "available qty", "avl qty", "units", "मात्रा", "स्टॉक",
   ],
@@ -86,8 +88,10 @@ const FIELD_SYNONYMS: Record<Field, string[]> = {
   gstRate: ["gst", "gst %", "gst rate", "gst percent", "tax %", "tax rate", "tax", "igst %", "igst"],
 };
 
-/** Columns that look like a field but are a different number (opening, free, sale qty...). */
-const QTY_EXCLUDE = /\b(op|opening|free|sale|sold|purchase|pur|in|out|issue|receipt|value|amt|amount)\b/;
+/** Columns that look like a quantity but are another number (opening, free, sale qty...). */
+const QTY_EXCLUDE = /\b(op|opening|free|sale|sold|purchase|pur|in|out|issue|receipt)\b/;
+/** Never a quantity, even under "Closing" (Tally: "Closing Balance Value"). */
+const QTY_NEVER = /\b(value|amt|amount|rate|price|mrp|ptr|pts|cost|date|batch)\b/;
 
 function normHeader(h: string): string {
   return h
@@ -102,7 +106,14 @@ function normHeader(h: string): string {
 function headerScore(field: Field, header: string): number {
   const h = normHeader(header);
   if (!h) return 0;
-  if (field === "quantity" && QTY_EXCLUDE.test(h) && !/\b(closing|cl)\b/.test(h)) return 0;
+  if (field === "quantity" && (QTY_NEVER.test(h) || (QTY_EXCLUDE.test(h) && !/\b(closing|cl)\b/.test(h)))) return 0;
+  if (field === "expiryDate" && /\b(mfg|mfd|manufactur\w*|bill|invoice|purchase)\b/.test(h)) return 0;
+  if (
+    field === "itemName" &&
+    /\b(code|id|group|company|mfr|manufacturer|category|pack|packing|unit)\b/.test(h) &&
+    !/\b(name|description|particulars)\b/.test(h)
+  )
+    return 0;
   if (field === "rate" && /\b(sale|sales|selling|mrp)\b/.test(h)) return 0;
   const list = FIELD_SYNONYMS[field];
   const exact = list.indexOf(h.replace(/ %$/, "").trim()) >= 0 || list.indexOf(h) >= 0;
@@ -259,7 +270,7 @@ export function normalizeExpiryDate(raw: string): string {
   let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[ T].*)?$/);
   if (m) return ymd(Number(m[1]), Number(m[2]), Number(m[3]));
 
-  m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})$/);
+  m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})(?:[ T]\d{1,2}:\d{2}.*)?$/);
   if (m) return ymd(fullYear(Number(m[3])), Number(m[2]), Number(m[1]));
 
   m = s.match(/^(\d{1,2})[-/.](\d{2}|\d{4})$/);
@@ -356,6 +367,12 @@ export function previewStockImport(
     if (!itemName) return;
     // Total / sub-total lines at the end of exports
     if (/^(grand\s*)?(sub\s*)?total\b|^कुल/i.test(itemName)) return;
+    // Header repeated on every page of a long export
+    if (normHeader(itemName) === normHeader(mapping.itemName)) return;
+    // Group lines (Tally "Tablets", Marg company headings) have a name but nothing in quantity
+    const qtyCell = (r[mapping.quantity] || "").trim();
+    const batchCell = mapping.batchNo ? (r[mapping.batchNo] || "").trim() : "";
+    if (!qtyCell && !batchCell) return;
 
     const barcode = mapping.barcode ? (r[mapping.barcode] || "").trim() || null : null;
     const qtyRaw = parseImportNumber(r[mapping.quantity]);
@@ -524,7 +541,12 @@ export function commitStockImport(
   }
 
   const submissions: CatalogSubmission[] = [];
-  const seenNames = new Set<string>();
+  // Same medicine already waiting for admin (from last week's file) is not sent again
+  const seenNames = new Set<string>(
+    state.catalogSubmissions
+      .filter((c) => c.shopId === params.shopId && c.status === "pending")
+      .map((c) => normalizeItemName(c.nameEn || c.nameHi))
+  );
   for (const u of params.unmatchedToSubmit || []) {
     const key = normalizeItemName(u.itemName);
     if (!key || seenNames.has(key)) continue;
