@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Truck, ArrowLeft, IndianRupee, ShieldAlert, ExternalLink } from "lucide-react";
@@ -19,8 +20,10 @@ import {
 } from "@/components/storefront/Storefront";
 import { findWholesalerByIdRepo, listFreshWholesaleRatesRepo, listCatalogItems } from "@/lib/repo";
 import { getStore } from "@/lib/store";
+import { verifySessionToken } from "@/lib/security";
 import {
   emptyWholesalerCompliance,
+  isWholesalerPubliclyVisible,
   licenceExpired,
   wholesalerDealsInMedicine,
 } from "@/lib/wholesaler-compliance";
@@ -51,6 +54,30 @@ async function WholesalerPublicInner({
   const { design } = await searchParams;
   const ws = await findWholesalerByIdRepo(id);
   if (!ws) notFound();
+
+  if (!isWholesalerPubliclyVisible(ws)) {
+    const cookieStore = await cookies();
+    const wsSess = verifySessionToken(cookieStore.get("dy_wholesaler_session")?.value);
+    const admSess = verifySessionToken(cookieStore.get("dy_admin_session")?.value);
+    const isOwner = Boolean(wsSess && wsSess.role === "wholesaler" && wsSess.wholesalerId === ws.id);
+    const isAdmin = Boolean(admSess && (admSess.role === "admin" || admSess.role === "ops"));
+    if (!isOwner && !isAdmin) {
+      return (
+        <div className="max-w-xl mx-auto px-4 py-12 text-center space-y-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+            <ShieldAlert className="w-4 h-4" /> एडमिन सत्यापन लंबित
+          </div>
+          <h1 className="text-xl font-bold text-slate-900">{ws.name}</h1>
+          <p className="text-sm text-slate-600">
+            यह होलसेल / मेडिकल लिस्टिंग अभी एडमिन जाँच की प्रक्रिया में है — सत्यापन पूरा होने के बाद ही पब्लिक साइट पर दिखेगी।
+          </p>
+          <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0A5A72] hover:underline">
+            <ArrowLeft className="w-4 h-4" /> होमपेज पर वापस जाएँ
+          </Link>
+        </div>
+      );
+    }
+  }
 
   const [allRates, catalog] = await Promise.all([
     listFreshWholesaleRatesRepo().catch(() => []),

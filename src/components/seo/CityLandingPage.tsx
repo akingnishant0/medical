@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { MapPin, ShieldCheck, ArrowRight, Phone, Building2 } from "lucide-react";
 import { listShops, listWholesalersRepo } from "@/lib/repo";
 import { evaluateShopVisibility } from "@/lib/compliance";
+import { isWholesalerPubliclyVisible } from "@/lib/wholesaler-compliance";
 import { resolveCategoryId } from "@/config/categories";
 import { buildBreadcrumbSchema, SITE_URL } from "@/lib/seo/schema";
 import type { Shop, Wholesaler } from "@/lib/types";
@@ -145,7 +146,7 @@ export function filterSeoCityItemsFromData(
   const cityLower = formatCityName(citySlug).toLowerCase();
   if (vertical === "wholesaler") {
     return wholesalers
-      .filter((w) => !w.deletedAt && (w.area.toLowerCase().includes(cityLower) || cityLower === "india"))
+      .filter((w) => isWholesalerPubliclyVisible(w) && (w.area.toLowerCase().includes(cityLower) || cityLower === "india"))
       .map((w) => ({
         id: w.id,
         name: w.name,

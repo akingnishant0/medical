@@ -10,6 +10,7 @@ import { setWholesalerCompliancePhotoRepo } from "../src/lib/repo";
 import {
   complianceFromRow,
   emptyWholesalerCompliance,
+  isWholesalerPubliclyVisible,
   licenceExpired,
   missingComplianceItems,
   normaliseComplianceInput,
@@ -163,5 +164,13 @@ describe("Wholesaler compliance (licence 20B/21B, GSTIN, photos)", () => {
       403
     );
     assert.equal((await photoGet(req(`/api/wholesaler/photo/${WS}/other`), photoCtx(WS, "other"))).status, 404);
+  });
+
+  it("hides unverified or deleted wholesalers from public listing", () => {
+    assert.equal(isWholesalerPubliclyVisible({ compliance: { status: "not_submitted" } }), false);
+    assert.equal(isWholesalerPubliclyVisible({ compliance: { status: "submitted" } }), false);
+    assert.equal(isWholesalerPubliclyVisible({ compliance: { status: "rejected" } }), false);
+    assert.equal(isWholesalerPubliclyVisible({ compliance: { status: "verified" }, deletedAt: "2026-12-24T00:00:00Z" }), false);
+    assert.equal(isWholesalerPubliclyVisible({ compliance: { status: "verified" }, deletedAt: null }), true);
   });
 });
