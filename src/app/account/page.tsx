@@ -59,11 +59,11 @@ function AccountInner() {
   const [buyer, setBuyer] = useState<BuyerProfile | null>(null);
   const [lists, setLists] = useState<SentList[]>([]);
 
-  const [mode, setMode] = useState<"otp" | "login" | "register" | "forgot">("otp");
+  const [mode, setMode] = useState<"otp" | "login" | "register" | "forgot">("login");
   const [otpCode, setOtpCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otpStatus, setOtpStatus] = useState<{ available: boolean; labelHi: string }>({
-    available: true,
+    available: false,
     labelHi: "OTP भेजें",
   });
   const [name, setName] = useState("");
@@ -373,20 +373,22 @@ function AccountInner() {
 
         <div className="bg-white rounded-3xl border border-[#D4E6EC] shadow-card p-6 space-y-4">
           {mode !== "forgot" && (
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#F3F8F9] border border-[#DDEAEF]">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("otp");
-                  setErr("");
-                  setMsg("");
-                }}
-                className={`py-2 rounded-xl text-[11px] font-bold cursor-pointer transition ${
-                  mode === "otp" ? "bg-[#0A5A72] text-white shadow-card" : "text-slate-600"
-                }`}
-              >
-                {t("मोबाइल + OTP", "Mobile + OTP")}
-              </button>
+            <div className={`grid ${otpStatus.available ? "grid-cols-3" : "grid-cols-2"} gap-1.5 p-1 rounded-2xl bg-[#F3F8F9] border border-[#DDEAEF]`}>
+              {otpStatus.available && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("otp");
+                    setErr("");
+                    setMsg("");
+                  }}
+                  className={`py-2 rounded-xl text-[11px] font-bold cursor-pointer transition ${
+                    mode === "otp" ? "bg-[#0A5A72] text-white shadow-card" : "text-slate-600"
+                  }`}
+                >
+                  {t("मोबाइल + OTP", "Mobile + OTP")}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -520,17 +522,26 @@ function AccountInner() {
               >
                 {busy ? t("जाँच रहे हैं…", "Signing in…") : t("लॉगिन करें", "Sign In")}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("forgot");
-                  setErr("");
-                  setMsg("");
-                }}
-                className="w-full text-xs font-semibold text-[#0A5A72] hover:text-[#0FA67A] cursor-pointer"
-              >
-                {t("पासवर्ड भूल गए? (Forgot Password)", "Forgot Password?")}
-              </button>
+              {otpStatus.available ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("forgot");
+                    setErr("");
+                    setMsg("");
+                  }}
+                  className="w-full text-xs font-semibold text-[#0A5A72] hover:text-[#0FA67A] cursor-pointer"
+                >
+                  {t("पासवर्ड भूल गए? (Forgot Password)", "Forgot Password?")}
+                </button>
+              ) : (
+                <p className="text-center text-xs text-slate-500">
+                  {t("पासवर्ड मदद के लिए", "Need password help?")}{" "}
+                  <Link href="/support" className="font-semibold text-[#0A5A72] underline">
+                    {t("सपोर्ट पर संपर्क करें", "Contact Support")}
+                  </Link>
+                </p>
+              )}
             </form>
           )}
 

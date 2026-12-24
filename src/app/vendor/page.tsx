@@ -50,11 +50,11 @@ const VENDOR_NOUN_HI: Record<string, { label: string; example: string; report: s
 export default function VendorPortalPage() {
   const [role, setRole] = useState<VendorRole>("shopkeeper");
   const [step, setStep] = useState<"auth" | "onboard" | "ready">("auth");
-  const [authMode, setAuthMode] = useState<"otp" | "login" | "register" | "forgot">("otp");
+  const [authMode, setAuthMode] = useState<"otp" | "login" | "register" | "forgot">("login");
   const [otpCode, setOtpCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otpStatus, setOtpStatus] = useState<{ available: boolean; labelHi: string }>({
-    available: true,
+    available: false,
     labelHi: "OTP भेजें",
   });
   const [ownerRegName, setOwnerRegName] = useState("");
@@ -471,20 +471,22 @@ export default function VendorPortalPage() {
         <div className="bg-white rounded-3xl border border-line shadow-card p-6 space-y-4">
 
           {authMode !== "forgot" && (
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#F3F8F9] border border-[#DDEAEF]">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode("otp");
-                  setErr("");
-                  setMsg("");
-                }}
-                className={`py-2 rounded-xl text-[11px] font-bold cursor-pointer ${
-                  authMode === "otp" ? "bg-[#0A5A72] text-white" : "text-slate-600"
-                }`}
-              >
-                मोबाइल + OTP
-              </button>
+            <div className={`grid ${otpStatus.available ? "grid-cols-3" : "grid-cols-2"} gap-1.5 p-1 rounded-2xl bg-[#F3F8F9] border border-[#DDEAEF]`}>
+              {otpStatus.available && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("otp");
+                    setErr("");
+                    setMsg("");
+                  }}
+                  className={`py-2 rounded-xl text-[11px] font-bold cursor-pointer ${
+                    authMode === "otp" ? "bg-[#0A5A72] text-white" : "text-slate-600"
+                  }`}
+                >
+                  मोबाइल + OTP
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -609,17 +611,27 @@ export default function VendorPortalPage() {
               >
                 {busy ? "जाँच रहे हैं..." : "लॉगिन करें"}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode("forgot");
-                  setErr("");
-                  setMsg("");
-                }}
-                className="w-full text-xs font-semibold text-[#0A5A72] hover:text-[#0FA67A] cursor-pointer"
-              >
-                पासवर्ड भूल गए? (Forgot Password)
-              </button>
+              {otpStatus.available ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("forgot");
+                    setErr("");
+                    setMsg("");
+                  }}
+                  className="w-full text-xs font-semibold text-[#0A5A72] hover:text-[#0FA67A] cursor-pointer"
+                >
+                  पासवर्ड भूल गए? (Forgot Password)
+                </button>
+              ) : (
+                <p className="text-center text-xs text-slate-500">
+                  पासवर्ड मदद के लिए{" "}
+                  <a href="https://wa.me/917055333390" target="_blank" rel="noreferrer" className="font-semibold text-[#0A5A72] underline">
+                    WhatsApp (+91 70553 33390)
+                  </a>{" "}
+                  या <Link href="/support" className="font-semibold text-[#0A5A72] underline">सपोर्ट फॉर्म</Link> का उपयोग करें।
+                </p>
+              )}
             </form>
           )}
 
