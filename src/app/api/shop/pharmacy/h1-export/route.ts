@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getStore } from "@/lib/store";
+import { listScheduleH1Repo } from "@/lib/repo/pharmacy";
 import { verifySessionToken } from "@/lib/security";
 import { getFeatureFlags } from "@/lib/features";
 import { getAuthenticatedShopSession } from "@/lib/session";
@@ -26,8 +26,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const state = getStore();
-  const rows = (state.scheduleH1Register || []).filter((r) => (shopId ? r.shopId === shopId : true));
+  const rows = await listScheduleH1Repo(shopId);
   const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const header = "id,dispensed_on,medicine_name,patient_name,doctor_name,doctor_reg_no,quantity,bill_id,retain_until";
   const body = rows
