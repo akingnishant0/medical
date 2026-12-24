@@ -910,13 +910,20 @@ export default function VendorPortalPage() {
                     const group = mainCategories.find((g) => g.id === selectedGroupId);
                     if (!group) return null;
                     const cfg = getCategoryConfig(group.id);
-                    const items = group.subcategories.map((sub) => ({
-                      key: sub.id,
-                      value: sub.en,
-                      labelHi: sub.hi,
-                      emoji: cfg.emoji,
-                      serviceType: undefined as string | undefined,
-                    }));
+                    const isWholesaleMedical = group.id === "medical" && role === "wholesaler";
+                    const items = isWholesaleMedical
+                      ? [
+                          { key: "wholesale-pharmacy", value: "Wholesale Pharmacy", labelHi: "होलसेल फ़ार्मेसी (Wholesale Pharmacy)", emoji: "🚛", serviceType: undefined as string | undefined },
+                          { key: "ayurvedic-wholesaler", value: "Ayurvedic Wholesaler", labelHi: "आयुर्वेदिक / होम्योपैथी होलसेलर", emoji: "🌿", serviceType: undefined as string | undefined },
+                          { key: "surgical-supply", value: "Surgical & Medical Supply", labelHi: "सर्जिकल व मेडिकल सप्लाई", emoji: "🩺", serviceType: undefined as string | undefined },
+                        ]
+                      : group.subcategories.map((sub) => ({
+                          key: sub.id,
+                          value: sub.en,
+                          labelHi: sub.hi,
+                          emoji: cfg.emoji,
+                          serviceType: undefined as string | undefined,
+                        }));
                     return (
                       <div className="grid grid-cols-2 gap-1.5 max-h-60 overflow-y-auto pr-1">
                         {items.map((opt) => {
@@ -960,7 +967,7 @@ export default function VendorPortalPage() {
                   चुनी गई कैटेगरी: {onboard.category}
                 </p>
               )}
-              {WHOLESALE_ELIGIBLE_CATEGORY_IDS.has(resolveCategoryId(onboard.category)) && (
+              {(WHOLESALE_ELIGIBLE_CATEGORY_IDS.has(resolveCategoryId(onboard.category)) || selectedGroupId === "medical") && (
                 <div className="space-y-1.5 rounded-2xl border border-[#D4E6EC] bg-[#F3F8F9] p-3">
                   <div className="text-xs font-bold text-[#0A5A72]">
                     आप किस तरह बेचते हैं? (Retail / Wholesale)
@@ -970,7 +977,28 @@ export default function VendorPortalPage() {
                       <button
                         key={r}
                         type="button"
-                        onClick={() => setRole(r)}
+                        onClick={() => {
+                          setRole(r);
+                          if (r === "wholesaler") {
+                            setOnboard((prev) => ({
+                              ...prev,
+                              category:
+                                prev.category === "Ayurvedic / Homeopathy"
+                                  ? "Ayurvedic Wholesaler"
+                                  : prev.category === "Surgical & Medical Supply" || prev.category === "Ayurvedic Wholesaler"
+                                    ? prev.category
+                                    : "Wholesale Pharmacy",
+                            }));
+                            setCatPicked(true);
+                          } else if (
+                            onboard.category === "Wholesale Pharmacy" ||
+                            onboard.category === "Medical Wholesaler" ||
+                            onboard.category === "Ayurvedic Wholesaler" ||
+                            onboard.category === "Surgical & Medical Supply"
+                          ) {
+                            setOnboard((prev) => ({ ...prev, category: "Retail Pharmacy" }));
+                          }
+                        }}
                         className={`py-2.5 px-3 rounded-xl text-xs font-bold border cursor-pointer transition ${
                           role === r
                             ? "bg-[#0A5A72] text-white border-[#0A5A72]"

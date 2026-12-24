@@ -254,7 +254,10 @@ export function TemplatePicker({
   const templates = getTemplatesForCategory(category);
   return (
     <div className="space-y-3">
-      <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-1 px-1">
+      <div className="text-[11px] font-bold text-slate-600">
+        सभी {templates.length} पब्लिक पेज टेम्पलेट (चुनने के लिए क्लिक करें)
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {templates.map((th, idx) => {
           const active = th.id === value;
           return (
@@ -264,7 +267,7 @@ export function TemplatePicker({
               onClick={() => onPick(th.id)}
               aria-pressed={active}
               className={cx(
-                "snap-start shrink-0 w-[9.5rem] text-left rounded-2xl border p-2 transition cursor-pointer bg-white",
+                "w-full text-left rounded-2xl border p-2 transition cursor-pointer bg-white",
                 active ? "border-[#0A5A72] ring-2 ring-[#0A5A72]/30 shadow-card" : "border-slate-200 hover:border-slate-300"
               )}
             >
