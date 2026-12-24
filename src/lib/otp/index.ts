@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { normalizePhone, checkRateLimit } from "../security";
+import { normalizePhone, checkRateLimit, checkRateLimitDistributed } from "../security";
 import { msg91OtpProvider, noneOtpProvider, getMobileOtpStatus } from "./provider";
 
 export { msg91OtpProvider, noneOtpProvider, getMobileOtpStatus };
@@ -261,6 +261,23 @@ export function checkOtpSendRateLimit(
     return { allowed: false, reason: "इस नंबर पर बहुत बार OTP भेजा गया। कृपया थोड़ी देर बाद कोशिश करें।" };
   }
   const ipCheck = checkRateLimit(ipKey, OTP_CONFIG.rateLimitPerIp, OTP_CONFIG.rateLimitWindowMs);
+  if (!ipCheck.allowed) {
+    return { allowed: false, reason: "बहुत ज़्यादा OTP अनुरोध। कृपया 10 मिनट बाद कोशिश करें।" };
+  }
+  return { allowed: true };
+}
+
+export async function checkOtpSendRateLimitDistributed(
+  phone: string,
+  ip: string
+): Promise<{ allowed: boolean; reason?: string }> {
+  const phoneKey = `otp:phone:${normalizePhone(phone)}`;
+  const ipKey = `otp:ip:${ip}`;
+  const p = await checkRateLimitDistributed(phoneKey, OTP_CONFIG.rateLimitPerPhone, OTP_CONFIG.rateLimitWindowMs);
+  if (!p.allowed) {
+    return { allowed: false, reason: "इस नंबर पर बहुत बार OTP भेजा गया। कृपया थोड़ी देर बाद कोशिश करें।" };
+  }
+  const ipCheck = await checkRateLimitDistributed(ipKey, OTP_CONFIG.rateLimitPerIp, OTP_CONFIG.rateLimitWindowMs);
   if (!ipCheck.allowed) {
     return { allowed: false, reason: "बहुत ज़्यादा OTP अनुरोध। कृपया 10 मिनट बाद कोशिश करें।" };
   }

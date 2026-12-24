@@ -65,6 +65,23 @@ export function hasAnalyticsConsent(): boolean {
   }
 }
 
+export function revokeAnalyticsConsent(): void {
+  resetAnalyticsDedupe();
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem("medical_app_consent_at");
+    const w = window as unknown as {
+      gtag?: (...args: unknown[]) => void;
+    };
+    if (typeof w.gtag === "function") {
+      w.gtag("consent", "update", { analytics_storage: "denied", ad_storage: "denied" });
+    }
+    window.dispatchEvent(new Event("dy-consent-revoked"));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function trackEvent(
   eventName: AnalyticsEventName,
   params?: Record<string, AnalyticsPrimitive | undefined>

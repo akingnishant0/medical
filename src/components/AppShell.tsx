@@ -326,6 +326,8 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
     "coupons",
     "doctor",
     "doctors",
+    "fsda-order",
+    "guides",
     "hospital",
     "medical-store",
     "privacy",
@@ -682,8 +684,18 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
               <div className={`${openFooterSection === "trust" ? "flex" : "hidden"} sm:flex flex-col space-y-1.5 pb-2 sm:pb-0`}>
                 <div className="hidden sm:block font-bold text-white mb-1">{t("सुरक्षा और भरोसा", "Trust & Privacy")}</div>
                 <Link href="/doctors" className="py-1 hover:text-[var(--emerald)]">{t("डॉक्टर व क्लिनिक", "Doctors & Clinics")}</Link>
+                <Link href="/fsda-order" className="py-1 hover:text-[var(--emerald)]">{t("UP FSDA नियम व गाइड", "UP FSDA Compliance")}</Link>
+                <Link href="/guides" className="py-1 hover:text-[var(--emerald)]">{t("फ़ार्मेसी मालिक गाइड", "Pharmacy Owner Guides")}</Link>
                 <Link href="/account" className="py-1 hover:text-[var(--emerald)]">{t("मरीज़ / ग्राहक लॉगिन", "Patient / Customer Login")}</Link>
                 <Link href="/support" className="py-1 hover:text-[var(--emerald)]">{t("सहायता / सपोर्ट फॉर्म", "Help & Support Form")}</Link>
+                <a
+                  href="https://wa.me/917055333390"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="py-1 hover:text-[var(--emerald)]"
+                >
+                  {t("WhatsApp सहायता: +91 70553 33390", "WhatsApp Help: +91 70553 33390")}
+                </a>
                 <Link href="/privacy" className="py-1 hover:text-[var(--emerald)]">{t("DPDP गोपनीयता / डेटा हटाएँ", "Privacy / Delete Data")}</Link>
               </div>
             </div>

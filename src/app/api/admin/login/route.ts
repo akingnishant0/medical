@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getStore } from "@/lib/store";
 import {
-  checkRateLimit,
+  checkRateLimitDistributed,
+  RATE_LIMIT_POLICIES,
   createSessionToken,
   normalizeClientIp,
   requireAdminSession,
@@ -71,7 +72,11 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const ip = normalizeClientIp(req.headers);
-  const ipRl = checkRateLimit(`admin_login_ip:${ip}`, 15, 10 * 60_000);
+  const ipRl = await checkRateLimitDistributed(
+    `admin_login_ip:${ip}`,
+    RATE_LIMIT_POLICIES.adminLoginIp.limit,
+    RATE_LIMIT_POLICIES.adminLoginIp.windowMs
+  );
   if (!ipRl.allowed) {
     return NextResponse.json(
       { error: "बहुत ज़्यादा गलत प्रयास — कृपया 10 मिनट बाद प्रयास करें।" },
@@ -91,7 +96,11 @@ export async function POST(req: NextRequest) {
   }
   const { email, password } = parsed.data;
   const cleanEmail = email.toLowerCase().trim();
-  const emailRl = checkRateLimit(`admin_login_email:${cleanEmail}`, 10, 10 * 60_000);
+  const emailRl = await checkRateLimitDistributed(
+    `admin_login_email:${cleanEmail}`,
+    RATE_LIMIT_POLICIES.adminLoginEmail.limit,
+    RATE_LIMIT_POLICIES.adminLoginEmail.windowMs
+  );
   if (!emailRl.allowed) {
     return NextResponse.json(
       { error: "बहुत ज़्यादा गलत प्रयास — कृपया 10 मिनट बाद प्रयास करें।" },

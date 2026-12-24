@@ -1,8 +1,27 @@
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
-import { resetStoreForTests } from "../src/lib/store";
-import { createSessionToken, isPrivateOrLoopbackHost, requireAdminSession } from "../src/lib/security";
+import fs from "node:fs";
+import path from "node:path";
+import { getStore, resetStoreForTests } from "../src/lib/store";
+import {
+  checkRateLimitDistributed,
+  createSessionToken,
+  isPrivateOrLoopbackHost,
+  requireAdminSession,
+  resetRateLimitBucketsForTests,
+} from "../src/lib/security";
+import {
+  deleteBuyerDataDpdpRepo,
+  deleteShopkeeperDataDpdpRepo,
+  deleteWholesalerDataDpdpRepo,
+  redactDeletionIdentifier,
+} from "../src/lib/repo";
+import {
+  buildCityMetadata,
+  isApprovedSeoCity,
+  matchesSeoVertical,
+} from "../src/components/seo/CityLandingPage";
 import { GET as overviewGet } from "../src/app/api/admin/overview/route";
 import { POST as adminShopsPost } from "../src/app/api/admin/shops/route";
 import { POST as adminRatesPost } from "../src/app/api/admin/rates/route";
@@ -13,7 +32,17 @@ import { GET as supportGet, POST as supportPost, PATCH as supportPatch } from ".
 import robots from "../src/app/robots";
 import sitemap from "../src/app/sitemap";
 import { buildBreadcrumbSchema, buildOrganizationSchema, buildWebSiteSchema } from "../src/lib/seo/schema";
-import { resetAnalyticsDedupe, sanitizeAnalyticsParams, trackEvent } from "../src/lib/analytics";
+import {
+  resetAnalyticsDedupe,
+  revokeAnalyticsConsent,
+  sanitizeAnalyticsParams,
+  trackEvent,
+} from "../src/lib/analytics";
+import {
+  PHARMACY_GUIDES,
+  UP_FSDA_CORE_REQUIREMENTS,
+  UP_FSDA_FAQS,
+} from "../src/data/pharmacy-guides";
 
 describe("Security Hardening, Support & SEO", () => {
   beforeEach(() => {
@@ -139,12 +168,25 @@ describe("Security Hardening, Support & SEO", () => {
   });
 
   it("generates valid robots.txt, dynamic sitemap, and JSON-LD schemas", async () => {
+    const store = getStore();
+    store.shops[0] = {
+      ...store.shops[0],
+      area: "Sambhal",
+      address: "Main Road, Sambhal",
+      category: "Medical Store",
+      categoryId: "medical",
+      status: "active",
+      planStatus: "active",
+    };
+
     const r = robots();
     assert.ok(String(r.sitemap).endsWith("/sitemap.xml"));
 
     const s = await sitemap();
-    assert.ok(s.some((entry) => entry.url.endsWith("/medical-store/lucknow")));
-    assert.ok(s.some((entry) => entry.url.endsWith("/hospital/sambhal")));
+    assert.ok(s.some((entry) => entry.url.endsWith("/medical-store/sambhal")));
+    assert.ok(s.some((entry) => entry.url.endsWith("/fsda-order")));
+    assert.ok(s.some((entry) => entry.url.endsWith("/guides/pvpi-adr-reporting-helpline")));
+    assert.ok(!s.some((entry) => entry.url.endsWith("/ambulance/jaipur")));
 
     const org = buildOrganizationSchema();
     assert.equal(org["@type"], "MedicalOrganization");
@@ -175,7 +217,11 @@ describe("Security Hardening, Support & SEO", () => {
     (globalThis as { window?: unknown }).window = {
       localStorage: {
         getItem: (k: string) => (k === "medical_app_consent_at" && consented ? "2026-12-23T00:00:00Z" : null),
+        removeItem: (k: string) => {
+          if (k === "medical_app_consent_at") consented = false;
+        },
       },
+      dispatchEvent: () => true,
       gtag: (...args: unknown[]) => calls.push(args),
     };
     try {
@@ -193,6 +239,19 @@ describe("Security Hardening, Support & SEO", () => {
       // Distinct params still fire
       assert.equal(trackEvent("search_performed", { radius_km: "25", result_count: 7 }), true);
       assert.equal(calls.length, 2);
+
+      // Revoking consent clears storage, updates gtag consent, and stops future tracking
+      revokeAnalyticsConsent();
+      assert.equal(trackEvent("search_performed", { radius_km: "50", result_count: 2 }), false);
+      assert.ok(
+        calls.some(
+          (c) =>
+            Array.isArray(c) &&
+            c[0] === "consent" &&
+            c[1] === "update" &&
+            (c[2] as { analytics_storage?: string })?.analytics_storage === "denied"
+        )
+      );
     } finally {
       if (origWindow === undefined) {
         delete (globalThis as { window?: unknown }).window;
@@ -200,5 +259,174 @@ describe("Security Hardening, Support & SEO", () => {
         (globalThis as { window?: unknown }).window = origWindow;
       }
     }
+  });
+
+  it("persists redacted DPDP deletion records for buyer, shopkeeper, and wholesaler without retaining PII", async () => {
+    const store = getStore();
+    const targetShop = store.shops[0];
+    const targetWs = store.wholesalers[0];
+    const buyerPhone = "919876500111";
+    store.buyers.push({
+      id: "buyer_dpdp_1",
+      phone: buyerPhone,
+      consentAt: new Date().toISOString(),
+      createdAt: new Date().toISOString(),
+    });
+
+    const buyerRes = await deleteBuyerDataDpdpRepo(buyerPhone);
+    assert.equal(buyerRes.deleted, true);
+    assert.ok(!getStore().buyers.some((b) => b.phone === buyerPhone));
+
+    const shopRes = await deleteShopkeeperDataDpdpRepo(targetShop.id);
+    assert.equal(shopRes.deleted, true);
+    assert.equal(getStore().shops.find((s) => s.id === targetShop.id)?.status, "deleted");
+
+    const wsRes = await deleteWholesalerDataDpdpRepo(targetWs.id);
+    assert.equal(wsRes.deleted, true);
+    assert.equal(getStore().wholesalers.find((w) => w.id === targetWs.id)?.consentAt, null);
+
+    // Audit records must never store raw phone/ID
+    const lastAudit = getStore().deletionRequests[getStore().deletionRequests.length - 1];
+    assert.equal(lastAudit.identifier, redactDeletionIdentifier(targetWs.id));
+    assert.ok(lastAudit.identifier.startsWith("redacted:"));
+  });
+
+  it("supports distributed Upstash Redis rate limiting with atomic concurrency and fail-safe memory fallback", async () => {
+    resetRateLimitBucketsForTests();
+    const prevUrl = process.env.UPSTASH_REDIS_REST_URL;
+    const prevTok = process.env.UPSTASH_REDIS_REST_TOKEN;
+    const origFetch = globalThis.fetch;
+
+    let redisCounter = 0;
+    process.env.UPSTASH_REDIS_REST_URL = "https://mock-redis.upstash.io";
+    process.env.UPSTASH_REDIS_REST_TOKEN = "mock_token";
+
+    try {
+      globalThis.fetch = (async () => {
+        redisCounter += 1;
+        return new Response(JSON.stringify({ result: [redisCounter, 5000] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }) as typeof fetch;
+
+      const results = await Promise.all([
+        checkRateLimitDistributed("concurrent:test", 2, 5000),
+        checkRateLimitDistributed("concurrent:test", 2, 5000),
+        checkRateLimitDistributed("concurrent:test", 2, 5000),
+      ]);
+      assert.equal(results.filter((r) => r.allowed).length, 2);
+      assert.equal(results.filter((r) => !r.allowed).length, 1);
+      assert.ok(results.every((r) => r.backend === "redis"));
+
+      // Simulate Redis outage -> fail-safe fallback to memory
+      globalThis.fetch = (async () => {
+        throw new Error("Redis connection refused");
+      }) as typeof fetch;
+      const fallback = await checkRateLimitDistributed("fallback:test", 2, 5000);
+      assert.equal(fallback.allowed, true);
+      assert.equal(fallback.backend, "memory");
+    } finally {
+      globalThis.fetch = origFetch;
+      if (prevUrl === undefined) delete process.env.UPSTASH_REDIS_REST_URL;
+      else process.env.UPSTASH_REDIS_REST_URL = prevUrl;
+      if (prevTok === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN;
+      else process.env.UPSTASH_REDIS_REST_TOKEN = prevTok;
+    }
+  });
+
+  it("separates hospital, clinic, and doctor SEO verticals and prevents indexing unapproved or empty city pages", async () => {
+    const store = getStore();
+    const baseShop = { ...store.shops[0], category: "Healthcare", categoryId: "health" };
+
+    const medStore = { ...baseShop, name: "Gupta Medical Store", category: "Medical Store", categoryId: "medical", profile: {} };
+    const hosp = { ...baseShop, name: "City Care Hospital", profile: { facilityType: "hospital" } };
+    const clin = { ...baseShop, name: "Arogya Clinic & Lab", profile: { facilityType: "clinic" } };
+    const doc = {
+      ...baseShop,
+      name: "Dr. Verma Physician",
+      profile: { facilityType: "doctor", doctors: [{ name: "Dr. Verma" }] },
+    };
+
+    assert.equal(matchesSeoVertical(medStore, "medical-store"), true);
+    assert.equal(matchesSeoVertical(medStore, "hospital"), false);
+    assert.equal(matchesSeoVertical(hosp, "medical-store"), false);
+    assert.equal(matchesSeoVertical(hosp, "hospital"), true);
+    assert.equal(matchesSeoVertical(hosp, "clinic"), false);
+    assert.equal(matchesSeoVertical(clin, "clinic"), true);
+    assert.equal(matchesSeoVertical(clin, "hospital"), false);
+    assert.equal(matchesSeoVertical(doc, "doctor"), true);
+    assert.equal(matchesSeoVertical(doc, "hospital"), false);
+
+    assert.equal(isApprovedSeoCity("lucknow"), true);
+    assert.equal(isApprovedSeoCity("random-spam-city"), false);
+
+    const spamMeta = await buildCityMetadata("hospital", "random-spam-city");
+    assert.equal((spamMeta.robots as { index?: boolean })?.index, false);
+
+    const emptyMeta = await buildCityMetadata("ambulance", "jaipur");
+    assert.equal((emptyMeta.robots as { index?: boolean })?.index, false);
+  });
+
+  it("enforces trusted remote image hostname allowlist (no ** wildcard) in next.config.ts", () => {
+    const cfg = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
+    assert.ok(!cfg.includes('"**"'));
+    assert.ok(cfg.includes("*.supabase.co"));
+  });
+
+  it("blocks cross-account DPDP deletion and fails closed (500) if Supabase DB persistence fails", async () => {
+    const buyerACookie = `dy_buyer_session=${createSessionToken({
+      userId: "buyer_A",
+      buyerId: "buyer_A",
+      email: "919800000001@buyer.dy",
+      name: "Buyer A",
+      role: "buyer",
+    })}`;
+
+    // Buyer A cannot delete Buyer B
+    const crossBuyer = await privacyPost(
+      new NextRequest("http://localhost/api/privacy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: buyerACookie },
+        body: JSON.stringify({ action: "delete", userType: "buyer", identifier: "buyer_B" }),
+      })
+    );
+    assert.equal(crossBuyer.status, 401);
+
+    // Unauthenticated caller cannot delete shopkeeper or wholesaler
+    const unauthShop = await privacyPost(
+      new NextRequest("http://localhost/api/privacy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete", userType: "shopkeeper", identifier: "shop_medcare" }),
+      })
+    );
+    assert.equal(unauthShop.status, 401);
+
+    // When DATA_BACKEND=supabase fails to connect/commit, /api/privacy must return 500 (never false ok: true)
+    const prevBackend = process.env.DATA_BACKEND;
+    process.env.DATA_BACKEND = "supabase";
+    try {
+      const failRes = await privacyPost(
+        new NextRequest("http://localhost/api/privacy", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", cookie: buyerACookie },
+          body: JSON.stringify({ action: "delete", userType: "buyer", identifier: "buyer_A" }),
+        })
+      );
+      assert.equal(failRes.status, 500);
+    } finally {
+      if (prevBackend === undefined) delete process.env.DATA_BACKEND;
+      else process.env.DATA_BACKEND = prevBackend;
+    }
+  });
+
+  it("exposes complete bilingual UP FSDA compliance info, PvPI helpline, and 8 unique pharmacy owner guides", () => {
+    assert.equal(UP_FSDA_CORE_REQUIREMENTS.length, 5);
+    assert.equal(UP_FSDA_FAQS.length, 6);
+    assert.equal(PHARMACY_GUIDES.length, 8);
+    const slugs = new Set(PHARMACY_GUIDES.map((g) => g.slug));
+    assert.equal(slugs.size, 8);
+    assert.ok(UP_FSDA_FAQS.some((f) => f.aEn.includes("1800-180-3024")));
   });
 });
