@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { and, eq, gte } from "drizzle-orm";
+import { getDataBackend, getDb } from "@/db";
+import { bill, whatsappMessage } from "@/db/schema";
+import { listCatalogItems, listShops, listShopStock } from "@/lib/repo";
 import { getStore, buildShopStockBriefing } from "@/lib/store";
+import type { DatabaseState } from "@/lib/types";
 import { sendWhatsappMessage } from "@/lib/whatsapp/client";
 import { safeEqualString, normalizePhone } from "@/lib/security";
 
@@ -40,9 +45,66 @@ export async function POST(req: NextRequest) {
   const nowHHMM = req.nextUrl.searchParams.get("time") || currentIstHHMM();
   const approvedTemplateName = process.env.WHATSAPP_MORNING_TEMPLATE_NAME?.trim() || "morning_stock_briefing";
 
-  const state = getStore();
-  const nowMs = Date.now();
-  const targets = state.shops.filter(
+  const now = new Date();
+  const nowMs = now.getTime();
+  const isSupa = getDataBackend() === "supabase";
+
+  let stateForBriefing: DatabaseState;
+  let allShops;
+  let recentInboundPhones: Set<string>;
+
+  if (isSupa) {
+    const [shops, catalogItems, shopStock] = await Promise.all([
+      listShops(),
+      listCatalogItems(),
+      listShopStock(),
+    ]);
+    const startToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const startYesterday = new Date(startToday.getTime() - 24 * 60 * 60 * 1000);
+    const db = getDb();
+    const [yesterdayBillRows, inboundRows] = await Promise.all([
+      db.select().from(bill).where(gte(bill.createdAt, startYesterday)),
+      db
+        .select()
+        .from(whatsappMessage)
+        .where(
+          and(
+            eq(whatsappMessage.direction, "inbound"),
+            gte(whatsappMessage.createdAt, new Date(nowMs - WINDOW_24H_MS))
+          )
+        ),
+    ]);
+    allShops = shops;
+    recentInboundPhones = new Set(inboundRows.map((m) => normalizePhone(m.phone)));
+    stateForBriefing = {
+      shops,
+      catalogItems,
+      shopStock,
+      bills: yesterdayBillRows.map((b) => ({
+        id: b.id,
+        shopId: b.shopId,
+        total: Number(b.total),
+        payment: b.payment as "cash" | "upi" | "khata",
+        lines: [],
+        createdAt: b.createdAt.toISOString(),
+      })),
+    } as unknown as DatabaseState;
+  } else {
+    const state = getStore();
+    stateForBriefing = state;
+    allShops = state.shops;
+    recentInboundPhones = new Set(
+      state.whatsappMessages
+        .filter(
+          (m) =>
+            m.direction === "inbound" &&
+            nowMs - new Date(m.createdAt).getTime() <= WINDOW_24H_MS
+        )
+        .map((m) => normalizePhone(m.phone))
+    );
+  }
+
+  const targets = allShops.filter(
     (s) =>
       s.status === "active" &&
       s.consentAt !== null &&
@@ -52,14 +114,9 @@ export async function POST(req: NextRequest) {
 
   const sent: Array<{ shopId: string; phone: string; mode: "text" | "template"; summary: string }> = [];
   for (const shop of targets) {
-    const briefing = buildShopStockBriefing(state, shop);
+    const briefing = buildShopStockBriefing(stateForBriefing, shop);
     const normPhone = normalizePhone(shop.phone);
-    const hasRecentInbound = state.whatsappMessages.some(
-      (m) =>
-        m.direction === "inbound" &&
-        normalizePhone(m.phone) === normPhone &&
-        nowMs - new Date(m.createdAt).getTime() <= WINDOW_24H_MS
-    );
+    const hasRecentInbound = recentInboundPhones.has(normPhone);
 
     if (hasRecentInbound) {
       await sendWhatsappMessage({ to: shop.phone, body: briefing.summaryHi, messageType: "text" });

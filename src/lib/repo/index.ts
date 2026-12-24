@@ -16,3 +16,5 @@ export * from "./shop-api";
 export * from "./whatsapp";
 export * from "./controls";
 export * from "./privacy";
+export * from "./prescriptions";
+export * from "./pharmacy";

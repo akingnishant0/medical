@@ -1,4 +1,6 @@
-import { getDataBackend } from "@/db";
+import { and, eq, gte, lte, sql } from "drizzle-orm";
+import { getDataBackend, getDb } from "@/db";
+import { adCampaign, adSlot, searchLog } from "@/db/schema";
 import { listCatalogItems, listShops, listShopStock } from "./repo";
 import { getStore, saveStore, makeId } from "./store";
 import { parseShoppingList } from "./ai";
@@ -75,7 +77,7 @@ export async function runBuyerListSearch(params: {
     listShopStock(),
   ]);
   const isSupa = getDataBackend() === "supabase";
-  const state = getStore();
+  const state = isSupa ? null : getStore();
   const parsedItems = await parseShoppingList(params.rawList, catalogItems);
   const catalogIds = Array.from(
     new Set(parsedItems.map((p) => p.catalogItemId).filter(Boolean) as string[])
@@ -209,43 +211,123 @@ export async function runBuyerListSearch(params: {
   });
 
   // Sponsored ad slots matching search items or area
-  const nowIso = new Date().toISOString();
-  const matchedAds = (isSupa ? [] : state.adCampaigns)
-    .filter(
-      (c) =>
-        c.active &&
-        c.placement === "search_results" &&
-        c.startAt <= nowIso &&
-        c.endAt >= nowIso &&
-        (c.targetArea === "all" || params.areaLabel.toLowerCase().includes(c.targetArea.toLowerCase())) &&
-        (!c.targetItemId || catalogIds.includes(c.targetItemId))
-    )
-    .slice(0, 2);
+  const now = new Date();
+  const nowIso = now.toISOString();
+  let matchedAds: AdCampaign[] = [];
 
-  // Increment impressions
-  matchedAds.forEach((ad) => {
-    ad.impressions += 1;
-  });
+  if (isSupa) {
+    try {
+      const db = getDb();
+      const rows = await db
+        .select({ campaign: adCampaign })
+        .from(adCampaign)
+        .innerJoin(adSlot, eq(adCampaign.adSlotId, adSlot.id))
+        .where(
+          and(
+            eq(adCampaign.active, true),
+            eq(adSlot.active, true),
+            eq(adSlot.placement, "search_results"),
+            lte(adCampaign.startAt, now),
+            gte(adCampaign.endAt, now)
+          )
+        );
+      matchedAds = rows
+        .map(({ campaign }) => ({
+          id: campaign.id,
+          adSlotId: campaign.adSlotId,
+          placement: "search_results" as const,
+          title: campaign.title,
+          titleHi: campaign.titleHi || campaign.title,
+          body: campaign.body,
+          ctaLabel: campaign.ctaLabel,
+          ctaUrl: campaign.ctaUrl,
+          sponsorName: campaign.sponsorName,
+          targetArea: campaign.targetArea,
+          targetRadiusKm: campaign.targetRadiusKm ? Number(campaign.targetRadiusKm) : null,
+          targetCategory: campaign.targetCategory,
+          targetItemId: campaign.targetItemId,
+          startAt: campaign.startAt.toISOString(),
+          endAt: campaign.endAt.toISOString(),
+          impressions: campaign.impressions,
+          clicks: campaign.clicks,
+          active: campaign.active,
+          createdAt: campaign.createdAt.toISOString(),
+        }))
+        .filter(
+          (c) =>
+            (c.targetArea === "all" || params.areaLabel.toLowerCase().includes(c.targetArea.toLowerCase())) &&
+            (!c.targetItemId || catalogIds.includes(c.targetItemId))
+        )
+        .slice(0, 2);
 
-  if (params.recordLog !== false) {
-    state.searchLogs.push({
-      id: makeId("slog"),
-      buyerId: params.buyerId || null,
-      // DPDP Act: store coarse area / grid cell ONLY, never exact lat/lng
-      areaCell: toCoarseAreaCell(params.location, params.areaLabel),
-      rawList: params.rawList.slice(0, 500),
-      parsedItems,
-      results: {
-        singleShopId: singleShop?.shopId || null,
-        comboShopIds: bestCombo.map((s) => s.shopId),
-        matchedCount: parsedItems.filter((p) => p.catalogItemId).length,
-        totalCount: parsedItems.length,
-      },
-      createdAt: nowIso,
+      for (const ad of matchedAds) {
+        ad.impressions += 1;
+        await db
+          .update(adCampaign)
+          .set({ impressions: sql`${adCampaign.impressions} + 1` })
+          .where(eq(adCampaign.id, ad.id));
+      }
+    } catch {
+      matchedAds = [];
+    }
+
+    if (params.recordLog !== false) {
+      const uuidOk = Boolean(
+        params.buyerId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(params.buyerId)
+      );
+      await getDb()
+        .insert(searchLog)
+        .values({
+          buyerId: uuidOk ? params.buyerId! : null,
+          areaCell: toCoarseAreaCell(params.location, params.areaLabel),
+          rawList: params.rawList.slice(0, 500),
+          parsedItems,
+          results: {
+            singleShopId: singleShop?.shopId || null,
+            comboShopIds: bestCombo.map((s) => s.shopId),
+            matchedCount: parsedItems.filter((p) => p.catalogItemId).length,
+            totalCount: parsedItems.length,
+          },
+        })
+        .catch(() => {});
+    }
+  } else if (state) {
+    matchedAds = state.adCampaigns
+      .filter(
+        (c) =>
+          c.active &&
+          c.placement === "search_results" &&
+          c.startAt <= nowIso &&
+          c.endAt >= nowIso &&
+          (c.targetArea === "all" || params.areaLabel.toLowerCase().includes(c.targetArea.toLowerCase())) &&
+          (!c.targetItemId || catalogIds.includes(c.targetItemId))
+      )
+      .slice(0, 2);
+
+    matchedAds.forEach((ad) => {
+      ad.impressions += 1;
     });
-  }
 
-  saveStore(state);
+    if (params.recordLog !== false) {
+      state.searchLogs.push({
+        id: makeId("slog"),
+        buyerId: params.buyerId || null,
+        // DPDP Act: store coarse area / grid cell ONLY, never exact lat/lng
+        areaCell: toCoarseAreaCell(params.location, params.areaLabel),
+        rawList: params.rawList.slice(0, 500),
+        parsedItems,
+        results: {
+          singleShopId: singleShop?.shopId || null,
+          comboShopIds: bestCombo.map((s) => s.shopId),
+          matchedCount: parsedItems.filter((p) => p.catalogItemId).length,
+          totalCount: parsedItems.length,
+        },
+        createdAt: nowIso,
+      });
+    }
+
+    saveStore(state);
+  }
 
   return {
     areaLabel: params.areaLabel,

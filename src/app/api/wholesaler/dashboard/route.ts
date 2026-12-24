@@ -1,14 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getStore, saveStore, makeId, getFreshWholesaleRates } from "@/lib/store";
 import { getAuthenticatedWholesalerSession } from "@/lib/session";
 import {
+  decideWholesaleOrderRepo,
   listCatalogItems,
+  listFreshWholesaleRatesRepo,
   listShops,
+  listWholesaleOrdersForWholesalerRepo,
+  listWholesaleRatesForWholesalerRepo,
   updateWholesalerComplianceRepo,
   updateWholesalerDeliveryRepo,
   updateWholesalerLocationRepo,
   updateWholesalerUiThemeRepo,
+  upsertWholesaleRateRepo,
 } from "@/lib/repo";
 import { SHOP_THEME_IDS, normalizeTemplateId } from "@/lib/shop-themes";
 import {
@@ -30,10 +34,6 @@ export async function GET(req: NextRequest) {
   if (!auth) {
     return NextResponse.json({ error: "होलसेलर लॉगिन ज़रूरी है।" }, { status: 401 });
   }
-  const state = getStore();
-  // The wholesaler record comes from the repo (Supabase or JSON), never only from the
-  // file store: on Supabase the file store has no wholesalers, which used to return 404
-  // and made the page fall back to an old phone + PIN form.
   const w = auth.wholesaler;
   const ws = {
     id: w.id,
@@ -48,38 +48,35 @@ export async function GET(req: NextRequest) {
     qrUrl: `/api/wholesaler/qr`,
   };
 
-  const [allCatalog, allShops] = await Promise.all([
-    listCatalogItems().catch(() => state.catalogItems),
-    listShops().catch(() => state.shops),
+  const [allCatalog, allShops, rawOrders, rawRates, freshRates] = await Promise.all([
+    listCatalogItems(),
+    listShops(),
+    listWholesaleOrdersForWholesalerRepo(ws.id),
+    listWholesaleRatesForWholesalerRepo(ws.id),
+    listFreshWholesaleRatesRepo(),
   ]);
 
-  const freshIds = new Set(getFreshWholesaleRates(state).map((r) => r.id));
+  const freshIds = new Set(freshRates.map((r) => r.id));
 
   // Privacy: ONLY return orders & rates belonging to THIS wholesaler (never other shops' private stock/khata/sales)
-  const orders = state.wholesaleOrders
-    .filter((o) => o.wholesalerId === ws.id)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .map((o) => {
-      const shop = allShops.find((s) => s.id === o.shopId);
-      return {
-        ...o,
-        shopName: shop?.name || o.shopId,
-        shopArea: shop?.area || "",
-        shopPhone: shop?.phone || "",
-      };
-    });
+  const orders = rawOrders.map((o) => {
+    const shop = allShops.find((s) => s.id === o.shopId);
+    return {
+      ...o,
+      shopName: shop?.name || o.shopId,
+      shopArea: shop?.area || "",
+      shopPhone: shop?.phone || "",
+    };
+  });
 
-  const rates = state.wholesaleRates
-    .filter((r) => r.wholesalerId === ws.id)
-    .sort((a, b) => b.validOn.localeCompare(a.validOn) || b.createdAt.localeCompare(a.createdAt))
-    .map((r) => {
-      const cat = allCatalog.find((c) => c.id === r.catalogItemId);
-      return {
-        ...r,
-        itemName: cat?.nameHi || r.catalogItemId,
-        isFresh: freshIds.has(r.id),
-      };
-    });
+  const rates = rawRates.map((r) => {
+    const cat = allCatalog.find((c) => c.id === r.catalogItemId);
+    return {
+      ...r,
+      itemName: cat?.nameHi || r.catalogItemId,
+      isFresh: freshIds.has(r.id),
+    };
+  });
 
   const catalog = allCatalog.map((c) => ({
     id: c.id,
@@ -236,7 +233,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, uiTheme: parsed.data.uiTheme });
   }
 
-  const state = getStore();
   const wsId = session.wholesalerId!;
 
   // 1) Accept / Reject / Deliver incoming order
@@ -244,17 +240,15 @@ export async function POST(req: NextRequest) {
     const parsed = decideOrderSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "Invalid decision" }, { status: 400 });
 
-    const order = state.wholesaleOrders.find(
-      (o) => o.id === parsed.data.orderId && o.wholesalerId === wsId
+    const order = await decideWholesaleOrderRepo(
+      wsId,
+      parsed.data.orderId,
+      parsed.data.decision,
+      parsed.data.reason
     );
     if (!order) {
       return NextResponse.json({ error: "ऑर्डर नहीं मिला।" }, { status: 404 });
     }
-    order.status = parsed.data.decision;
-    if (parsed.data.decision === "rejected") {
-      order.rejectionReason = parsed.data.reason || "होलसेलर ने मना किया";
-    }
-    saveStore(state);
     return NextResponse.json({ ok: true, order });
   }
 
@@ -263,34 +257,15 @@ export async function POST(req: NextRequest) {
     const parsed = upsertRateSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "Invalid rate" }, { status: 400 });
     const today = parsed.data.validOn || new Date().toISOString().slice(0, 10);
-    const existing = state.wholesaleRates.find(
-      (r) =>
-        r.wholesalerId === wsId &&
-        r.catalogItemId === parsed.data.catalogItemId &&
-        r.packSize === parsed.data.packSize
-    );
-    if (existing) {
-      existing.rate = parsed.data.rate;
-      existing.validOn = today;
-      existing.approved = true;
-      existing.source = "admin";
-      saveStore(state);
-      return NextResponse.json({ ok: true, rate: existing });
-    }
-    const created = {
-      id: makeId("wr"),
+    const result = await upsertWholesaleRateRepo({
       wholesalerId: wsId,
       catalogItemId: parsed.data.catalogItemId,
       packSize: parsed.data.packSize,
       rate: parsed.data.rate,
       validOn: today,
-      source: "admin" as const,
-      approved: true,
-      createdAt: new Date().toISOString(),
-    };
-    state.wholesaleRates.push(created);
-    saveStore(state);
-    return NextResponse.json({ ok: true, rate: created });
+      source: "admin",
+    });
+    return NextResponse.json({ ok: true, rate: result.rate });
   }
 
   // 3) Bulk CSV rate upload (columns: barcode or item_name, pack_size, rate, valid_on?)
@@ -305,6 +280,7 @@ export async function POST(req: NextRequest) {
     if (rateIdx === -1) {
       return NextResponse.json({ error: "CSV में 'rate' कॉलम ज़रूरी है।" }, { status: 400 });
     }
+    const catalogItems = await listCatalogItems();
     const today = new Date().toISOString().slice(0, 10);
     let added = 0;
     let updated = 0;
@@ -320,8 +296,8 @@ export async function POST(req: NextRequest) {
       const barcode = idx("barcode") >= 0 ? r[idx("barcode")]?.trim() : "";
       const name = (idx("item_name") >= 0 ? r[idx("item_name")] : idx("name") >= 0 ? r[idx("name")] : "")?.trim();
       const cat =
-        (barcode ? state.catalogItems.find((c) => c.barcode === barcode) : undefined) ||
-        (name ? matchCatalogItem(name, state.catalogItems).best : null);
+        (barcode ? catalogItems.find((c) => c.barcode === barcode) : undefined) ||
+        (name ? matchCatalogItem(name, catalogItems).best : null);
 
       if (!cat) {
         skipped.push(`Line ${i + 1}: item not matched (${barcode || name})`);
@@ -330,31 +306,18 @@ export async function POST(req: NextRequest) {
       const packSize = (idx("pack_size") >= 0 ? r[idx("pack_size")]?.trim() : "") || `${cat.sizeValue} ${cat.sizeUnit}`;
       const validOn = (idx("valid_on") >= 0 ? r[idx("valid_on")]?.trim() : "") || today;
 
-      const existing = state.wholesaleRates.find(
-        (x) => x.wholesalerId === wsId && x.catalogItemId === cat.id && x.packSize === packSize
-      );
-      if (existing) {
-        existing.rate = rateVal;
-        existing.validOn = validOn;
-        existing.approved = true;
-        updated++;
-      } else {
-        state.wholesaleRates.push({
-          id: makeId("wr"),
-          wholesalerId: wsId,
-          catalogItemId: cat.id,
-          packSize,
-          rate: rateVal,
-          validOn,
-          source: "admin",
-          approved: true,
-          createdAt: new Date().toISOString(),
-        });
-        added++;
-      }
+      const res = await upsertWholesaleRateRepo({
+        wholesalerId: wsId,
+        catalogItemId: cat.id,
+        packSize,
+        rate: rateVal,
+        validOn,
+        source: "admin",
+      });
+      if (res.created) added++;
+      else updated++;
     }
 
-    saveStore(state);
     return NextResponse.json({ ok: true, added, updated, skipped });
   }
 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getStore } from "@/lib/store";
+import { findBillWithShopForPdfRepo } from "@/lib/repo";
 import { getAuthenticatedShopSession } from "@/lib/session";
 import { generateGstBillPdf } from "@/lib/pharmacy/billing";
 
@@ -8,9 +8,9 @@ export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("token") || "";
   if (!id) return NextResponse.json({ error: "Bill id required" }, { status: 400 });
 
-  const state = getStore();
-  const bill = state.bills.find((b) => b.id === id);
-  if (!bill) return NextResponse.json({ error: "Bill not found" }, { status: 404 });
+  const found = await findBillWithShopForPdfRepo(id);
+  if (!found) return NextResponse.json({ error: "Bill not found" }, { status: 404 });
+  const { bill, shop, verifiedLicenseLabels: verifiedLicenses } = found;
 
   let allowed = Boolean(token && bill.shareToken && token === bill.shareToken);
   if (!allowed) {
@@ -22,13 +22,6 @@ export async function GET(req: NextRequest) {
     }
   }
   if (!allowed) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const shop = state.shops.find((s) => s.id === bill.shopId);
-  if (!shop) return NextResponse.json({ error: "Shop not found" }, { status: 404 });
-
-  const verifiedLicenses = (state.shopDocuments || [])
-    .filter((d) => d.shopId === shop.id && Boolean(d.verifiedAt))
-    .map((d) => `${d.title}: ${d.docNumber}`);
 
   const pdfBytes = await generateGstBillPdf({
     bill,

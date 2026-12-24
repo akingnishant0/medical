@@ -1,4 +1,4 @@
-import { eq, desc } from "drizzle-orm";
+import { and, eq, desc } from "drizzle-orm";
 import { getDataBackend, getDb, getPool } from "@/db";
 import { wholesaleRate, wholesaleOrder } from "@/db/schema";
 import { getStore, saveStore, makeId, getFreshWholesaleRates } from "@/lib/store";
@@ -662,4 +662,201 @@ export async function purgeExpiredWholesalerTrashRepo(now = new Date()): Promise
     }
   }
   return purged;
+}
+
+export async function listWholesaleOrdersForWholesalerRepo(
+  wholesalerId: string
+): Promise<WholesaleOrder[]> {
+  if (getDataBackend() === "supabase") {
+    const rows = await getDb()
+      .select()
+      .from(wholesaleOrder)
+      .where(eq(wholesaleOrder.wholesalerId, wholesalerId))
+      .orderBy(desc(wholesaleOrder.createdAt));
+    return rows.map((r) => ({
+      id: r.id,
+      shopId: r.shopId,
+      wholesalerId: r.wholesalerId,
+      lines: r.lines as WholesaleOrder["lines"],
+      total: Number(r.total),
+      status: r.status as WholesaleOrder["status"],
+      rejectionReason: r.rejectionReason ?? undefined,
+      createdAt: r.createdAt.toISOString(),
+    }));
+  }
+  return getStore()
+    .wholesaleOrders.filter((o) => o.wholesalerId === wholesalerId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function listWholesaleRatesForWholesalerRepo(
+  wholesalerId: string
+): Promise<WholesaleRate[]> {
+  if (getDataBackend() === "supabase") {
+    const rows = await getDb()
+      .select()
+      .from(wholesaleRate)
+      .where(eq(wholesaleRate.wholesalerId, wholesalerId))
+      .orderBy(desc(wholesaleRate.validOn), desc(wholesaleRate.createdAt));
+    return rows.map((r) => ({
+      id: r.id,
+      wholesalerId: r.wholesalerId,
+      catalogItemId: r.catalogItemId,
+      packSize: r.packSize,
+      rate: Number(r.rate),
+      validOn: r.validOn,
+      source: r.source as WholesaleRate["source"],
+      approved: r.approved,
+      createdAt: r.createdAt.toISOString(),
+    }));
+  }
+  return getStore()
+    .wholesaleRates.filter((r) => r.wholesalerId === wholesalerId)
+    .sort((a, b) => b.validOn.localeCompare(a.validOn) || b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function decideWholesaleOrderRepo(
+  wholesalerId: string,
+  orderId: string,
+  decision: "accepted" | "rejected" | "delivered",
+  reason?: string
+): Promise<WholesaleOrder | null> {
+  if (getDataBackend() === "supabase") {
+    const [updated] = await getDb()
+      .update(wholesaleOrder)
+      .set({
+        status: decision,
+        rejectionReason: decision === "rejected" ? reason || "होलसेलर ने मना किया" : null,
+      })
+      .where(and(eq(wholesaleOrder.id, orderId), eq(wholesaleOrder.wholesalerId, wholesalerId)))
+      .returning();
+    if (!updated) return null;
+    return {
+      id: updated.id,
+      shopId: updated.shopId,
+      wholesalerId: updated.wholesalerId,
+      lines: updated.lines as WholesaleOrder["lines"],
+      total: Number(updated.total),
+      status: updated.status as WholesaleOrder["status"],
+      rejectionReason: updated.rejectionReason ?? undefined,
+      createdAt: updated.createdAt.toISOString(),
+    };
+  }
+  const state = getStore();
+  const order = state.wholesaleOrders.find(
+    (o) => o.id === orderId && o.wholesalerId === wholesalerId
+  );
+  if (!order) return null;
+  order.status = decision;
+  if (decision === "rejected") {
+    order.rejectionReason = reason || "होलसेलर ने मना किया";
+  }
+  saveStore(state);
+  return order;
+}
+
+export async function upsertWholesaleRateRepo(params: {
+  wholesalerId: string;
+  catalogItemId: string;
+  packSize: string;
+  rate: number;
+  validOn: string;
+  source?: "admin" | "voice";
+}): Promise<{ rate: WholesaleRate; created: boolean }> {
+  const source = params.source || "admin";
+  if (getDataBackend() === "supabase") {
+    const db = getDb();
+    const existing = await db
+      .select()
+      .from(wholesaleRate)
+      .where(
+        and(
+          eq(wholesaleRate.wholesalerId, params.wholesalerId),
+          eq(wholesaleRate.catalogItemId, params.catalogItemId),
+          eq(wholesaleRate.packSize, params.packSize)
+        )
+      )
+      .limit(1);
+    if (existing[0]) {
+      const [row] = await db
+        .update(wholesaleRate)
+        .set({
+          rate: String(params.rate),
+          validOn: params.validOn,
+          approved: true,
+          source,
+        })
+        .where(eq(wholesaleRate.id, existing[0].id))
+        .returning();
+      return {
+        created: false,
+        rate: {
+          id: row.id,
+          wholesalerId: row.wholesalerId,
+          catalogItemId: row.catalogItemId,
+          packSize: row.packSize,
+          rate: Number(row.rate),
+          validOn: row.validOn,
+          source: row.source as WholesaleRate["source"],
+          approved: row.approved,
+          createdAt: row.createdAt.toISOString(),
+        },
+      };
+    }
+    const [row] = await db
+      .insert(wholesaleRate)
+      .values({
+        wholesalerId: params.wholesalerId,
+        catalogItemId: params.catalogItemId,
+        packSize: params.packSize,
+        rate: String(params.rate),
+        validOn: params.validOn,
+        source,
+        approved: true,
+      })
+      .returning();
+    return {
+      created: true,
+      rate: {
+        id: row.id,
+        wholesalerId: row.wholesalerId,
+        catalogItemId: row.catalogItemId,
+        packSize: row.packSize,
+        rate: Number(row.rate),
+        validOn: row.validOn,
+        source: row.source as WholesaleRate["source"],
+        approved: row.approved,
+        createdAt: row.createdAt.toISOString(),
+      },
+    };
+  }
+  const state = getStore();
+  const existing = state.wholesaleRates.find(
+    (r) =>
+      r.wholesalerId === params.wholesalerId &&
+      r.catalogItemId === params.catalogItemId &&
+      r.packSize === params.packSize
+  );
+  if (existing) {
+    existing.rate = params.rate;
+    existing.validOn = params.validOn;
+    existing.approved = true;
+    existing.source = source;
+    saveStore(state);
+    return { created: false, rate: existing };
+  }
+  const created: WholesaleRate = {
+    id: makeId("wr"),
+    wholesalerId: params.wholesalerId,
+    catalogItemId: params.catalogItemId,
+    packSize: params.packSize,
+    rate: params.rate,
+    validOn: params.validOn,
+    source,
+    approved: true,
+    createdAt: new Date().toISOString(),
+  };
+  state.wholesaleRates.push(created);
+  saveStore(state);
+  return { created: true, rate: created };
 }

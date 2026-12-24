@@ -1,20 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getStore, saveStore } from "@/lib/store";
+import {
+  commitStockImportRepo,
+  confirmPrescriptionRepo,
+  createPharmacyBillRepo,
+  getPharmacyDashboardRepo,
+  previewStockImportRepo,
+  recordPurchaseInvoiceRepo,
+  returnOrCancelBillRepo,
+  saveShopGstSettingsRepo,
+} from "@/lib/repo";
 import { sanitizeText } from "@/lib/security";
 import { getAuthenticatedShopSession } from "@/lib/session";
 import { validateGstin } from "@/lib/compliance";
 import {
-  computeProfitReport,
-  createPharmacyBill,
-  getExpiryAlerts,
-  recordPurchaseInvoice,
-  returnOrCancelBill,
-} from "@/lib/pharmacy/billing";
-import {
   autoGuessImportMapping,
-  commitStockImport,
   parseImportTable,
-  previewStockImport,
   type ImportColumnMapping,
 } from "@/lib/pharmacy/import";
 
@@ -28,48 +28,10 @@ export async function GET(req: NextRequest) {
   if (!auth) {
     return NextResponse.json({ error: "दुकानदार लॉगिन ज़रूरी है।" }, { status: 401 });
   }
-  const session = { ...auth.session, shopId: auth.shop.id };
 
-  const state = getStore();
-  const shop = state.shops.find((s) => s.id === session.shopId && s.status !== "deleted");
-  if (!shop) return NextResponse.json({ error: "Shop not found" }, { status: 404 });
-
-  const batches = (state.stockBatches || []).filter((b) => b.shopId === shop.id);
-  const expiryAlerts = getExpiryAlerts(state, shop.id);
-  const bills = state.bills
-    .filter((b) => b.shopId === shop.id)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 50);
-  const movements = (state.stockMovements || [])
-    .filter((m) => m.shopId === shop.id)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 60);
-  const purchaseInvoices = (state.purchaseInvoices || [])
-    .filter((p) => p.shopId === shop.id)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const profitReport = computeProfitReport(state, shop.id);
-  const h1Register = (state.scheduleH1Register || [])
-    .filter((h) => h.shopId === shop.id)
-    .sort((a, b) => b.dispensedOn.localeCompare(a.dispensedOn));
-  const prescriptions = (state.prescriptionUploads || [])
-    .filter((p) => p.shopId === shop.id && !p.deletedAt)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-
-  return NextResponse.json({
-    gstSettings: {
-      gstin: shop.gstin || "",
-      state: shop.state || "Uttar Pradesh",
-      invoicePrefix: shop.invoicePrefix || "DY",
-    },
-    batches,
-    expiryAlerts,
-    bills,
-    movements,
-    purchaseInvoices,
-    profitReport,
-    h1Register,
-    prescriptions,
-  });
+  const data = await getPharmacyDashboardRepo(auth.shop.id);
+  if (!data) return NextResponse.json({ error: "Shop not found" }, { status: 404 });
+  return NextResponse.json(data);
 }
 
 export async function POST(req: NextRequest) {
@@ -82,7 +44,10 @@ export async function POST(req: NextRequest) {
   if (!auth) {
     return NextResponse.json({ error: "दुकानदार लॉगिन ज़रूरी है।" }, { status: 401 });
   }
-  const session = { ...auth.session, shopId: auth.shop.id };
+  const shop = auth.shop;
+  if (shop.status === "deleted") {
+    return NextResponse.json({ error: "Shop not found" }, { status: 404 });
+  }
 
   let body: Record<string, unknown>;
   try {
@@ -91,10 +56,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "अमान्य JSON अनुरोध।" }, { status: 400 });
   }
 
-  const state = getStore();
-  const shop = state.shops.find((s) => s.id === session.shopId && s.status !== "deleted");
-  if (!shop) return NextResponse.json({ error: "Shop not found" }, { status: 404 });
-
   const action = String(body.action || "");
 
   if (action === "save_gst_settings") {
@@ -102,11 +63,12 @@ export async function POST(req: NextRequest) {
     if (gstin && !validateGstin(gstin)) {
       return NextResponse.json({ error: "सही 15 अंकों का GSTIN डालें।" }, { status: 400 });
     }
-    shop.gstin = gstin || null;
-    shop.state = sanitizeText(String(body.state || "Uttar Pradesh"), 60);
-    shop.invoicePrefix = sanitizeText(String(body.invoicePrefix || "DY"), 12).toUpperCase() || "DY";
-    shop.updatedAt = new Date().toISOString();
-    saveStore(state);
+    await saveShopGstSettingsRepo({
+      shopId: shop.id,
+      gstin: gstin || null,
+      stateName: sanitizeText(String(body.state || "Uttar Pradesh"), 60),
+      invoicePrefix: sanitizeText(String(body.invoicePrefix || "DY"), 12).toUpperCase() || "DY",
+    });
     return NextResponse.json({ ok: true });
   }
 
@@ -123,7 +85,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "बिल में कम से कम 1 सामान जोड़ें।" }, { status: 400 });
     }
 
-    const result = createPharmacyBill(state, {
+    const result = await createPharmacyBillRepo({
       shopId: shop.id,
       customerName: body.customerName ? sanitizeText(String(body.customerName), 80) : null,
       customerPhone: body.customerPhone ? sanitizeText(String(body.customerPhone), 20) : null,
@@ -141,7 +103,6 @@ export async function POST(req: NextRequest) {
       const status = result.code === "INSUFFICIENT_STOCK" ? 409 : 400;
       return NextResponse.json(result, { status });
     }
-    saveStore(state);
 
     const origin = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
     const pdfUrl = `${origin}/api/shop/pharmacy/bill-pdf?id=${result.bill.id}&token=${result.bill.shareToken}`;
@@ -168,9 +129,8 @@ export async function POST(req: NextRequest) {
   if (action === "return_bill") {
     const billId = String(body.billId || "");
     const reason = sanitizeText(String(body.reason || "ग्राहक वापसी"), 200);
-    const res = returnOrCancelBill(state, { shopId: shop.id, billId, reason });
+    const res = await returnOrCancelBillRepo({ shopId: shop.id, billId, reason });
     if (!res.ok) return NextResponse.json({ error: res.error }, { status: 400 });
-    saveStore(state);
     return NextResponse.json({ ok: true, bill: res.bill });
   }
 
@@ -190,14 +150,13 @@ export async function POST(req: NextRequest) {
     if (!supplierName || !invoiceNo || lines.length === 0) {
       return NextResponse.json({ error: "सप्लायर, इनवॉइस नंबर और आइटम भरें।" }, { status: 400 });
     }
-    const invoice = recordPurchaseInvoice(state, {
+    const invoice = await recordPurchaseInvoiceRepo({
       shopId: shop.id,
       supplierName,
       invoiceNo,
       invoiceDate,
       lines,
     });
-    saveStore(state);
     return NextResponse.json({ ok: true, invoice }, { status: 201 });
   }
 
@@ -208,7 +167,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "फ़ाइल खाली है या कॉलम नहीं मिले।" }, { status: 400 });
     }
     const mapping = (body.mapping as ImportColumnMapping | undefined) || autoGuessImportMapping(headers);
-    const preview = previewStockImport(state, rows, mapping);
+    const preview = await previewStockImportRepo(shop.id, rows, mapping);
     return NextResponse.json({
       headers,
       mapping,
@@ -218,37 +177,25 @@ export async function POST(req: NextRequest) {
   }
 
   if (action === "import_commit") {
-    const matched = (body.matched as Parameters<typeof commitStockImport>[1]["matched"]) || [];
+    const matched = (body.matched as Parameters<typeof commitStockImportRepo>[0]["matched"]) || [];
     const unmatchedToSubmit =
-      (body.unmatchedToSubmit as Parameters<typeof commitStockImport>[1]["unmatchedToSubmit"]) || [];
-    const res = commitStockImport(state, {
+      (body.unmatchedToSubmit as Parameters<typeof commitStockImportRepo>[0]["unmatchedToSubmit"]) || [];
+    const res = await commitStockImportRepo({
       shopId: shop.id,
       matched,
       unmatchedToSubmit,
     });
-    saveStore(state);
     return NextResponse.json({ ok: true, ...res });
   }
 
   if (action === "confirm_prescription") {
     const rxId = String(body.prescriptionId || "");
-    const rx = (state.prescriptionUploads || []).find(
-      (p) => p.id === rxId && p.shopId === shop.id && !p.deletedAt
-    );
-    if (!rx) return NextResponse.json({ error: "पर्चा नहीं मिला।" }, { status: 404 });
-    const nowIso = new Date().toISOString();
-    rx.pharmacyConfirmedAt = nowIso;
-    rx.pharmacyConfirmedBy = shop.pharmacistName || shop.ownerName;
-    if (!state.prescriptionAccessLogs) state.prescriptionAccessLogs = [];
-    state.prescriptionAccessLogs.push({
-      id: `rxlog_${Date.now()}`,
-      prescriptionId: rx.id,
-      viewerRole: "shopkeeper",
-      viewerId: shop.id,
-      action: "confirm",
-      createdAt: nowIso,
+    const rx = await confirmPrescriptionRepo({
+      prescriptionId: rxId,
+      shopId: shop.id,
+      confirmedBy: shop.pharmacistName || shop.ownerName,
     });
-    saveStore(state);
+    if (!rx) return NextResponse.json({ error: "पर्चा नहीं मिला।" }, { status: 404 });
     return NextResponse.json({ ok: true, prescription: rx });
   }
 

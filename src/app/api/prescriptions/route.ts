@@ -1,11 +1,20 @@
+import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { getStore, saveStore, makeId } from "@/lib/store";
+import { getDataBackend } from "@/db";
+import {
+  createPrescriptionRepo,
+  findPrescriptionByIdRepo,
+  findShopById,
+  listPrescriptionsForActorRepo,
+  logAndListPrescriptionAccessRepo,
+  softDeletePrescriptionRepo,
+} from "@/lib/repo";
 import { sanitizeText, verifySessionToken } from "@/lib/security";
 import { getAuthenticatedBuyerSession, getAuthenticatedShopSession } from "@/lib/session";
 import { getPrivateStorage } from "@/lib/storage";
 import { getFeatureFlags } from "@/lib/features";
 import { CLINIC_PHARMACY_RULES } from "@/config/compliance";
-import type { PrescriptionUpload } from "@/lib/types";
+import { makeId } from "@/lib/store";
 
 async function resolveActor(req: NextRequest): Promise<{ role: "buyer" | "shopkeeper" | "admin"; id: string } | null> {
   try {
@@ -86,11 +95,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "दुकान, मरीज़ का नाम और पर्चा फ़ाइल ज़रूरी है।" }, { status: 400 });
   }
 
-  const state = getStore();
-  const shop = state.shops.find((s) => s.id === shopId && s.status !== "deleted");
-  if (!shop) return NextResponse.json({ error: "Shop not found" }, { status: 404 });
+  const shop = await findShopById(shopId);
+  if (!shop || shop.status === "deleted") {
+    return NextResponse.json({ error: "Shop not found" }, { status: 404 });
+  }
 
-  const id = makeId("rx");
+  const id = getDataBackend() === "supabase" ? crypto.randomUUID() : makeId("rx");
   const storage = getPrivateStorage();
   const saved = await storage.save({
     namespace: `${shop.id}_rx`,
@@ -104,23 +114,16 @@ export async function POST(req: NextRequest) {
   const exp = new Date(now);
   exp.setUTCDate(exp.getUTCDate() + CLINIC_PHARMACY_RULES.prescriptionRetentionDays);
 
-  if (!state.prescriptionUploads) state.prescriptionUploads = [];
-  const rx: PrescriptionUpload = {
+  const rx = await createPrescriptionRepo({
     id,
     buyerId,
     shopId: shop.id,
     patientName,
-    consentAt: now.toISOString(),
+    consentAt: now,
     filePath: saved.key,
     mimeType: saved.mimeType,
-    pharmacyConfirmedAt: null,
-    pharmacyConfirmedBy: null,
-    expiresAt: exp.toISOString(),
-    deletedAt: null,
-    createdAt: now.toISOString(),
-  };
-  state.prescriptionUploads.push(rx);
-  saveStore(state);
+    expiresAt: exp,
+  });
 
   return NextResponse.json({ ok: true, prescription: rx }, { status: 201 });
 }
@@ -139,12 +142,9 @@ export async function GET(req: NextRequest) {
   if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const id = req.nextUrl.searchParams.get("id");
-  const state = getStore();
-  if (!state.prescriptionUploads) state.prescriptionUploads = [];
-  if (!state.prescriptionAccessLogs) state.prescriptionAccessLogs = [];
 
   if (id) {
-    const rx = state.prescriptionUploads.find((p) => p.id === id && !p.deletedAt);
+    const rx = await findPrescriptionByIdRepo(id);
     if (!rx) return NextResponse.json({ error: "Prescription not found" }, { status: 404 });
 
     const allowed =
@@ -156,26 +156,16 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "यह स्वास्थ्य दस्तावेज़ निजी है।" }, { status: 403 });
     }
 
-    state.prescriptionAccessLogs.push({
-      id: makeId("rxlog"),
+    const logs = await logAndListPrescriptionAccessRepo({
       prescriptionId: rx.id,
       viewerRole: actor.role,
       viewerId: actor.id,
       action: "view",
-      createdAt: new Date().toISOString(),
     });
-    saveStore(state);
-
-    const logs = state.prescriptionAccessLogs.filter((l) => l.prescriptionId === rx.id);
     return NextResponse.json({ prescription: rx, accessLogs: logs });
   }
 
-  const visible = state.prescriptionUploads.filter((rx) => {
-    if (rx.deletedAt) return false;
-    if (actor.role === "admin") return true;
-    if (actor.role === "shopkeeper") return rx.shopId === actor.id;
-    return rx.buyerId === actor.id;
-  });
+  const visible = await listPrescriptionsForActorRepo(actor);
   return NextResponse.json({ prescriptions: visible });
 }
 
@@ -191,8 +181,7 @@ export async function DELETE(req: NextRequest) {
   if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const id = req.nextUrl.searchParams.get("id") || "";
-  const state = getStore();
-  const rx = (state.prescriptionUploads || []).find((p) => p.id === id && !p.deletedAt);
+  const rx = await findPrescriptionByIdRepo(id);
   if (!rx) return NextResponse.json({ error: "Prescription not found" }, { status: 404 });
 
   const canDelete =
@@ -202,17 +191,10 @@ export async function DELETE(req: NextRequest) {
   }
 
   await getPrivateStorage().remove(rx.filePath).catch(() => {});
-  const nowIso = new Date().toISOString();
-  rx.deletedAt = nowIso;
-  if (!state.prescriptionAccessLogs) state.prescriptionAccessLogs = [];
-  state.prescriptionAccessLogs.push({
-    id: makeId("rxlog"),
+  await softDeletePrescriptionRepo({
     prescriptionId: rx.id,
     viewerRole: actor.role,
     viewerId: actor.id,
-    action: "delete",
-    createdAt: nowIso,
   });
-  saveStore(state);
   return NextResponse.json({ ok: true });
 }
