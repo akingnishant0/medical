@@ -29,6 +29,8 @@ import { POST as privacyPost } from "../src/app/api/privacy/route";
 import { GET as simGet, POST as simPost } from "../src/app/api/whatsapp/simulate/route";
 import { GET as shopByIdGet } from "../src/app/api/shops/[id]/route";
 import { GET as supportGet, POST as supportPost, PATCH as supportPatch } from "../src/app/api/support/route";
+import { POST as buyerAuthPost } from "../src/app/api/buyer/auth/route";
+import { POST as vendorAuthPost } from "../src/app/api/vendor/auth/route";
 import robots from "../src/app/robots";
 import sitemap from "../src/app/sitemap";
 import { buildBreadcrumbSchema, buildOrganizationSchema, buildWebSiteSchema } from "../src/lib/seo/schema";
@@ -428,5 +430,78 @@ describe("Security Hardening, Support & SEO", () => {
     const slugs = new Set(PHARMACY_GUIDES.map((g) => g.slug));
     assert.equal(slugs.size, 8);
     assert.ok(UP_FSDA_FAQS.some((f) => f.aEn.includes("1800-180-3024")));
+  });
+
+  it("enforces single-use, role-bound, anti-enumeration email password reset tokens", async () => {
+    // 1. Unknown email still returns neutral 200 (no enumeration)
+    const unknownRes = await buyerAuthPost(
+      new NextRequest("http://localhost/api/buyer/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset_email_request", email: "nobody@example.com" }),
+      })
+    );
+    assert.equal(unknownRes.status, 200);
+    const unknownData = (await unknownRes.json()) as { ok: boolean; devPreviewUrl?: string };
+    assert.equal(unknownData.ok, true);
+    assert.equal(unknownData.devPreviewUrl, undefined);
+
+    // 2. Register a buyer and request email reset
+    await buyerAuthPost(
+      new NextRequest("http://localhost/api/buyer/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "register",
+          name: "Test Patient",
+          phone: "9897012340",
+          email: "resetpatient@example.com",
+          password: "OldPassword123",
+        }),
+      })
+    );
+
+    const reqRes = await buyerAuthPost(
+      new NextRequest("http://localhost/api/buyer/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset_email_request", email: "resetpatient@example.com" }),
+      })
+    );
+    assert.equal(reqRes.status, 200);
+    const reqData = (await reqRes.json()) as { ok: boolean; devPreviewUrl?: string };
+    assert.ok(reqData.devPreviewUrl);
+    const token = new URL(reqData.devPreviewUrl!).searchParams.get("token");
+    assert.ok(token);
+
+    // 3. Buyer token cannot be used against vendor auth endpoint
+    const wrongRoleRes = await vendorAuthPost(
+      new NextRequest("http://localhost/api/vendor/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset_email_confirm", token, newPassword: "NewPassword123" }),
+      })
+    );
+    assert.equal(wrongRoleRes.status, 400);
+
+    // 4. First confirm succeeds
+    const okConfirm = await buyerAuthPost(
+      new NextRequest("http://localhost/api/buyer/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset_email_confirm", token, newPassword: "NewPassword123" }),
+      })
+    );
+    assert.equal(okConfirm.status, 200);
+
+    // 5. Replaying the same token fails (strictly single-use)
+    const replayRes = await buyerAuthPost(
+      new NextRequest("http://localhost/api/buyer/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset_email_confirm", token, newPassword: "AnotherPassword123" }),
+      })
+    );
+    assert.equal(replayRes.status, 400);
   });
 });

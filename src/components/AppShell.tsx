@@ -335,6 +335,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
     "privacy",
     "property",
     "q",
+    "reset-password",
     "s",
     "search",
     "services",

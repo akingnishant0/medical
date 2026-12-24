@@ -236,27 +236,37 @@ function AccountInner() {
     setMsg("");
     setBusy(true);
     try {
+      const actionName = otpStatus.available ? "reset_request" : "reset_email_request";
       const res = await fetch("/api/buyer/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "reset_request", email }),
+        body: JSON.stringify({ action: actionName, email }),
       });
       const d = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
         messageHi?: string;
         devPreviewOtp?: string;
+        devPreviewUrl?: string;
       };
       if (!res.ok || !d.ok) {
-        setErr(d.error || t("OTP भेजने में दिक्कत आई।", "Could not send OTP."));
+        setErr(d.error || t("अनुरोध भेजने में दिक्कत आई।", "Could not send reset request."));
         return;
       }
-      setResetOtpSent(true);
-      setMsg(
-        d.devPreviewOtp
-          ? `${d.messageHi || "OTP भेजा गया।"} (Dev OTP: ${d.devPreviewOtp})`
-          : d.messageHi || t("अगर यह ईमेल पंजीकृत है, तो रजिस्टर्ड मोबाइल नंबर पर OTP भेजा गया है।", "If registered, an OTP was sent to your mobile.")
-      );
+      if (otpStatus.available) {
+        setResetOtpSent(true);
+        setMsg(
+          d.devPreviewOtp
+            ? `${d.messageHi || "OTP भेजा गया।"} (Dev OTP: ${d.devPreviewOtp})`
+            : d.messageHi || t("अगर यह ईमेल पंजीकृत है, तो रजिस्टर्ड मोबाइल नंबर पर OTP भेजा गया है।", "If registered, an OTP was sent to your mobile.")
+        );
+      } else {
+        setMsg(
+          d.devPreviewUrl
+            ? `${d.messageHi} (Dev Link: ${d.devPreviewUrl})`
+            : d.messageHi || t("यदि यह ईमेल रजिस्टर्ड है, तो पासवर्ड रीसेट लिंक आपके ईमेल पर भेज दिया गया है।", "If this email is registered, a password reset link has been sent.")
+        );
+      }
     } catch {
       setErr(t("सर्वर से जुड़ने में दिक्कत आई — कृपया दोबारा कोशिश करें।", "Network or server error. Please try again."));
     } finally {
@@ -522,26 +532,17 @@ function AccountInner() {
               >
                 {busy ? t("जाँच रहे हैं…", "Signing in…") : t("लॉगिन करें", "Sign In")}
               </button>
-              {otpStatus.available ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode("forgot");
-                    setErr("");
-                    setMsg("");
-                  }}
-                  className="w-full text-xs font-semibold text-[#0A5A72] hover:text-[#0FA67A] cursor-pointer"
-                >
-                  {t("पासवर्ड भूल गए? (Forgot Password)", "Forgot Password?")}
-                </button>
-              ) : (
-                <p className="text-center text-xs text-slate-500">
-                  {t("पासवर्ड मदद के लिए", "Need password help?")}{" "}
-                  <Link href="/support" className="font-semibold text-[#0A5A72] underline">
-                    {t("सपोर्ट पर संपर्क करें", "Contact Support")}
-                  </Link>
-                </p>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("forgot");
+                  setErr("");
+                  setMsg("");
+                }}
+                className="w-full text-xs font-semibold text-[#0A5A72] hover:text-[#0FA67A] cursor-pointer"
+              >
+                {t("पासवर्ड भूल गए? (Forgot Password)", "Forgot Password?")}
+              </button>
             </form>
           )}
 
@@ -671,7 +672,9 @@ function AccountInner() {
                   ? t("प्रक्रिया चल रही है…", "Please wait…")
                   : resetOtpSent
                   ? t("OTP सत्यापित करें और पासवर्ड बदलें", "Verify OTP & Reset Password")
-                  : t("रजिस्टर्ड मोबाइल पर OTP भेजें", "Send OTP to Registered Mobile")}
+                  : otpStatus.available
+                  ? t("रजिस्टर्ड मोबाइल पर OTP भेजें", "Send OTP to Registered Mobile")
+                  : t("ईमेल पर रीसेट लिंक भेजें", "Send Reset Link to Email")}
               </button>
               {resetOtpSent && (
                 <button

@@ -323,27 +323,37 @@ export default function VendorPortalPage() {
     setMsg("");
     setBusy(true);
     try {
+      const actionName = otpStatus.available ? "reset_request" : "reset_email_request";
       const res = await fetch("/api/vendor/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "reset_request", role, email }),
+        body: JSON.stringify({ action: actionName, role, email }),
       });
       const d = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
         messageHi?: string;
         devPreviewOtp?: string;
+        devPreviewUrl?: string;
       };
       if (!res.ok || !d.ok) {
-        setErr(d.error || "OTP भेजने में दिक्कत आई।");
+        setErr(d.error || "अनुरोध भेजने में दिक्कत आई।");
         return;
       }
-      setResetOtpSent(true);
-      setMsg(
-        d.devPreviewOtp
-          ? `${d.messageHi || "OTP भेजा गया।"} (Dev OTP: ${d.devPreviewOtp})`
-          : d.messageHi || "अगर यह ईमेल पंजीकृत है, तो रजिस्टर्ड मोबाइल नंबर पर OTP भेजा गया है।"
-      );
+      if (otpStatus.available) {
+        setResetOtpSent(true);
+        setMsg(
+          d.devPreviewOtp
+            ? `${d.messageHi || "OTP भेजा गया।"} (Dev OTP: ${d.devPreviewOtp})`
+            : d.messageHi || "अगर यह ईमेल पंजीकृत है, तो रजिस्टर्ड मोबाइल नंबर पर OTP भेजा गया है।"
+        );
+      } else {
+        setMsg(
+          d.devPreviewUrl
+            ? `${d.messageHi} (Dev Link: ${d.devPreviewUrl})`
+            : d.messageHi || "यदि यह ईमेल रजिस्टर्ड है, तो पासवर्ड रीसेट लिंक आपके ईमेल पर भेज दिया गया है।"
+        );
+      }
     } catch {
       setErr("सर्वर से जुड़ने में दिक्कत आई — कृपया थोड़ी देर बाद प्रयास करें।");
     } finally {
@@ -611,27 +621,17 @@ export default function VendorPortalPage() {
               >
                 {busy ? "जाँच रहे हैं..." : "लॉगिन करें"}
               </button>
-              {otpStatus.available ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMode("forgot");
-                    setErr("");
-                    setMsg("");
-                  }}
-                  className="w-full text-xs font-semibold text-[#0A5A72] hover:text-[#0FA67A] cursor-pointer"
-                >
-                  पासवर्ड भूल गए? (Forgot Password)
-                </button>
-              ) : (
-                <p className="text-center text-xs text-slate-500">
-                  पासवर्ड मदद के लिए{" "}
-                  <a href="https://wa.me/917055333390" target="_blank" rel="noreferrer" className="font-semibold text-[#0A5A72] underline">
-                    WhatsApp (+91 70553 33390)
-                  </a>{" "}
-                  या <Link href="/support" className="font-semibold text-[#0A5A72] underline">सपोर्ट फॉर्म</Link> का उपयोग करें।
-                </p>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode("forgot");
+                  setErr("");
+                  setMsg("");
+                }}
+                className="w-full text-xs font-semibold text-[#0A5A72] hover:text-[#0FA67A] cursor-pointer"
+              >
+                पासवर्ड भूल गए? (Forgot Password)
+              </button>
             </form>
           )}
 
@@ -762,7 +762,9 @@ export default function VendorPortalPage() {
                   ? "प्रक्रिया चल रही है..."
                   : resetOtpSent
                   ? "OTP सत्यापित करें और पासवर्ड बदलें"
-                  : "रजिस्टर्ड मोबाइल पर OTP भेजें"}
+                  : otpStatus.available
+                  ? "रजिस्टर्ड मोबाइल पर OTP भेजें"
+                  : "ईमेल पर रीसेट लिंक भेजें"}
               </button>
               {resetOtpSent && (
                 <button

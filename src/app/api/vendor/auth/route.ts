@@ -2,15 +2,21 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {
   checkRateLimit,
+  checkRateLimitDistributed,
+  createPasswordResetToken,
   createSessionToken,
   describeServerConfigError,
   hashPassword,
+  hashPasswordFingerprint,
   isSessionValidForPasswordChange,
+  normalizeClientIp,
   normalizePhone,
   sanitizeText,
   verifyPassword,
+  verifyPasswordResetToken,
   verifySessionToken,
 } from "@/lib/security";
+import { isEmailResetConfigured, sendPasswordResetEmail } from "@/lib/email";
 import {
   findShopByEmail,
   findShopById,
@@ -266,7 +272,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: RESET_UNAVAILABLE_HI }, { status: 503 });
     }
 
-    const parsed = resetRequestSchema.safeParse(raw);
+    const parsed = z
+      .object({
+        role: z.enum(["shopkeeper", "wholesaler"]).default("shopkeeper"),
+        email: z.string().email().max(120),
+      })
+      .safeParse(raw);
     if (!parsed.success) {
       return NextResponse.json({ error: "सही ईमेल आईडी डालें।" }, { status: 400 });
     }
@@ -380,6 +391,111 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       messageHi: "पासवर्ड बदल दिया गया है। अब नए पासवर्ड से लॉगिन करें।",
+    });
+  }
+
+  if (action === "reset_email_request") {
+    if (process.env.NODE_ENV === "production" && !isEmailResetConfigured()) {
+      return NextResponse.json(
+        { error: "ईमेल पासवर्ड रीसेट सेवा अभी सक्रिय नहीं है — कृपया WhatsApp (+91 70553 33390) से संपर्क करें।" },
+        { status: 503 }
+      );
+    }
+    const parsed = z
+      .object({
+        role: z.enum(["shopkeeper", "wholesaler"]).default("shopkeeper"),
+        email: z.string().email().max(120),
+      })
+      .safeParse(raw);
+    if (!parsed.success) {
+      return NextResponse.json({ error: "सही ईमेल आईडी डालें।" }, { status: 400 });
+    }
+    const normEmail = parsed.data.email.trim().toLowerCase();
+    const clientIp = normalizeClientIp(req.headers);
+    const rl = await checkRateLimitDistributed(
+      `vendor_email_reset:${parsed.data.role}:${normEmail}:${clientIp}`,
+      5,
+      10 * 60_000
+    );
+    if (!rl.allowed) {
+      return NextResponse.json({ error: "बहुत ज़्यादा अनुरोध — 10 मिनट बाद प्रयास करें।" }, { status: 429 });
+    }
+
+    const neutralMsg = "यदि यह ईमेल रजिस्टर्ड है, तो पासवर्ड रीसेट लिंक आपके ईमेल पर भेज दिया गया है।";
+    const account =
+      parsed.data.role === "wholesaler"
+        ? await findWholesalerByEmailRepo(normEmail)
+        : await findShopByEmail(normEmail);
+
+    if (!account || !account.email) {
+      return NextResponse.json({ ok: true, messageHi: neutralMsg });
+    }
+
+    const token = createPasswordResetToken({
+      role: parsed.data.role,
+      userId: account.id,
+      email: account.email,
+      currentPasswordHash: account.passwordHash,
+    });
+    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin).replace(/\/+$/, "");
+    const resetUrl = `${baseUrl}/reset-password?token=${encodeURIComponent(token)}`;
+    try {
+      const sent = await sendPasswordResetEmail({
+        to: account.email,
+        resetUrl,
+        accountLabel: account.name || "Partner",
+      });
+      return NextResponse.json({
+        ok: true,
+        messageHi: neutralMsg,
+        devPreviewUrl: process.env.NODE_ENV !== "production" ? sent.devPreviewUrl : undefined,
+      });
+    } catch {
+      return NextResponse.json({ error: "ईमेल भेजने में समस्या आई — कृपया थोड़ी देर बाद प्रयास करें।" }, { status: 503 });
+    }
+  }
+
+  if (action === "reset_email_confirm") {
+    const clientIp = normalizeClientIp(req.headers);
+    const rl = await checkRateLimitDistributed(`vendor_email_confirm:${clientIp}`, 10, 10 * 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json({ error: "बहुत ज़्यादा प्रयास — कृपया थोड़ी देर बाद प्रयास करें।" }, { status: 429 });
+    }
+    const parsed = z
+      .object({
+        token: z.string().min(20).max(1000),
+        newPassword: z.string().min(8).max(128),
+      })
+      .safeParse(raw);
+    if (!parsed.success) {
+      return NextResponse.json({ error: "कम से कम 8 अक्षर का नया पासवर्ड डालें।" }, { status: 400 });
+    }
+    const payload = verifyPasswordResetToken(parsed.data.token);
+    if (!payload || (payload.role !== "shopkeeper" && payload.role !== "wholesaler")) {
+      return NextResponse.json({ error: "रीसेट लिंक अमान्य या समाप्त हो चुका है।" }, { status: 400 });
+    }
+    const account =
+      payload.role === "wholesaler"
+        ? await findWholesalerByIdRepo(payload.userId)
+        : await findShopById(payload.userId);
+
+    if (!account || payload.pwdFp !== hashPasswordFingerprint(account.passwordHash)) {
+      return NextResponse.json({ error: "यह रीसेट लिंक पहले ही उपयोग हो चुका है या अमान्य है।" }, { status: 400 });
+    }
+
+    const newHash = hashPassword(parsed.data.newPassword);
+    if (payload.role === "wholesaler") {
+      await setWholesalerPasswordRepo(account.id, newHash, false);
+    } else {
+      await setShopPasswordAndEmail({
+        shopId: account.id,
+        passwordHash: newHash,
+        mustChangePassword: false,
+      });
+    }
+    return NextResponse.json({
+      ok: true,
+      messageHi: "पासवर्ड सफलतापूर्वक बदल दिया गया है। अब नए पासवर्ड से लॉगिन करें।",
     });
   }
 

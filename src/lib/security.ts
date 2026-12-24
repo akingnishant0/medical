@@ -108,6 +108,74 @@ export function isSessionValidForPasswordChange(
   return issuedAt >= changedMs;
 }
 
+export interface PasswordResetTokenPayload {
+  purpose: "pwd_reset";
+  role: "buyer" | "shopkeeper" | "wholesaler";
+  userId: string;
+  email: string;
+  pwdFp: string;
+  iat: number;
+  exp: number;
+}
+
+/** Short SHA-256 fingerprint of the current password hash so reset tokens are strictly single-use. */
+export function hashPasswordFingerprint(passwordHash: string | null | undefined): string {
+  return crypto
+    .createHash("sha256")
+    .update(passwordHash || "none")
+    .digest("hex")
+    .slice(0, 16);
+}
+
+/** Creates an HMAC-signed, 15-minute, single-use password reset token. */
+export function createPasswordResetToken(params: {
+  role: "buyer" | "shopkeeper" | "wholesaler";
+  userId: string;
+  email: string;
+  currentPasswordHash: string | null | undefined;
+}): string {
+  const now = Date.now();
+  const payload: PasswordResetTokenPayload = {
+    purpose: "pwd_reset",
+    role: params.role,
+    userId: params.userId,
+    email: params.email.trim().toLowerCase(),
+    pwdFp: hashPasswordFingerprint(params.currentPasswordHash),
+    iat: now,
+    exp: now + 15 * 60 * 1000,
+  };
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sig = crypto
+    .createHmac("sha256", getSessionSecret())
+    .update(body)
+    .digest("base64url");
+  return `${body}.${sig}`;
+}
+
+export function verifyPasswordResetToken(
+  token: string | undefined | null
+): PasswordResetTokenPayload | null {
+  if (!token) return null;
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+  const expected = crypto
+    .createHmac("sha256", getSessionSecret())
+    .update(body)
+    .digest("base64url");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as PasswordResetTokenPayload;
+    if (payload.purpose !== "pwd_reset") return null;
+    if (!payload.exp || payload.exp < Date.now()) return null;
+    if (!payload.userId || !payload.email || !payload.pwdFp) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
 /** Validates Meta WhatsApp Cloud API X-Hub-Signature-256 header. */
 export function verifyWhatsappSignature(rawBody: string, signatureHeader: string | null): boolean {
   const appSecret = process.env.WHATSAPP_APP_SECRET;
