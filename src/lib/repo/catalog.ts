@@ -226,3 +226,75 @@ export async function importCatalogItemsRepo(
   saveStore(state);
   return { added, updated, total: state.catalogItems.length };
 }
+
+export async function createCatalogItemRepo(input: {
+  barcode: string | null;
+  brand: string;
+  nameHi: string;
+  nameEn: string;
+  category: string;
+  sizeValue: number;
+  sizeUnit: CatalogItem["sizeUnit"];
+  mrp: number | null;
+  isLoose: boolean;
+  aliases: string[];
+}): Promise<CatalogItem> {
+  if (getDataBackend() === "supabase") {
+    const [row] = await getDb()
+      .insert(catalogItem)
+      .values({
+        barcode: input.barcode,
+        brand: input.brand,
+        nameHi: input.nameHi,
+        nameEn: input.nameEn,
+        category: input.category,
+        sizeValue: String(input.sizeValue),
+        sizeUnit: input.sizeUnit,
+        mrp: input.mrp !== null ? String(input.mrp) : null,
+        isLoose: input.isLoose,
+        aliases: input.aliases,
+      })
+      .returning(catalogItemSelect);
+    return {
+      id: row.id,
+      barcode: row.barcode,
+      brand: row.brand,
+      nameHi: row.nameHi,
+      nameEn: row.nameEn,
+      category: row.category,
+      sizeValue: Number(row.sizeValue),
+      sizeUnit: row.sizeUnit as CatalogItem["sizeUnit"],
+      mrp: row.mrp !== null ? Number(row.mrp) : null,
+      imageUrl: row.imageUrl,
+      imageSource: row.imageSource,
+      imageLicense: row.imageLicense,
+      isLoose: row.isLoose,
+      aliases: row.aliases,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+    };
+  }
+  const state = getStore();
+  const now = new Date().toISOString();
+  const item: CatalogItem = {
+    id: makeId("cat"),
+    barcode: input.barcode,
+    brand: input.brand,
+    nameHi: input.nameHi,
+    nameEn: input.nameEn,
+    category: input.category,
+    sizeValue: input.sizeValue,
+    sizeUnit: input.sizeUnit,
+    mrp: input.mrp,
+    imageUrl: null,
+    imageSource: null,
+    imageLicense: null,
+    isLoose: input.isLoose,
+    aliases: input.aliases,
+    createdAt: now,
+    updatedAt: now,
+  };
+  state.catalogItems.push(item);
+  saveStore(state);
+  return item;
+}

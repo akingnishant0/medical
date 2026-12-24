@@ -7,6 +7,7 @@ import type { ShopServiceProfile } from "@/config/business-profiles";
 import { findBlockedWords, getCategoryConfig, resolveCategoryId } from "@/config/categories";
 import { getFeatureFlags } from "@/lib/features";
 import {
+  createCatalogItemRepo,
   findShopById,
   listCatalogItems,
   listShopDocumentsRepo,
@@ -17,9 +18,6 @@ import {
 } from "@/lib/repo";
 import {
   getStore,
-  saveStore,
-  makeId,
-  upsertShopStock,
   buildShopStockBriefing,
   getFreshWholesaleRates,
   ensureShopSlug,
@@ -109,7 +107,7 @@ export async function GET(req: NextRequest) {
         .filter((r) => r.wholesalerId === w.id)
         .map((r) => ({
           id: r.id,
-          itemName: state.catalogItems.find((c) => c.id === r.catalogItemId)?.nameHi || r.catalogItemId,
+          itemName: allCatalogItems.find((c) => c.id === r.catalogItemId)?.nameHi || r.catalogItemId,
           packSize: r.packSize,
           rate: r.rate,
           validOn: r.validOn,
@@ -423,14 +421,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, shop: updated });
   }
 
-  const state = getStore();
-
   if (body.action === "add_custom_item") {
     const parsed = addCustomItemSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "Invalid item input" }, { status: 400 });
-    const now = new Date().toISOString();
-    const item = {
-      id: makeId("cat"),
+    const item = await createCatalogItemRepo({
       barcode: parsed.data.barcode || null,
       brand: parsed.data.brand || "",
       nameHi: parsed.data.nameHi.trim(),
@@ -439,9 +433,6 @@ export async function POST(req: NextRequest) {
       sizeValue: parsed.data.sizeValue,
       sizeUnit: parsed.data.sizeUnit,
       mrp: parsed.data.mrp ?? null,
-      imageUrl: null,
-      imageSource: null,
-      imageLicense: null,
       isLoose: !parsed.data.barcode,
       aliases: Array.from(
         new Set([
@@ -449,20 +440,14 @@ export async function POST(req: NextRequest) {
           (parsed.data.nameEn || parsed.data.nameHi).trim().toLowerCase(),
         ])
       ),
-      createdAt: now,
-      updatedAt: now,
-    };
-    state.catalogItems.push(item);
-    const stock = upsertShopStock(
-      state,
-      shop.id,
-      item.id,
-      parsed.data.quantity,
-      "admin",
-      parsed.data.price
-    );
-    shop.updatedAt = now;
-    saveStore(state);
+    });
+    const stock = await upsertShopStockRepo({
+      shopId: shop.id,
+      catalogItemId: item.id,
+      quantity: parsed.data.quantity,
+      source: "admin",
+      price: parsed.data.price,
+    });
     return NextResponse.json({ ok: true, item, stock });
   }
 
