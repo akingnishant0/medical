@@ -692,12 +692,12 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
                 <Link href="/account" className="py-1 hover:text-[var(--emerald)]">{t("मरीज़ / ग्राहक लॉगिन", "Patient / Customer Login")}</Link>
                 <Link href="/support" className="py-1 hover:text-[var(--emerald)]">{t("सहायता / सपोर्ट फॉर्म", "Help & Support Form")}</Link>
                 <a
-                  href="https://wa.me/917055333390"
+                  href="https://wa.me/918527534903"
                   target="_blank"
                   rel="noreferrer"
                   className="py-1 hover:text-[var(--emerald)]"
                 >
-                  {t("WhatsApp सहायता: +91 70553 33390", "WhatsApp Help: +91 70553 33390")}
+                  {t("WhatsApp सहायता: +91 85275 34903", "WhatsApp Help: +91 85275 34903")}
                 </a>
                 <Link href="/privacy" className="py-1 hover:text-[var(--emerald)]">{t("DPDP गोपनीयता / डेटा हटाएँ", "Privacy / Delete Data")}</Link>
               </div>

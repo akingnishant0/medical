@@ -77,9 +77,9 @@ export const PLATFORM_FEATURES: PlatformFeatureItem[] = [
     titleHi: "सीधा ग्राहक जुड़ाव — 0% कमीशन और 1-महीना मुफ्त ट्रायल",
     titleEn: "Direct Customer Connect — 0% Commission & 1-Month Free Trial",
     descHi:
-      "मरीज़ों से कोई प्लेटफॉर्म शुल्क नहीं। नए वेंडर बिना पेमेंट या GST के 1-महीने का ट्रायल शुरू कर सकते हैं; मदद के लिए +91 70553 33390 पर WhatsApp करें।",
+      "मरीज़ों से कोई प्लेटफॉर्म शुल्क नहीं। नए वेंडर बिना पेमेंट या GST के 1-महीने का ट्रायल शुरू कर सकते हैं; मदद के लिए +91 85275 34903 पर WhatsApp करें।",
     descEn:
-      "Zero platform fee for patients. Vendors can start a 1-month free trial without upfront payment; WhatsApp +91 70553 33390 for onboarding help.",
+      "Zero platform fee for patients. Vendors can start a 1-month free trial without upfront payment; WhatsApp +91 85275 34903 for onboarding help.",
     href: "/support",
   },
 ];

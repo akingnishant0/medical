@@ -397,7 +397,7 @@ export async function POST(req: NextRequest) {
   if (action === "reset_email_request") {
     if (process.env.NODE_ENV === "production" && !isEmailResetConfigured()) {
       return NextResponse.json(
-        { error: "ईमेल पासवर्ड रीसेट सेवा अभी सक्रिय नहीं है — कृपया WhatsApp (+91 70553 33390) से संपर्क करें।" },
+        { error: "ईमेल पासवर्ड रीसेट सेवा अभी सक्रिय नहीं है — कृपया WhatsApp (+91 85275 34903) से संपर्क करें।" },
         { status: 503 }
       );
     }

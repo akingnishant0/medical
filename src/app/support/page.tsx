@@ -68,20 +68,20 @@ export default function SupportPage() {
         </p>
         <div className="flex flex-wrap gap-2 pt-2">
           <a
-            href="https://wa.me/917055333390?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%81%E0%A4%9D%E0%A5%87%20MediList%20%E0%A4%AA%E0%A4%B0%20%E0%A4%B8%E0%A4%B9%E0%A4%BE%E0%A4%AF%E0%A4%A4%E0%A4%BE%20%E0%A4%9A%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%8F%E0%A5%A4"
+            href="https://wa.me/918527534903?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%81%E0%A4%9D%E0%A5%87%20MediList%20%E0%A4%AA%E0%A4%B0%20%E0%A4%B8%E0%A4%B9%E0%A4%BE%E0%A4%AF%E0%A4%A4%E0%A4%BE%20%E0%A4%9A%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%8F%E0%A5%A4"
             target="_blank"
             rel="noreferrer"
             className="min-h-[44px] px-4 rounded-xl bg-white text-[#074457] text-xs font-bold inline-flex items-center gap-1.5 shadow-card"
           >
             <MessageCircle className="w-4 h-4 text-emerald-600" />
-            <span>{t("WhatsApp सहायता: +91 70553 33390", "WhatsApp Help: +91 70553 33390")}</span>
+            <span>{t("WhatsApp सहायता: +91 85275 34903", "WhatsApp Help: +91 85275 34903")}</span>
           </a>
           <a
-            href="tel:+917055333390"
+            href="tel:+918527534903"
             className="min-h-[44px] px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold inline-flex items-center gap-1.5"
           >
             <Phone className="w-4 h-4" />
-            <span>{t("कॉल करें: 7055333390", "Call: 7055333390")}</span>
+            <span>{t("कॉल करें: 8527534903", "Call: 8527534903")}</span>
           </a>
         </div>
       </div>
