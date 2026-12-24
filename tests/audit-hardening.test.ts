@@ -34,6 +34,8 @@ import { POST as vendorAuthPost } from "../src/app/api/vendor/auth/route";
 import robots from "../src/app/robots";
 import sitemap from "../src/app/sitemap";
 import { buildBreadcrumbSchema, buildOrganizationSchema, buildWebSiteSchema } from "../src/lib/seo/schema";
+import { getPublicDocumentsForShop } from "../src/lib/documents";
+import { isValidDomainName, normalizeDomain } from "../src/lib/domains/vercel";
 import {
   resetAnalyticsDedupe,
   revokeAnalyticsConsent,
@@ -503,5 +505,57 @@ describe("Security Hardening, Support & SEO", () => {
       })
     );
     assert.equal(replayRes.status, 400);
+  });
+
+  it("blocks unverified public document metadata and reserved custom domains", () => {
+    const docs = getPublicDocumentsForShop([
+      {
+        id: "doc_unverified",
+        shopId: "shop_1",
+        docType: "drug_license",
+        title: "Form 20",
+        docNumber: "UP-123",
+        issuingAuthority: "UP FSDA",
+        issuedOn: "2025-01-01",
+        validTill: "2028-01-01",
+        filePath: "shop_1/dl.pdf",
+        mimeType: "application/pdf",
+        isPublic: true,
+        verifiedAt: null,
+        verifiedBy: null,
+        createdAt: "2026-01-01T00:00:00Z",
+        updatedAt: "2026-01-01T00:00:00Z",
+      },
+      {
+        id: "doc_verified",
+        shopId: "shop_1",
+        docType: "drug_license",
+        title: "Form 21",
+        docNumber: "UP-456",
+        issuingAuthority: "UP FSDA",
+        issuedOn: "2025-01-01",
+        validTill: "2028-01-01",
+        filePath: "shop_1/dl21.pdf",
+        mimeType: "application/pdf",
+        isPublic: true,
+        verifiedAt: "2026-01-02T00:00:00Z",
+        verifiedBy: "admin",
+        createdAt: "2026-01-01T00:00:00Z",
+        updatedAt: "2026-01-02T00:00:00Z",
+      },
+    ]);
+    assert.equal(docs.length, 2);
+    assert.equal(docs[0].id, "doc_unverified");
+    assert.equal(docs[0].fileUrl, null);
+    assert.equal(docs[0].verified, false);
+    assert.equal(docs[1].id, "doc_verified");
+    assert.ok(docs[1].fileUrl);
+    assert.equal(docs[1].verified, true);
+
+    assert.equal(normalizeDomain("https://www.ExampleShop.in/"), "exampleshop.in");
+    assert.equal(isValidDomainName("medilist.in"), false);
+    assert.equal(isValidDomainName("fake.medilist.in"), false);
+    assert.equal(isValidDomainName("app.vercel.app"), false);
+    assert.equal(isValidDomainName("exampleshop.in"), true);
   });
 });

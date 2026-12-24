@@ -44,7 +44,7 @@ export async function generateShopQrPdf(params: {
     (parenMatch?.[1] || params.shopName).replace(/[^\x20-\x7E]/g, "").trim() ||
     params.shopSlug.replace(/-/g, " ").toUpperCase();
 
-  page.drawText("DUKAAN YAAR", {
+  page.drawText("MEDILIST (medilist.in)", {
     x: 32,
     y: height - 36,
     size: 13,

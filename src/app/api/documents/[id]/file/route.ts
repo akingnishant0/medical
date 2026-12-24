@@ -97,7 +97,9 @@ export async function GET(
   });
 
   const isPrivileged = await checkPrivileged(req, doc.shopId);
-  const publicAllowed = doc.isPublic && Boolean(doc.verifiedAt) && !sensitive;
+  const ownerShop = isPrivileged ? null : await findShopById(doc.shopId);
+  const shopPublic = ownerShop ? evaluateShopVisibility(ownerShop).publiclyVisible : false;
+  const publicAllowed = doc.isPublic && Boolean(doc.verifiedAt) && !sensitive && shopPublic;
   if (!isPrivileged && !publicAllowed) {
     return NextResponse.json({ error: "यह दस्तावेज़ निजी है।" }, { status: 403 });
   }

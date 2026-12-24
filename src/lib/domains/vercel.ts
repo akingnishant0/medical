@@ -31,12 +31,16 @@ export function normalizeDomain(raw: string): string {
     .toLowerCase()
     .replace(/^https?:\/\//, "")
     .replace(/\/.*$/, "")
-    .replace(/\.$/, "");
+    .replace(/\.$/, "")
+    .replace(/^www\./, "");
 }
+
+const RESERVED_DOMAIN_SUFFIXES = ["medilist.in", "vercel.app", "localhost", "local", "internal"];
 
 export function isValidDomainName(domain: string): boolean {
   if (!domain || domain.length > 253) return false;
-  return /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(domain);
+  if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(domain)) return false;
+  return !RESERVED_DOMAIN_SUFFIXES.some((s) => domain === s || domain.endsWith(`.${s}`));
 }
 
 export function getDnsInstructions(rawDomain: string): DomainDnsInstructions {

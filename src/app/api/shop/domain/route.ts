@@ -75,7 +75,6 @@ export async function POST(req: NextRequest) {
     if (taken) {
       return NextResponse.json({ error: "यह डोमेन पहले से दूसरी दुकान से जुड़ा है।" }, { status: 409 });
     }
-    const providerRes = await vercelDomainProvider.attachDomain(clean);
     await updateShop(shop.id, {
       customDomain: clean,
       domainStatus: "pending_dns",
@@ -87,19 +86,26 @@ export async function POST(req: NextRequest) {
       ok: true,
       customDomain: clean,
       domainStatus: "pending_dns",
-      provider: providerRes,
       dnsInstructions: getDnsInstructions(clean),
     });
   }
 
   if (body.action === "check_dns") {
     const domain = body.domain ? normalizeDomain(body.domain) : shop.customDomain;
-    if (!domain) {
-      return NextResponse.json({ error: "पहले अपना डोमेन नाम सेव करें।" }, { status: 400 });
+    if (!domain || !isValidDomainName(domain)) {
+      return NextResponse.json({ error: "पहले अपना सही डोमेन नाम सेव करें।" }, { status: 400 });
+    }
+    const allShops = await listShops();
+    const conflict = allShops.find(
+      (s) => s.id !== shop.id && normalizeDomain(s.customDomain || "") === domain
+    );
+    if (conflict) {
+      return NextResponse.json({ error: "यह डोमेन पहले से दूसरी दुकान से जुड़ा है।" }, { status: 409 });
     }
     const result = await verifyDomainDns(domain);
     let nextStatus = shop.domainStatus || "none";
     if (result.verified) {
+      await vercelDomainProvider.attachDomain(result.domain);
       nextStatus = "verified";
       await updateShop(shop.id, {
         customDomain: result.domain,
