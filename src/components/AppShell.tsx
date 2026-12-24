@@ -44,6 +44,8 @@ interface BeforeInstallPromptEvent extends Event {
 const NAV_ITEMS: Array<{ href: string; icon: typeof Home; hi: string; en: string; primary?: boolean }> = [
   { href: "/", icon: Home, hi: "होम", en: "Home" },
   { href: "/category/medical", icon: MapPinned, hi: "मेडिकल", en: "Medical" },
+  { href: "/category/healthcare", icon: Hospital, hi: "अस्पताल", en: "Hospitals" },
+  { href: "/doctors", icon: Stethoscope, hi: "क्लिनिक", en: "Clinics" },
   { href: "/search", icon: Search, hi: "सर्च", en: "Search", primary: true },
   { href: "/features", icon: Sparkles, hi: "फीचर्स", en: "Features" },
 ];
@@ -150,7 +152,7 @@ function DesktopNav({ auth, isAdminMode }: { auth: AuthStatus; isAdminMode: bool
           <Link
             key={item.href}
             href={item.href}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition ${
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
               active ? "bg-[#0A5A72] text-white shadow-card" : "text-[#1E3440] hover:bg-white"
             }`}
           >
