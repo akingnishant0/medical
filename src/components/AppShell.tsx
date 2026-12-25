@@ -330,6 +330,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
     "features",
     "fsda-order",
     "guides",
+    "templates",
     "hospital",
     "medical-store",
     "privacy",
@@ -460,7 +461,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setLocationSheetOpen(true)}
-                  aria-label={t("अपना इलाका या पिनकोड चुनें", "Choose your area or pincode")}
+                  aria-label={t("अपना इलाका चुनें", "Choose your area")}
                   className="h-full inline-flex items-center gap-1 pl-2.5 pr-2 py-1.5 hover:bg-slate-200/70 text-[12px] sm:text-[13px] font-semibold text-[var(--navy)] max-w-[92px] sm:max-w-[145px] cursor-pointer transition"
                 >
                   <MapPin className="w-3.5 h-3.5 text-[var(--emerald-dark)] shrink-0" />
@@ -687,8 +688,8 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
               <div className={`${openFooterSection === "trust" ? "flex" : "hidden"} sm:flex flex-col space-y-1.5 pb-2 sm:pb-0`}>
                 <div className="hidden sm:block font-bold text-white mb-1">{t("सुरक्षा और भरोसा", "Trust & Privacy")}</div>
                 <Link href="/doctors" className="py-1 hover:text-[var(--emerald)]">{t("डॉक्टर व क्लिनिक", "Doctors & Clinics")}</Link>
-                <Link href="/fsda-order" className="py-1 hover:text-[var(--emerald)]">{t("UP FSDA नियम व गाइड", "UP FSDA Compliance")}</Link>
-                <Link href="/guides" className="py-1 hover:text-[var(--emerald)]">{t("फ़ार्मेसी मालिक गाइड", "Pharmacy Owner Guides")}</Link>
+                <Link href="/features" className="py-1 hover:text-[var(--emerald)]">{t("रजिस्ट्रेशन और फ़ीचर", "Registration & features")}</Link>
+                <Link href="/templates" className="py-1 hover:text-[var(--emerald)]">{t("10 पेज डिज़ाइन", "10 page designs")}</Link>
                 <Link href="/account" className="py-1 hover:text-[var(--emerald)]">{t("मरीज़ / ग्राहक लॉगिन", "Patient / Customer Login")}</Link>
                 <Link href="/support" className="py-1 hover:text-[var(--emerald)]">{t("सहायता / सपोर्ट फॉर्म", "Help & Support Form")}</Link>
                 <a

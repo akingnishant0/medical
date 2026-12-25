@@ -9,13 +9,11 @@ import {
   PhoneCall,
   Stethoscope,
   Store,
-  ShieldCheck,
   BadgeCheck,
   Clock,
   HeartPulse,
   Pill,
   Siren,
-  LayoutTemplate,
   Sparkles,
   Hospital,
   Ambulance,
@@ -28,7 +26,7 @@ import { getMainBusinessCategories } from "@/data/marketplace";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ShopCard, type ShopCardPropsData } from "@/components/ui/ShopCard";
 import { resolveCategoryId } from "@/config/categories";
-import { PlatformFeaturesShowcase } from "@/components/features/PlatformFeaturesShowcase";
+import { ForBusiness, HomeFaq, PatientSteps } from "@/components/home/HomeSections";
 
 interface HomeDoctor {
   id: string;
@@ -170,12 +168,21 @@ export default function HomePage() {
               </button>
             ))}
           </div>
-          <p className="text-xs text-emerald-50/80">
-            {t(
-              "दवा की खुराक या इलाज के लिए हमेशा डॉक्टर या फ़ार्मासिस्ट से पूछें।",
-              "Always ask a doctor or pharmacist about dosage or treatment."
-            )}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <p className="text-xs text-emerald-50/80">
+              {t(
+                "दवा की खुराक या इलाज के लिए हमेशा डॉक्टर या फ़ार्मासिस्ट से पूछें।",
+                "Always ask a doctor or pharmacist about dosage or treatment."
+              )}
+            </p>
+            <a
+              href="#for-business"
+              className="text-xs font-bold text-white underline underline-offset-4 decoration-white/50 hover:decoration-white inline-flex items-center gap-1"
+            >
+              <Store className="w-3.5 h-3.5" aria-hidden />
+              {t("स्टोर या अस्पताल जोड़ना है?", "Add your store or hospital?")}
+            </a>
+          </div>
         </div>
       </section>
 
@@ -230,20 +237,6 @@ export default function HomePage() {
             </span>
           </Link>
         </div>
-      </section>
-
-      {/* Why trust */}
-      <section className="grid grid-cols-3 gap-2 sm:gap-3">
-        {[
-          { icon: BadgeCheck, hi: "लाइसेंस जाँच के बाद लाइव", en: "Live after licence check" },
-          { icon: ShieldCheck, hi: "फ़ार्मासिस्ट की जानकारी", en: "Pharmacist details" },
-          { icon: Clock, hi: "आज का स्टॉक और समय", en: "Today's stock & hours" },
-        ].map((f) => (
-          <div key={f.en} className="rounded-2xl bg-[var(--navy-soft)] border border-[var(--border)] p-3 text-center">
-            <f.icon className="w-5 h-5 mx-auto text-[var(--navy)]" aria-hidden />
-            <p className="text-[11px] sm:text-xs font-semibold text-[var(--navy)] mt-1.5 leading-snug">{lang === "hi" ? f.hi : f.en}</p>
-          </div>
-        ))}
       </section>
 
       {/* Near you */}
@@ -355,31 +348,20 @@ export default function HomePage() {
             ))}
           </div>
         ) : (
-          <div className="space-y-6">
-            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-white p-5 text-center text-sm text-slate-600">
-              {t("अभी आपके पास कोई स्टोर या अस्पताल नहीं जुड़ा है — नीचे देखें MediList क्या-क्या कर सकता है।", "No store or hospital has joined near you yet — see everything MediList can do below.")}
-            </div>
-            <PlatformFeaturesShowcase />
+          <div className="rounded-2xl border border-dashed border-[var(--border)] bg-white p-5 text-center text-sm text-slate-600 space-y-2">
+            <p>{t("अभी आपके पास कोई स्टोर या अस्पताल नहीं जुड़ा है।", "No store or hospital has joined near you yet.")}</p>
+            <button
+              type="button"
+              onClick={() => router.push("/search")}
+              className="text-sm font-bold text-[var(--navy)] hover:underline cursor-pointer"
+            >
+              {t("दूसरी जगह या ज़्यादा दूरी में खोजें →", "Search another area or a wider distance →")}
+            </button>
           </div>
         )}
       </section>
 
-      {/* Compact Features Link Bar when listings exist */}
-      {!loading && shops.length > 0 && (
-        <div className="rounded-2xl bg-white border border-[var(--border)] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-semibold text-slate-700">
-            {t("अपना मेडिकल स्टोर वेबसाइट, QR पोस्टर, Marg स्टॉक व UP FSDA कम्प्लायंस शुरू करें", "Launch your pharmacy website, counter QR poster, Marg stock & UP FSDA compliance")}
-          </span>
-          <div className="flex items-center gap-3">
-            <Link href="/features" className="font-bold text-[#0A5A72] hover:underline">
-              {t("सभी फीचर्स →", "All Features →")}
-            </Link>
-            <Link href="/fsda-order" className="font-bold text-emerald-700 hover:underline">
-              {t("UP FSDA गाइड →", "UP FSDA Guide →")}
-            </Link>
-          </div>
-        </div>
-      )}
+      <PatientSteps />
 
       {/* Featured Verified Doctors Preview */}
       {activeTab === "all" && doctors.length > 0 && (
@@ -420,27 +402,9 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Vendor CTA */}
-      <section className="relative overflow-hidden rounded-[var(--radius-sheet)] bg-gradient-to-br from-[#0F1F3D] to-[#0A5A72] text-white p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="absolute inset-0 bg-cross-grid opacity-40" aria-hidden />
-        <div className="relative flex items-center gap-3">
-          <span className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
-            <Store className="w-6 h-6" aria-hidden />
-          </span>
-          <div>
-            <p className="font-bold">
-              {t("मेडिकल स्टोर, दवा होलसेलर, क्लिनिक या अस्पताल चलाते हैं?", "Run a medical store, wholesale, clinic or hospital?")}
-            </p>
-            <p className="text-xs text-slate-200 inline-flex items-center gap-1">
-              <LayoutTemplate className="w-3.5 h-3.5" aria-hidden />
-              {t("अपना पेज 10 डिज़ाइन में से चुनें, लाइसेंस जाँच के बाद लाइव", "Pick from 10 page designs, live after licence check")}
-            </p>
-          </div>
-        </div>
-        <Link href="/vendor" className="relative min-h-[48px] px-5 rounded-xl bg-white text-[#0F1F3D] font-bold inline-flex items-center gap-2">
-          {t("रजिस्टर करें", "Register")} <ArrowRight className="w-4 h-4" />
-        </Link>
-      </section>
+      <ForBusiness />
+
+      <HomeFaq />
     </div>
   );
 }

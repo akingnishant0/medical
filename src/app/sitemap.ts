@@ -7,7 +7,7 @@ import {
   SEO_VERTICALS,
   filterSeoCityItemsFromData,
 } from "@/components/seo/CityLandingPage";
-import { PHARMACY_GUIDES } from "@/data/pharmacy-guides";
+import { SHOP_THEMES } from "@/lib/shop-themes";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -19,10 +19,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/doctors`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/shops`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/features`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
-    { url: `${SITE_URL}/fsda-order`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${SITE_URL}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    ...PHARMACY_GUIDES.map((g) => ({
-      url: `${SITE_URL}/guides/${g.slug}`,
+    { url: `${SITE_URL}/templates`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    ...SHOP_THEMES.map((th) => ({
+      url: `${SITE_URL}/templates/${th.id}`,
       lastModified: now,
       changeFrequency: "monthly" as const,
       priority: 0.7,

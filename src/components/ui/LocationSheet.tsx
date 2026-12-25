@@ -27,7 +27,7 @@ export function LocationSheet({
 
   const askGeo = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setStatusMsg("आपके ब्राउज़र में लोकेशन उपलब्ध नहीं है — कृपया पिनकोड या शहर लिखें।");
+      setStatusMsg("आपके ब्राउज़र में लोकेशन उपलब्ध नहीं है — कृपया शहर या इलाका लिखें।");
       return;
     }
     setBusy(true);
@@ -37,7 +37,7 @@ export function LocationSheet({
         const res = await reverseGeocodeIndianCoords(pos.coords.latitude, pos.coords.longitude);
         setBusy(false);
         if (!res) {
-          setStatusMsg("सही GPS लोकेशन नहीं मिली — कृपया नीचे पिनकोड या इलाका लिखें।");
+          setStatusMsg("सही GPS लोकेशन नहीं मिली — कृपया नीचे शहर या इलाका लिखें।");
           return;
         }
         saveUserLocation(res);
@@ -46,7 +46,7 @@ export function LocationSheet({
       },
       () => {
         setBusy(false);
-        setStatusMsg("लोकेशन अनुमति नहीं मिली — नीचे पिनकोड या शहर लिखें।");
+        setStatusMsg("लोकेशन अनुमति नहीं मिली — नीचे शहर या इलाका लिखें।");
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -111,14 +111,14 @@ export function LocationSheet({
           className="space-y-2"
         >
           <label htmlFor="dy-loc-input" className="block text-xs font-semibold text-[var(--foreground)]">
-            या भारत का कोई भी पिनकोड / शहर लिखें
+            या अपना शहर / इलाका लिखें
           </label>
           <div className="flex gap-2">
             <input
               id="dy-loc-input"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="6 अंकों का पिनकोड या शहर"
+              placeholder="शहर, इलाका या पिनकोड"
               className="flex-1 min-h-[48px] rounded-xl border border-[var(--border)] px-3 text-base bg-white"
             />
             <button
