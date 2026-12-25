@@ -25,17 +25,21 @@ const PRIMARY_HOSTS = new Set(
  * Primary platform hosts pass straight through untouched.
  */
 export function proxy(request: NextRequest) {
-  const hostHeader = (request.headers.get("host") || "").split(":")[0].toLowerCase();
+  const { pathname } = request.nextUrl;
+  const hostHeader = (request.headers.get("host") || "").split(":")[0].toLowerCase().replace(/^www\./, "");
   if (
     !hostHeader ||
     PRIMARY_HOSTS.has(hostHeader) ||
     hostHeader.endsWith(".vercel.app")
   ) {
+    // Block direct external access to internal custom-domain rewrite route
+    if (pathname.startsWith("/s/__domain__")) {
+      return new NextResponse("Not Found", { status: 404 });
+    }
     return NextResponse.next();
   }
 
   // Only rewrite root/public storefront paths — leave /api, /_next, /q, /admin alone
-  const { pathname } = request.nextUrl;
   if (
     pathname.startsWith("/api/") ||
     pathname.startsWith("/_next/") ||

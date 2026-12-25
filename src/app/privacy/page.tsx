@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Shield, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { revokeAnalyticsConsent } from "@/lib/analytics";
 
 export default function PrivacyPage() {
   const { t } = useI18n();
@@ -22,7 +23,7 @@ export default function PrivacyPage() {
     if (res.ok) {
       if (userType === "buyer") {
         window.localStorage.removeItem("medical_app_buyer_id");
-        window.localStorage.removeItem("medical_app_consent_at");
+        revokeAnalyticsConsent();
       }
       setMsg(t(d.messageHi || "डेटा हटा दिया गया।", d.messageEn || "Data deleted."));
       setIdentifier("");

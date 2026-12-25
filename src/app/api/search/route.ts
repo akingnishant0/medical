@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { z } from "zod";
-import { getDataBackend } from "@/db";
+import { getDataBackend, getDb } from "@/db";
+import { adCampaign, adSlot, editorialCard } from "@/db/schema";
 import { runBuyerListSearch } from "@/lib/search";
 import { parseValidCoords, resolveAreaOrPincode } from "@/lib/geo";
 import { parseRadiusKm } from "@/lib/search-radius";
@@ -50,11 +52,57 @@ export async function POST(req: NextRequest) {
 
 /** Public home area feed (editorial cards + home banner sponsored ad slot). */
 export async function GET(req: NextRequest) {
+  const areaQuery = req.nextUrl.searchParams.get("area") || "Lajpat Nagar";
   if (getDataBackend() === "supabase") {
-    return NextResponse.json({ editorialCards: [], bannerAd: null });
+    try {
+      const db = getDb();
+      const now = new Date();
+      const [allCards, bannerRows] = await Promise.all([
+        db.select().from(editorialCard).where(eq(editorialCard.active, true)),
+        db
+          .select({ campaign: adCampaign })
+          .from(adCampaign)
+          .innerJoin(adSlot, eq(adCampaign.adSlotId, adSlot.id))
+          .where(
+            and(
+              eq(adCampaign.active, true),
+              eq(adSlot.active, true),
+              eq(adSlot.placement, "home_banner"),
+              lte(adCampaign.startAt, now),
+              gte(adCampaign.endAt, now)
+            )
+          )
+          .limit(1),
+      ]);
+      const cards = allCards.filter(
+        (c) => c.area === "all" || c.area.toLowerCase().includes(areaQuery.toLowerCase())
+      );
+      const b = bannerRows[0]?.campaign;
+      if (b) {
+        await db
+          .update(adCampaign)
+          .set({ impressions: sql`${adCampaign.impressions} + 1` })
+          .where(eq(adCampaign.id, b.id));
+      }
+      return NextResponse.json({
+        editorialCards: cards,
+        bannerAd: b
+          ? {
+              ...b,
+              placement: "home_banner",
+              targetRadiusKm: b.targetRadiusKm ? Number(b.targetRadiusKm) : null,
+              startAt: b.startAt.toISOString(),
+              endAt: b.endAt.toISOString(),
+              impressions: b.impressions + 1,
+              label: "प्रायोजित",
+            }
+          : null,
+      });
+    } catch {
+      return NextResponse.json({ editorialCards: [], bannerAd: null });
+    }
   }
 
-  const areaQuery = req.nextUrl.searchParams.get("area") || "Lajpat Nagar";
   let state;
   try {
     state = getStore();

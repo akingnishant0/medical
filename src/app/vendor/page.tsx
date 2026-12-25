@@ -50,11 +50,11 @@ const VENDOR_NOUN_HI: Record<string, { label: string; example: string; report: s
 export default function VendorPortalPage() {
   const [role, setRole] = useState<VendorRole>("shopkeeper");
   const [step, setStep] = useState<"auth" | "onboard" | "ready">("auth");
-  const [authMode, setAuthMode] = useState<"otp" | "login" | "register" | "forgot">("otp");
+  const [authMode, setAuthMode] = useState<"otp" | "login" | "register" | "forgot">("login");
   const [otpCode, setOtpCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otpStatus, setOtpStatus] = useState<{ available: boolean; labelHi: string }>({
-    available: true,
+    available: false,
     labelHi: "OTP भेजें",
   });
   const [ownerRegName, setOwnerRegName] = useState("");
@@ -323,27 +323,37 @@ export default function VendorPortalPage() {
     setMsg("");
     setBusy(true);
     try {
+      const actionName = otpStatus.available ? "reset_request" : "reset_email_request";
       const res = await fetch("/api/vendor/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "reset_request", role, email }),
+        body: JSON.stringify({ action: actionName, role, email }),
       });
       const d = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
         messageHi?: string;
         devPreviewOtp?: string;
+        devPreviewUrl?: string;
       };
       if (!res.ok || !d.ok) {
-        setErr(d.error || "OTP भेजने में दिक्कत आई।");
+        setErr(d.error || "अनुरोध भेजने में दिक्कत आई।");
         return;
       }
-      setResetOtpSent(true);
-      setMsg(
-        d.devPreviewOtp
-          ? `${d.messageHi || "OTP भेजा गया।"} (Dev OTP: ${d.devPreviewOtp})`
-          : d.messageHi || "अगर यह ईमेल पंजीकृत है, तो रजिस्टर्ड मोबाइल नंबर पर OTP भेजा गया है।"
-      );
+      if (otpStatus.available) {
+        setResetOtpSent(true);
+        setMsg(
+          d.devPreviewOtp
+            ? `${d.messageHi || "OTP भेजा गया।"} (Dev OTP: ${d.devPreviewOtp})`
+            : d.messageHi || "अगर यह ईमेल पंजीकृत है, तो रजिस्टर्ड मोबाइल नंबर पर OTP भेजा गया है।"
+        );
+      } else {
+        setMsg(
+          d.devPreviewUrl
+            ? `${d.messageHi} (Dev Link: ${d.devPreviewUrl})`
+            : d.messageHi || "यदि यह ईमेल रजिस्टर्ड है, तो पासवर्ड रीसेट लिंक आपके ईमेल पर भेज दिया गया है।"
+        );
+      }
     } catch {
       setErr("सर्वर से जुड़ने में दिक्कत आई — कृपया थोड़ी देर बाद प्रयास करें।");
     } finally {
@@ -471,20 +481,22 @@ export default function VendorPortalPage() {
         <div className="bg-white rounded-3xl border border-line shadow-card p-6 space-y-4">
 
           {authMode !== "forgot" && (
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#F3F8F9] border border-[#DDEAEF]">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode("otp");
-                  setErr("");
-                  setMsg("");
-                }}
-                className={`py-2 rounded-xl text-[11px] font-bold cursor-pointer ${
-                  authMode === "otp" ? "bg-[#0A5A72] text-white" : "text-slate-600"
-                }`}
-              >
-                मोबाइल + OTP
-              </button>
+            <div className={`grid ${otpStatus.available ? "grid-cols-3" : "grid-cols-2"} gap-1.5 p-1 rounded-2xl bg-[#F3F8F9] border border-[#DDEAEF]`}>
+              {otpStatus.available && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("otp");
+                    setErr("");
+                    setMsg("");
+                  }}
+                  className={`py-2 rounded-xl text-[11px] font-bold cursor-pointer ${
+                    authMode === "otp" ? "bg-[#0A5A72] text-white" : "text-slate-600"
+                  }`}
+                >
+                  मोबाइल + OTP
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -750,7 +762,9 @@ export default function VendorPortalPage() {
                   ? "प्रक्रिया चल रही है..."
                   : resetOtpSent
                   ? "OTP सत्यापित करें और पासवर्ड बदलें"
-                  : "रजिस्टर्ड मोबाइल पर OTP भेजें"}
+                  : otpStatus.available
+                  ? "रजिस्टर्ड मोबाइल पर OTP भेजें"
+                  : "ईमेल पर रीसेट लिंक भेजें"}
               </button>
               {resetOtpSent && (
                 <button
@@ -896,13 +910,20 @@ export default function VendorPortalPage() {
                     const group = mainCategories.find((g) => g.id === selectedGroupId);
                     if (!group) return null;
                     const cfg = getCategoryConfig(group.id);
-                    const items = group.subcategories.map((sub) => ({
-                      key: sub.id,
-                      value: sub.en,
-                      labelHi: sub.hi,
-                      emoji: cfg.emoji,
-                      serviceType: undefined as string | undefined,
-                    }));
+                    const isWholesaleMedical = group.id === "medical" && role === "wholesaler";
+                    const items = isWholesaleMedical
+                      ? [
+                          { key: "wholesale-pharmacy", value: "Wholesale Pharmacy", labelHi: "होलसेल फ़ार्मेसी (Wholesale Pharmacy)", emoji: "🚛", serviceType: undefined as string | undefined },
+                          { key: "ayurvedic-wholesaler", value: "Ayurvedic Wholesaler", labelHi: "आयुर्वेदिक / होम्योपैथी होलसेलर", emoji: "🌿", serviceType: undefined as string | undefined },
+                          { key: "surgical-supply", value: "Surgical & Medical Supply", labelHi: "सर्जिकल व मेडिकल सप्लाई", emoji: "🩺", serviceType: undefined as string | undefined },
+                        ]
+                      : group.subcategories.map((sub) => ({
+                          key: sub.id,
+                          value: sub.en,
+                          labelHi: sub.hi,
+                          emoji: cfg.emoji,
+                          serviceType: undefined as string | undefined,
+                        }));
                     return (
                       <div className="grid grid-cols-2 gap-1.5 max-h-60 overflow-y-auto pr-1">
                         {items.map((opt) => {
@@ -946,7 +967,7 @@ export default function VendorPortalPage() {
                   चुनी गई कैटेगरी: {onboard.category}
                 </p>
               )}
-              {WHOLESALE_ELIGIBLE_CATEGORY_IDS.has(resolveCategoryId(onboard.category)) && (
+              {(WHOLESALE_ELIGIBLE_CATEGORY_IDS.has(resolveCategoryId(onboard.category)) || selectedGroupId === "medical") && (
                 <div className="space-y-1.5 rounded-2xl border border-[#D4E6EC] bg-[#F3F8F9] p-3">
                   <div className="text-xs font-bold text-[#0A5A72]">
                     आप किस तरह बेचते हैं? (Retail / Wholesale)
@@ -956,7 +977,28 @@ export default function VendorPortalPage() {
                       <button
                         key={r}
                         type="button"
-                        onClick={() => setRole(r)}
+                        onClick={() => {
+                          setRole(r);
+                          if (r === "wholesaler") {
+                            setOnboard((prev) => ({
+                              ...prev,
+                              category:
+                                prev.category === "Ayurvedic / Homeopathy"
+                                  ? "Ayurvedic Wholesaler"
+                                  : prev.category === "Surgical & Medical Supply" || prev.category === "Ayurvedic Wholesaler"
+                                    ? prev.category
+                                    : "Wholesale Pharmacy",
+                            }));
+                            setCatPicked(true);
+                          } else if (
+                            onboard.category === "Wholesale Pharmacy" ||
+                            onboard.category === "Medical Wholesaler" ||
+                            onboard.category === "Ayurvedic Wholesaler" ||
+                            onboard.category === "Surgical & Medical Supply"
+                          ) {
+                            setOnboard((prev) => ({ ...prev, category: "Retail Pharmacy" }));
+                          }
+                        }}
                         className={`py-2.5 px-3 rounded-xl text-xs font-bold border cursor-pointer transition ${
                           role === r
                             ? "bg-[#0A5A72] text-white border-[#0A5A72]"

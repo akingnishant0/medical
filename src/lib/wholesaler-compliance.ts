@@ -165,3 +165,11 @@ export const COMPLIANCE_STATUS_HI: Record<WholesalerComplianceStatus, string> = 
   verified: "एडमिन से सत्यापित",
   rejected: "लौटाया गया",
 };
+
+/** Public site, search, and city pages only list wholesalers verified by an admin. */
+export function isWholesalerPubliclyVisible(w: {
+  deletedAt?: string | null;
+  compliance?: { status?: WholesalerComplianceStatus } | null;
+}): boolean {
+  return !w.deletedAt && w.compliance?.status === "verified";
+}

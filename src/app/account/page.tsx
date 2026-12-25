@@ -59,11 +59,11 @@ function AccountInner() {
   const [buyer, setBuyer] = useState<BuyerProfile | null>(null);
   const [lists, setLists] = useState<SentList[]>([]);
 
-  const [mode, setMode] = useState<"otp" | "login" | "register" | "forgot">("otp");
+  const [mode, setMode] = useState<"otp" | "login" | "register" | "forgot">("login");
   const [otpCode, setOtpCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otpStatus, setOtpStatus] = useState<{ available: boolean; labelHi: string }>({
-    available: true,
+    available: false,
     labelHi: "OTP भेजें",
   });
   const [name, setName] = useState("");
@@ -236,27 +236,37 @@ function AccountInner() {
     setMsg("");
     setBusy(true);
     try {
+      const actionName = otpStatus.available ? "reset_request" : "reset_email_request";
       const res = await fetch("/api/buyer/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "reset_request", email }),
+        body: JSON.stringify({ action: actionName, email }),
       });
       const d = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
         messageHi?: string;
         devPreviewOtp?: string;
+        devPreviewUrl?: string;
       };
       if (!res.ok || !d.ok) {
-        setErr(d.error || t("OTP भेजने में दिक्कत आई।", "Could not send OTP."));
+        setErr(d.error || t("अनुरोध भेजने में दिक्कत आई।", "Could not send reset request."));
         return;
       }
-      setResetOtpSent(true);
-      setMsg(
-        d.devPreviewOtp
-          ? `${d.messageHi || "OTP भेजा गया।"} (Dev OTP: ${d.devPreviewOtp})`
-          : d.messageHi || t("अगर यह ईमेल पंजीकृत है, तो रजिस्टर्ड मोबाइल नंबर पर OTP भेजा गया है।", "If registered, an OTP was sent to your mobile.")
-      );
+      if (otpStatus.available) {
+        setResetOtpSent(true);
+        setMsg(
+          d.devPreviewOtp
+            ? `${d.messageHi || "OTP भेजा गया।"} (Dev OTP: ${d.devPreviewOtp})`
+            : d.messageHi || t("अगर यह ईमेल पंजीकृत है, तो रजिस्टर्ड मोबाइल नंबर पर OTP भेजा गया है।", "If registered, an OTP was sent to your mobile.")
+        );
+      } else {
+        setMsg(
+          d.devPreviewUrl
+            ? `${d.messageHi} (Dev Link: ${d.devPreviewUrl})`
+            : d.messageHi || t("यदि यह ईमेल रजिस्टर्ड है, तो पासवर्ड रीसेट लिंक आपके ईमेल पर भेज दिया गया है।", "If this email is registered, a password reset link has been sent.")
+        );
+      }
     } catch {
       setErr(t("सर्वर से जुड़ने में दिक्कत आई — कृपया दोबारा कोशिश करें।", "Network or server error. Please try again."));
     } finally {
@@ -373,20 +383,22 @@ function AccountInner() {
 
         <div className="bg-white rounded-3xl border border-[#D4E6EC] shadow-card p-6 space-y-4">
           {mode !== "forgot" && (
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#F3F8F9] border border-[#DDEAEF]">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("otp");
-                  setErr("");
-                  setMsg("");
-                }}
-                className={`py-2 rounded-xl text-[11px] font-bold cursor-pointer transition ${
-                  mode === "otp" ? "bg-[#0A5A72] text-white shadow-card" : "text-slate-600"
-                }`}
-              >
-                {t("मोबाइल + OTP", "Mobile + OTP")}
-              </button>
+            <div className={`grid ${otpStatus.available ? "grid-cols-3" : "grid-cols-2"} gap-1.5 p-1 rounded-2xl bg-[#F3F8F9] border border-[#DDEAEF]`}>
+              {otpStatus.available && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("otp");
+                    setErr("");
+                    setMsg("");
+                  }}
+                  className={`py-2 rounded-xl text-[11px] font-bold cursor-pointer transition ${
+                    mode === "otp" ? "bg-[#0A5A72] text-white shadow-card" : "text-slate-600"
+                  }`}
+                >
+                  {t("मोबाइल + OTP", "Mobile + OTP")}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -660,7 +672,9 @@ function AccountInner() {
                   ? t("प्रक्रिया चल रही है…", "Please wait…")
                   : resetOtpSent
                   ? t("OTP सत्यापित करें और पासवर्ड बदलें", "Verify OTP & Reset Password")
-                  : t("रजिस्टर्ड मोबाइल पर OTP भेजें", "Send OTP to Registered Mobile")}
+                  : otpStatus.available
+                  ? t("रजिस्टर्ड मोबाइल पर OTP भेजें", "Send OTP to Registered Mobile")
+                  : t("ईमेल पर रीसेट लिंक भेजें", "Send Reset Link to Email")}
               </button>
               {resetOtpSent && (
                 <button

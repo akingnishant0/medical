@@ -108,6 +108,74 @@ export function isSessionValidForPasswordChange(
   return issuedAt >= changedMs;
 }
 
+export interface PasswordResetTokenPayload {
+  purpose: "pwd_reset";
+  role: "buyer" | "shopkeeper" | "wholesaler";
+  userId: string;
+  email: string;
+  pwdFp: string;
+  iat: number;
+  exp: number;
+}
+
+/** Short SHA-256 fingerprint of the current password hash so reset tokens are strictly single-use. */
+export function hashPasswordFingerprint(passwordHash: string | null | undefined): string {
+  return crypto
+    .createHash("sha256")
+    .update(passwordHash || "none")
+    .digest("hex")
+    .slice(0, 16);
+}
+
+/** Creates an HMAC-signed, 15-minute, single-use password reset token. */
+export function createPasswordResetToken(params: {
+  role: "buyer" | "shopkeeper" | "wholesaler";
+  userId: string;
+  email: string;
+  currentPasswordHash: string | null | undefined;
+}): string {
+  const now = Date.now();
+  const payload: PasswordResetTokenPayload = {
+    purpose: "pwd_reset",
+    role: params.role,
+    userId: params.userId,
+    email: params.email.trim().toLowerCase(),
+    pwdFp: hashPasswordFingerprint(params.currentPasswordHash),
+    iat: now,
+    exp: now + 15 * 60 * 1000,
+  };
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sig = crypto
+    .createHmac("sha256", getSessionSecret())
+    .update(body)
+    .digest("base64url");
+  return `${body}.${sig}`;
+}
+
+export function verifyPasswordResetToken(
+  token: string | undefined | null
+): PasswordResetTokenPayload | null {
+  if (!token) return null;
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+  const expected = crypto
+    .createHmac("sha256", getSessionSecret())
+    .update(body)
+    .digest("base64url");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as PasswordResetTokenPayload;
+    if (payload.purpose !== "pwd_reset") return null;
+    if (!payload.exp || payload.exp < Date.now()) return null;
+    if (!payload.userId || !payload.email || !payload.pwdFp) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
 /** Validates Meta WhatsApp Cloud API X-Hub-Signature-256 header. */
 export function verifyWhatsappSignature(rawBody: string, signatureHeader: string | null): boolean {
   const appSecret = process.env.WHATSAPP_APP_SECRET;
@@ -128,6 +196,21 @@ export function verifyWhatsappSignature(rawBody: string, signatureHeader: string
 
 /** Simple in-memory sliding window rate limiter with bounded TTL cleanup. */
 const buckets = new Map<string, number[]>();
+
+export const RATE_LIMIT_POLICIES = {
+  adminLoginIp: { limit: 15, windowMs: 10 * 60_000 },
+  adminLoginEmail: { limit: 10, windowMs: 10 * 60_000 },
+  support: { limit: 20, windowMs: 60_000 },
+  privacy: { limit: 30, windowMs: 60_000 },
+  booking: { limit: 10, windowMs: 60 * 60_000 },
+  appointment: { limit: 10, windowMs: 60 * 60_000 },
+  inquiryIp: { limit: 15, windowMs: 15 * 60_000 },
+  inquiryPhone: { limit: 5, windowMs: 15 * 60_000 },
+} as const;
+
+export function resetRateLimitBucketsForTests(): void {
+  buckets.clear();
+}
 
 export function checkRateLimit(
   key: string,
@@ -151,6 +234,60 @@ export function checkRateLimit(
   history.push(now);
   buckets.set(key, history);
   return { allowed: true, remaining: Math.max(0, limit - history.length), resetAt: now + windowMs };
+}
+
+const REDIS_LUA_FIXED_WINDOW =
+  "local c = redis.call('INCR', KEYS[1]); if c == 1 then redis.call('PEXPIRE', KEYS[1], ARGV[1]); end; local t = redis.call('PTTL', KEYS[1]); return {c, t};";
+
+/**
+ * Distributed atomic rate limiter backed by Upstash Redis REST (`EVAL`).
+ * Falls back safely to in-memory `checkRateLimit` when Redis env vars are absent
+ * (local dev/test) or if Redis is temporarily unreachable.
+ */
+export async function checkRateLimitDistributed(
+  key: string,
+  limit = 60,
+  windowMs = 60_000
+): Promise<{ allowed: boolean; remaining: number; resetAt: number; backend: "redis" | "memory" }> {
+  const restUrl = process.env.UPSTASH_REDIS_REST_URL?.trim().replace(/\/+$/, "");
+  const restToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+
+  if (!restUrl || !restToken) {
+    const local = checkRateLimit(key, limit, windowMs);
+    return { ...local, backend: "memory" };
+  }
+
+  try {
+    const res = await fetch(restUrl, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${restToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(["EVAL", REDIS_LUA_FIXED_WINDOW, "1", `rl:${key}`, String(windowMs)]),
+      signal: AbortSignal.timeout(1500),
+      cache: "no-store",
+    });
+
+    if (res.ok) {
+      const payload = (await res.json()) as { result?: [number, number] };
+      if (Array.isArray(payload.result) && typeof payload.result[0] === "number") {
+        const count = payload.result[0];
+        const pttl = typeof payload.result[1] === "number" && payload.result[1] > 0 ? payload.result[1] : windowMs;
+        return {
+          allowed: count <= limit,
+          remaining: Math.max(0, limit - count),
+          resetAt: Date.now() + pttl,
+          backend: "redis",
+        };
+      }
+    }
+  } catch {
+    // Fail-safe fallback to in-memory limiter if Redis is unavailable
+  }
+
+  const local = checkRateLimit(key, limit, windowMs);
+  return { ...local, backend: "memory" };
 }
 
 const ADMIN_ROLES = new Set(["admin", "ops", "owner", "reviewer"]);

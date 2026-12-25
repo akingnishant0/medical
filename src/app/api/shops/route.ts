@@ -10,6 +10,7 @@ import {
 import { getStore } from "@/lib/store";
 import { haversineKm, isOpenNow, parseValidCoords, resolveAreaOrPincode } from "@/lib/geo";
 import { evaluateShopVisibility } from "@/lib/compliance";
+import { isWholesalerPubliclyVisible } from "@/lib/wholesaler-compliance";
 import { resolveCategoryId, sanitizePublicProfile, stripPrivateFields } from "@/config/categories";
 import { getFeatureFlags } from "@/lib/features";
 import { countByCategory, parseRadiusKm, withinRadius } from "@/lib/search-radius";
@@ -106,6 +107,7 @@ export async function GET(req: NextRequest) {
   ).sort((a, b) => a.distanceKm - b.distanceKm);
 
   const wholesalerCards = allWholesalers
+    .filter((w) => isWholesalerPubliclyVisible(w))
     .filter((w) => {
       if (!category || category === "all") return true;
       const q = category.toLowerCase();

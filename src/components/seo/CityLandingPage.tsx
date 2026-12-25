@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import { MapPin, ShieldCheck, ArrowRight, Phone, Building2 } from "lucide-react";
 import { listShops, listWholesalersRepo } from "@/lib/repo";
 import { evaluateShopVisibility } from "@/lib/compliance";
+import { isWholesalerPubliclyVisible } from "@/lib/wholesaler-compliance";
 import { resolveCategoryId } from "@/config/categories";
 import { buildBreadcrumbSchema, SITE_URL } from "@/lib/seo/schema";
+import type { Shop, Wholesaler } from "@/lib/types";
 
 export type SeoVertical =
   | "medical-store"
@@ -14,13 +16,46 @@ export type SeoVertical =
   | "ambulance"
   | "wholesaler";
 
+export const APPROVED_SEO_CITIES = [
+  "lucknow",
+  "kanpur",
+  "varanasi",
+  "agra",
+  "prayagraj",
+  "meerut",
+  "ghaziabad",
+  "noida",
+  "bareilly",
+  "moradabad",
+  "aligarh",
+  "gorakhpur",
+  "sambhal",
+  "delhi",
+  "jaipur",
+  "patna",
+] as const;
+
+export const SEO_VERTICALS: SeoVertical[] = [
+  "medical-store",
+  "hospital",
+  "clinic",
+  "doctor",
+  "ambulance",
+  "wholesaler",
+];
+
+const APPROVED_CITY_SET = new Set<string>(APPROVED_SEO_CITIES);
+
+export function isApprovedSeoCity(citySlug: string): boolean {
+  return APPROVED_CITY_SET.has(decodeURIComponent(citySlug || "").trim().toLowerCase());
+}
+
 const VERTICAL_META: Record<
   SeoVertical,
   {
     titleEn: string;
     titleHi: string;
     descEn: string;
-    categoryFilter: "medical" | "health" | "ambulance" | "wholesaler";
     hubHref: string;
   }
 > = {
@@ -28,45 +63,133 @@ const VERTICAL_META: Record<
     titleEn: "Medical Stores & Pharmacies",
     titleHi: "मेडिकल स्टोर और फ़ार्मेसी",
     descEn: "Find verified medical stores, 24x7 chemists, and medicine availability",
-    categoryFilter: "medical",
     hubHref: "/category/medical",
   },
   hospital: {
     titleEn: "Hospitals & Nursing Homes",
     titleHi: "अस्पताल और नर्सिंग होम",
     descEn: "Find hospitals, 24x7 emergency care, OPD timings, and bed availability",
-    categoryFilter: "health",
     hubHref: "/category/healthcare",
   },
   clinic: {
     titleEn: "Clinics & Diagnostics",
     titleHi: "क्लिनिक और पैथोलॉजी लैब",
     descEn: "Find nearby clinics, polyclinics, dental care, and pathology labs",
-    categoryFilter: "health",
     hubHref: "/category/healthcare",
   },
   doctor: {
     titleEn: "Doctors & OPD Timings",
     titleHi: "डॉक्टर और OPD अपॉइंटमेंट",
     descEn: "Find qualified doctors, OPD timings, and clinic addresses",
-    categoryFilter: "health",
     hubHref: "/doctors",
   },
   ambulance: {
     titleEn: "24x7 Ambulance Services",
     titleHi: "24×7 एम्बुलेंस सेवाएँ",
     descEn: "Find BLS, ALS, and ICU ambulance operators and emergency 108 details",
-    categoryFilter: "ambulance",
     hubHref: "/category/ambulance",
   },
   wholesaler: {
     titleEn: "Medicine Wholesalers & Distributors",
     titleHi: "दवा थोक विक्रेता और डिस्ट्रीब्यूटर्स",
     descEn: "Find licensed wholesale medicine distributors and pharma stockists",
-    categoryFilter: "wholesaler",
     hubHref: "/category/medical",
   },
 };
+
+export function matchesSeoVertical(shop: Shop, vertical: SeoVertical): boolean {
+  const cat = resolveCategoryId(shop.categoryId || shop.category, shop.name);
+  if (vertical === "medical-store") return cat === "medical";
+  if (vertical === "ambulance") return cat === "ambulance";
+  if (vertical === "wholesaler") return false;
+  if (cat !== "health") return false;
+
+  const facilityType = String(shop.profile?.facilityType || "").toLowerCase();
+  const hay = `${shop.category} ${shop.name}`.toLowerCase();
+
+  if (vertical === "hospital") {
+    if (facilityType === "hospital" || facilityType === "nursing_home") return true;
+    if (facilityType === "clinic" || facilityType === "lab" || facilityType === "diagnostic" || facilityType === "doctor") {
+      return false;
+    }
+    return /hospital|nursing\s*home|अस्पताल|हॉस्पिटल|नर्सिंग\s*होम|trauma|multispeciality/.test(hay);
+  }
+
+  if (vertical === "clinic") {
+    if (facilityType === "clinic" || facilityType === "lab" || facilityType === "diagnostic") return true;
+    if (facilityType === "hospital" || facilityType === "nursing_home" || facilityType === "doctor") return false;
+    return /clinic|polyclinic|diagnostic|pathology|lab|dental|क्लिनिक|लैब|डेंटल/.test(hay);
+  }
+
+  // vertical === "doctor"
+  if (facilityType === "doctor") return true;
+  if (Array.isArray(shop.profile?.doctors) && shop.profile.doctors.length > 0) return true;
+  return /(^|\s)(dr\.?|doctor|डॉ\.?|डॉक्टर|physician|surgeon|specialist)\b/.test(hay);
+}
+
+export interface SeoCityListingItem {
+  id: string;
+  name: string;
+  area: string;
+  address: string;
+  openingHours?: string;
+  href: string;
+  verified: boolean;
+}
+
+export function filterSeoCityItemsFromData(
+  vertical: SeoVertical,
+  citySlug: string,
+  shops: Shop[],
+  wholesalers: Wholesaler[]
+): SeoCityListingItem[] {
+  const cityLower = formatCityName(citySlug).toLowerCase();
+  if (vertical === "wholesaler") {
+    return wholesalers
+      .filter((w) => isWholesalerPubliclyVisible(w) && (w.area.toLowerCase().includes(cityLower) || cityLower === "india"))
+      .map((w) => ({
+        id: w.id,
+        name: w.name,
+        area: w.area,
+        address: w.compliance?.address || w.area,
+        href: `/w/${w.id}`,
+        verified: w.compliance?.status === "verified",
+      }));
+  }
+
+  return shops
+    .filter((s) => evaluateShopVisibility(s).publiclyVisible)
+    .filter((s) => matchesSeoVertical(s, vertical))
+    .filter((s) => {
+      const hay = `${s.area} ${s.address}`.toLowerCase();
+      return hay.includes(cityLower) || cityLower === "india";
+    })
+    .map((s) => ({
+      id: s.id,
+      name: s.name,
+      area: s.area,
+      address: s.address,
+      openingHours: s.openingHours,
+      href: `/s/${s.slug || s.id}`,
+      verified: s.planStatus === "active",
+    }));
+}
+
+export async function getSeoCityItems(
+  vertical: SeoVertical,
+  citySlug: string
+): Promise<SeoCityListingItem[]> {
+  try {
+    if (vertical === "wholesaler") {
+      const ws = await listWholesalersRepo();
+      return filterSeoCityItemsFromData(vertical, citySlug, [], ws);
+    }
+    const all = await listShops();
+    return filterSeoCityItemsFromData(vertical, citySlug, all, []);
+  } catch {
+    return [];
+  }
+}
 
 function formatCityName(rawSlug: string): string {
   const decoded = decodeURIComponent(rawSlug || "").trim();
@@ -76,9 +199,13 @@ function formatCityName(rawSlug: string): string {
     .replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
-export function buildCityMetadata(vertical: SeoVertical, citySlug: string): Metadata {
+export async function buildCityMetadata(vertical: SeoVertical, citySlug: string): Promise<Metadata> {
   const city = formatCityName(citySlug);
   const meta = VERTICAL_META[vertical];
+  const approved = isApprovedSeoCity(citySlug);
+  const items = approved ? await getSeoCityItems(vertical, citySlug) : [];
+  const indexable = approved && items.length > 0;
+
   const title = `${meta.titleEn} in ${city} | ${meta.titleHi} — MediList`;
   const description = `${meta.descEn} in ${city} on MediList (medilist.in). Direct contact, timings & verified listings with zero commission.`;
   const canonical = `/${vertical}/${encodeURIComponent(citySlug.toLowerCase())}`;
@@ -87,6 +214,7 @@ export function buildCityMetadata(vertical: SeoVertical, citySlug: string): Meta
     title,
     description,
     alternates: { canonical },
+    robots: { index: indexable, follow: true },
     openGraph: {
       title,
       description,
@@ -110,54 +238,8 @@ export async function CityLandingPage({
   citySlug: string;
 }) {
   const city = formatCityName(citySlug);
-  const cityLower = city.toLowerCase();
   const meta = VERTICAL_META[vertical];
-
-  let items: Array<{
-    id: string;
-    name: string;
-    area: string;
-    address: string;
-    openingHours?: string;
-    href: string;
-    verified: boolean;
-  }> = [];
-
-  try {
-    if (meta.categoryFilter === "wholesaler") {
-      const ws = await listWholesalersRepo();
-      items = ws
-        .filter((w) => w.area.toLowerCase().includes(cityLower) || cityLower === "india")
-        .map((w) => ({
-          id: w.id,
-          name: w.name,
-          area: w.area,
-          address: w.compliance?.address || w.area,
-          href: `/w/${w.id}`,
-          verified: w.compliance?.status === "verified",
-        }));
-    } else {
-      const all = await listShops();
-      items = all
-        .filter((s) => evaluateShopVisibility(s).publiclyVisible)
-        .filter((s) => resolveCategoryId(s.categoryId || s.category, s.name) === meta.categoryFilter)
-        .filter((s) => {
-          const hay = `${s.area} ${s.address}`.toLowerCase();
-          return hay.includes(cityLower) || cityLower === "india";
-        })
-        .map((s) => ({
-          id: s.id,
-          name: s.name,
-          area: s.area,
-          address: s.address,
-          openingHours: s.openingHours,
-          href: `/s/${s.slug || s.id}`,
-          verified: s.planStatus === "active",
-        }));
-    }
-  } catch {
-    items = [];
-  }
+  const items = await getSeoCityItems(vertical, citySlug);
 
   const breadcrumbJsonLd = buildBreadcrumbSchema([
     { name: "Home", url: "/" },

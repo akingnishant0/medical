@@ -28,6 +28,7 @@ import { getMainBusinessCategories } from "@/data/marketplace";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ShopCard, type ShopCardPropsData } from "@/components/ui/ShopCard";
 import { resolveCategoryId } from "@/config/categories";
+import { PlatformFeaturesShowcase } from "@/components/features/PlatformFeaturesShowcase";
 
 interface HomeDoctor {
   id: string;
@@ -354,11 +355,31 @@ export default function HomePage() {
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-[var(--border)] bg-white p-6 text-center text-sm text-slate-500">
-            {t("अभी आपके पास कोई स्टोर या अस्पताल नहीं जुड़ा है।", "No store or hospital has joined near you yet.")}
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-white p-5 text-center text-sm text-slate-600">
+              {t("अभी आपके पास कोई स्टोर या अस्पताल नहीं जुड़ा है — नीचे देखें MediList क्या-क्या कर सकता है।", "No store or hospital has joined near you yet — see everything MediList can do below.")}
+            </div>
+            <PlatformFeaturesShowcase />
           </div>
         )}
       </section>
+
+      {/* Compact Features Link Bar when listings exist */}
+      {!loading && shops.length > 0 && (
+        <div className="rounded-2xl bg-white border border-[var(--border)] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-slate-700">
+            {t("अपना मेडिकल स्टोर वेबसाइट, QR पोस्टर, Marg स्टॉक व UP FSDA कम्प्लायंस शुरू करें", "Launch your pharmacy website, counter QR poster, Marg stock & UP FSDA compliance")}
+          </span>
+          <div className="flex items-center gap-3">
+            <Link href="/features" className="font-bold text-[#0A5A72] hover:underline">
+              {t("सभी फीचर्स →", "All Features →")}
+            </Link>
+            <Link href="/fsda-order" className="font-bold text-emerald-700 hover:underline">
+              {t("UP FSDA गाइड →", "UP FSDA Guide →")}
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Featured Verified Doctors Preview */}
       {activeTab === "all" && doctors.length > 0 && (

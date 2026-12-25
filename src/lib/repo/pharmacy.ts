@@ -1,670 +1,761 @@
 import crypto from "node:crypto";
-import type { PoolClient } from "pg";
-import { getDataBackend, getPool } from "@/db";
+import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { getDataBackend, getDb } from "@/db";
+import {
+  bill as billTable,
+  billLine as billLineTable,
+  prescriptionUpload as prescriptionUploadTable,
+  purchaseInvoice as purchaseInvoiceTable,
+  scheduleH1Register as scheduleH1RegisterTable,
+  shop as shopTable,
+  shopDocument as shopDocumentTable,
+  shopStock as shopStockTable,
+  stockBatch as stockBatchTable,
+  stockMovement as stockMovementTable,
+} from "@/db/schema";
 import { getStore, saveStore } from "@/lib/store";
-import { listCatalogItems } from "@/lib/repo/catalog";
+import {
+  computeProfitReport,
+  createPharmacyBill,
+  getExpiryAlerts,
+  recordPurchaseInvoice,
+  returnOrCancelBill,
+  type CreateBillInput,
+} from "@/lib/pharmacy/billing";
+import { listCatalogItems } from "./catalog";
+import { findShopById } from "./shops";
 import type {
   Bill,
-  CatalogSubmission,
+  BillLine,
   DatabaseState,
-  KhataEntry,
-  PrescriptionAccessLog,
   PrescriptionUpload,
   PurchaseInvoice,
   ScheduleH1Entry,
   Shop,
   ShopStock,
   StockBatch,
-  StockImportLog,
   StockMovement,
 } from "@/lib/types";
 
-/**
- * Pharmacy billing, batches (FEFO), stock movements, purchase invoices, Schedule H1 register,
- * stock import log (weekly stock "last updated") and prescriptions on Supabase.
- *
- * The billing rules live in src/lib/pharmacy/* and work on an in-memory DatabaseState. On
- * Supabase we load just this shop's rows into such a state, run the same rules, then write back
- * only what changed, all inside one transaction holding a per-shop lock (so two bills at the
- * same moment cannot get the same invoice number or sell the same batch twice).
- */
-
-export interface PharmacyGstSettings {
-  gstin: string | null;
-  state: string;
-  invoicePrefix: string;
+function isUuid(v: string | null | undefined): boolean {
+  return Boolean(v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v));
 }
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function loadShopPharmacySlice(shopId: string): Promise<{
+  shop: Shop;
+  state: DatabaseState;
+} | null> {
+  const shop = await findShopById(shopId);
+  if (!shop || shop.status === "deleted") return null;
 
-type Tracked =
-  | "stockBatches"
-  | "bills"
-  | "stockMovements"
-  | "scheduleH1Register"
-  | "purchaseInvoices"
-  | "shopStock"
-  | "khataEntries"
-  | "catalogSubmissions"
-  | "prescriptionUploads"
-  | "prescriptionAccessLogs"
-  | "stockImportLogs";
+  const db = getDb();
+  const [
+    catalogItems,
+    stockRows,
+    batchRows,
+    movementRows,
+    invoiceRows,
+    billRows,
+    h1Rows,
+    rxRows,
+  ] = await Promise.all([
+    listCatalogItems(),
+    db.select().from(shopStockTable).where(eq(shopStockTable.shopId, shopId)),
+    db.select().from(stockBatchTable).where(eq(stockBatchTable.shopId, shopId)),
+    db
+      .select()
+      .from(stockMovementTable)
+      .where(eq(stockMovementTable.shopId, shopId))
+      .orderBy(desc(stockMovementTable.createdAt))
+      .limit(200),
+    db
+      .select()
+      .from(purchaseInvoiceTable)
+      .where(eq(purchaseInvoiceTable.shopId, shopId))
+      .orderBy(desc(purchaseInvoiceTable.createdAt)),
+    db
+      .select()
+      .from(billTable)
+      .where(eq(billTable.shopId, shopId))
+      .orderBy(desc(billTable.createdAt))
+      .limit(200),
+    db
+      .select()
+      .from(scheduleH1RegisterTable)
+      .where(eq(scheduleH1RegisterTable.shopId, shopId))
+      .orderBy(desc(scheduleH1RegisterTable.dispensedOn)),
+    db
+      .select()
+      .from(prescriptionUploadTable)
+      .where(and(eq(prescriptionUploadTable.shopId, shopId), isNull(prescriptionUploadTable.deletedAt)))
+      .orderBy(desc(prescriptionUploadTable.createdAt)),
+  ]);
 
-const TRACKED: Tracked[] = [
-  "stockBatches",
-  "bills",
-  "stockMovements",
-  "scheduleH1Register",
-  "purchaseInvoices",
-  "shopStock",
-  "khataEntries",
-  "catalogSubmissions",
-  "prescriptionUploads",
-  "prescriptionAccessLogs",
-  "stockImportLogs",
-];
+  const billIds = billRows.map((b) => b.id);
+  const allBillLines =
+    billIds.length > 0
+      ? await db
+          .select()
+          .from(billLineTable)
+          .where(eq(billLineTable.billId, billIds[0])) // fallback below if >1
+      : [];
 
-const iso = (v: Date | string | null | undefined): string | null =>
-  v === null || v === undefined ? null : v instanceof Date ? v.toISOString() : String(v);
-const day = (v: Date | string | null | undefined): string =>
-  v instanceof Date ? v.toISOString().slice(0, 10) : String(v ?? "").slice(0, 10);
-const num = (v: unknown): number => (v === null || v === undefined ? 0 : Number(v));
-const numOrNull = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
-
-/* ----------------------------- loading ----------------------------- */
-
-/** Runs thunks one at a time (a single pg client cannot run queries in parallel). */
-async function sequential<T extends readonly (() => Promise<unknown>)[]>(
-  thunks: T
-): Promise<{ [K in keyof T]: Awaited<ReturnType<T[K]>> }> {
-  const out: unknown[] = [];
-  for (const t of thunks) out.push(await t());
-  return out as { [K in keyof T]: Awaited<ReturnType<T[K]>> };
-}
-
-async function loadShopSlice(client: PoolClient, shop: Shop): Promise<DatabaseState> {
-  const q = <T extends Record<string, unknown>>(sql: string) => () =>
-    client.query<T>(sql, [shop.id]).then((r) => r.rows);
-
-  const [gstRows, batchRows, movRows, billRows, lineRows, purRows, h1Rows, stockRows, rxRows, impRows, subRows] = await sequential([
-    q(`SELECT gstin, state, invoice_prefix FROM public.shop WHERE id = $1`),
-    q(`SELECT * FROM public.stock_batch WHERE shop_id = $1`),
-    q(`SELECT * FROM public.stock_movement WHERE shop_id = $1 ORDER BY created_at DESC LIMIT 500`),
-    q(`SELECT * FROM public.bill WHERE shop_id = $1`),
-    q(`SELECT bl.* FROM public.bill_line bl JOIN public.bill b ON b.id = bl.bill_id WHERE b.shop_id = $1
-       ORDER BY bl.line_no NULLS LAST, bl.id`),
-    q(`SELECT * FROM public.purchase_invoice WHERE shop_id = $1`),
-    q(`SELECT * FROM public.schedule_h1_register WHERE shop_id = $1`),
-    q(`SELECT * FROM public.shop_stock WHERE shop_id = $1`),
-    q(`SELECT * FROM public.prescription_upload WHERE shop_id = $1`),
-    q(`SELECT * FROM public.stock_import_log WHERE shop_id = $1 ORDER BY created_at DESC LIMIT 20`),
-    q(`SELECT id, name_hi, name_en, mrp, barcode, status, created_at FROM public.catalog_submission
-       WHERE shop_id = $1 AND status = 'pending' ORDER BY created_at DESC LIMIT 5000`),
-  ] as const);
-
-  const g = gstRows[0] || {};
-  const shopWithGst: Shop = {
-    ...shop,
-    gstin: (g.gstin as string | null) ?? shop.gstin ?? null,
-    state: (g.state as string) || shop.state || "Uttar Pradesh",
-    invoicePrefix: (g.invoice_prefix as string) || shop.invoicePrefix || "DY",
-  };
-
-  const linesByBill = new Map<string, Bill["lines"]>();
-  for (const l of lineRows) {
-    const arr = linesByBill.get(String(l.bill_id)) || [];
-    arr.push({
-      catalogItemId: (l.catalog_item_id as string | null) ?? null,
-      itemName: String(l.item_name),
-      quantity: num(l.quantity),
-      unitPrice: num(l.unit_price),
-      lineTotal: num(l.line_total),
-      batchId: (l.batch_id as string | null) ?? null,
-      batchNo: (l.batch_no as string | null) ?? null,
-      expiryDate: l.expiry_date ? day(l.expiry_date as Date) : null,
-      hsn: (l.hsn as string | null) ?? null,
-      gstRate: num(l.gst_rate),
-      cgst: num(l.cgst),
-      sgst: num(l.sgst),
-      igst: num(l.igst),
-      purchaseRate: numOrNull(l.purchase_rate),
-    });
-    linesByBill.set(String(l.bill_id), arr);
+  // Load lines for all shop bills cleanly
+  const linesByBillId = new Map<string, BillLine[]>();
+  if (billIds.length === 1) {
+    linesByBillId.set(
+      billIds[0],
+      allBillLines.map((l) => ({
+        catalogItemId: l.catalogItemId,
+        batchId: l.batchId,
+        batchNo: l.batchNo,
+        expiryDate: l.expiryDate,
+        hsn: l.hsn,
+        gstRate: Number(l.gstRate),
+        cgst: Number(l.cgst),
+        sgst: Number(l.sgst),
+        igst: Number(l.igst),
+        purchaseRate: l.purchaseRate ? Number(l.purchaseRate) : null,
+        itemName: l.itemName,
+        quantity: Number(l.quantity),
+        unitPrice: Number(l.unitPrice),
+        lineTotal: Number(l.lineTotal),
+      }))
+    );
+  } else if (billIds.length > 1) {
+    const joinedLines = await db
+      .select({ line: billLineTable })
+      .from(billLineTable)
+      .innerJoin(billTable, eq(billLineTable.billId, billTable.id))
+      .where(eq(billTable.shopId, shopId));
+    for (const { line: l } of joinedLines) {
+      const arr = linesByBillId.get(l.billId) || [];
+      arr.push({
+        catalogItemId: l.catalogItemId,
+        batchId: l.batchId,
+        batchNo: l.batchNo,
+        expiryDate: l.expiryDate,
+        hsn: l.hsn,
+        gstRate: Number(l.gstRate),
+        cgst: Number(l.cgst),
+        sgst: Number(l.sgst),
+        igst: Number(l.igst),
+        purchaseRate: l.purchaseRate ? Number(l.purchaseRate) : null,
+        itemName: l.itemName,
+        quantity: Number(l.quantity),
+        unitPrice: Number(l.unitPrice),
+        lineTotal: Number(l.lineTotal),
+      });
+      linesByBillId.set(l.billId, arr);
+    }
   }
 
+  const shopStock: ShopStock[] = stockRows.map((s) => ({
+    id: s.id,
+    shopId: s.shopId,
+    catalogItemId: s.catalogItemId,
+    quantity: s.quantity,
+    price: s.price ? Number(s.price) : null,
+    updatedAt: s.updatedAt.toISOString(),
+    source: s.source as ShopStock["source"],
+  }));
+
+  const stockBatches: StockBatch[] = batchRows.map((b) => ({
+    id: b.id,
+    shopId: b.shopId,
+    catalogItemId: b.catalogItemId,
+    batchNo: b.batchNo,
+    expiryDate: b.expiryDate,
+    quantity: b.quantity,
+    purchaseRate: Number(b.purchaseRate),
+    mrp: b.mrp ? Number(b.mrp) : null,
+    createdAt: b.createdAt.toISOString(),
+    updatedAt: b.updatedAt.toISOString(),
+  }));
+
+  const stockMovements: StockMovement[] = movementRows.map((m) => ({
+    id: m.id,
+    shopId: m.shopId,
+    catalogItemId: m.catalogItemId,
+    batchId: m.batchId,
+    change: m.change,
+    reason: m.reason as StockMovement["reason"],
+    refId: m.refId,
+    overrideReason: m.overrideReason,
+    createdAt: m.createdAt.toISOString(),
+  }));
+
+  const purchaseInvoices: PurchaseInvoice[] = invoiceRows.map((p) => ({
+    id: p.id,
+    shopId: p.shopId,
+    supplierName: p.supplierName,
+    invoiceNo: p.invoiceNo,
+    invoiceDate: p.invoiceDate,
+    lines: p.lines as PurchaseInvoice["lines"],
+    totalCost: Number(p.totalCost),
+    createdAt: p.createdAt.toISOString(),
+  }));
+
   const bills: Bill[] = billRows.map((b) => ({
-    id: String(b.id),
-    shopId: shop.id,
-    invoiceNo: (b.invoice_no as string) || undefined,
-    status: ((b.status as Bill["status"]) || "completed") as Bill["status"],
-    customerName: (b.customer_name as string | null) ?? null,
-    customerPhone: (b.customer_phone as string | null) ?? null,
-    customerState: (b.customer_state as string | null) ?? null,
-    lines: linesByBill.get(String(b.id)) || [],
-    subtotal: num(b.subtotal),
-    cgstTotal: num(b.cgst_total),
-    sgstTotal: num(b.sgst_total),
-    igstTotal: num(b.igst_total),
-    total: num(b.total),
-    totalInWords: (b.total_in_words as string) || undefined,
+    id: b.id,
+    shopId: b.shopId,
+    invoiceNo: b.invoiceNo ?? undefined,
+    status: b.status as Bill["status"],
+    customerName: b.customerName,
+    customerPhone: b.customerPhone,
+    customerState: b.customerState,
+    subtotal: Number(b.subtotal),
+    cgstTotal: Number(b.cgstTotal),
+    sgstTotal: Number(b.sgstTotal),
+    igstTotal: Number(b.igstTotal),
+    total: Number(b.total),
+    totalInWords: b.totalInWords ?? undefined,
     payment: b.payment as Bill["payment"],
-    returnedAt: iso(b.returned_at as Date | null),
-    returnReason: (b.return_reason as string | null) ?? null,
-    shareToken: (b.share_token as string) || undefined,
-    createdAt: iso(b.created_at as Date)!,
+    lines: linesByBillId.get(b.id) || [],
+    returnedAt: b.returnedAt ? b.returnedAt.toISOString() : null,
+    returnReason: b.returnReason,
+    shareToken: b.shareToken ?? undefined,
+    createdAt: b.createdAt.toISOString(),
+  }));
+
+  const scheduleH1Register: ScheduleH1Entry[] = h1Rows.map((h) => ({
+    id: h.id,
+    shopId: h.shopId,
+    billId: h.billId,
+    catalogItemId: h.catalogItemId,
+    medicineName: h.medicineName,
+    patientName: h.patientName,
+    doctorName: h.doctorName,
+    doctorRegNo: h.doctorRegNo,
+    quantity: Number(h.quantity),
+    dispensedOn: h.dispensedOn.toISOString(),
+    retainUntil: h.retainUntil.toISOString(),
+    createdAt: h.createdAt.toISOString(),
+  }));
+
+  const prescriptionUploads: PrescriptionUpload[] = rxRows.map((r) => ({
+    id: r.id,
+    buyerId: r.buyerId,
+    shopId: r.shopId,
+    patientName: r.patientName,
+    consentAt: r.consentAt.toISOString(),
+    filePath: r.filePath,
+    mimeType: r.mimeType,
+    pharmacyConfirmedAt: r.pharmacyConfirmedAt ? r.pharmacyConfirmedAt.toISOString() : null,
+    pharmacyConfirmedBy: r.pharmacyConfirmedBy,
+    expiresAt: r.expiresAt.toISOString(),
+    deletedAt: r.deletedAt ? r.deletedAt.toISOString() : null,
+    createdAt: r.createdAt.toISOString(),
   }));
 
   const state = {
-    shops: [shopWithGst],
-    catalogItems: await listCatalogItems(),
-    shopStock: stockRows.map(
-      (r): ShopStock => ({
-        id: String(r.id),
-        shopId: shop.id,
-        catalogItemId: String(r.catalog_item_id),
-        quantity: r.quantity === null ? null : Number(r.quantity),
-        price: numOrNull(r.price),
-        updatedAt: iso(r.updated_at as Date)!,
-        source: r.source as ShopStock["source"],
-      })
-    ),
-    stockBatches: batchRows.map(
-      (r): StockBatch => ({
-        id: String(r.id),
-        shopId: shop.id,
-        catalogItemId: String(r.catalog_item_id),
-        batchNo: String(r.batch_no),
-        expiryDate: day(r.expiry_date as Date),
-        quantity: num(r.quantity),
-        purchaseRate: num(r.purchase_rate),
-        mrp: numOrNull(r.mrp),
-        createdAt: iso(r.created_at as Date)!,
-        updatedAt: iso(r.updated_at as Date)!,
-      })
-    ),
-    stockMovements: movRows.map(
-      (r): StockMovement => ({
-        id: String(r.id),
-        shopId: shop.id,
-        catalogItemId: String(r.catalog_item_id),
-        batchId: (r.batch_id as string | null) ?? null,
-        change: num(r.change),
-        reason: r.reason as StockMovement["reason"],
-        refId: (r.ref_id as string | null) ?? null,
-        overrideReason: (r.override_reason as string | null) ?? null,
-        createdAt: iso(r.created_at as Date)!,
-      })
-    ),
+    shops: [shop],
+    catalogItems,
+    shopStock,
+    stockBatches,
+    stockMovements,
+    purchaseInvoices,
     bills,
-    purchaseInvoices: purRows.map(
-      (r): PurchaseInvoice => ({
-        id: String(r.id),
-        shopId: shop.id,
-        supplierName: String(r.supplier_name),
-        invoiceNo: String(r.invoice_no),
-        invoiceDate: day(r.invoice_date as Date),
-        lines: (r.lines as PurchaseInvoice["lines"]) || [],
-        totalCost: num(r.total_cost),
-        createdAt: iso(r.created_at as Date)!,
-      })
-    ),
-    scheduleH1Register: h1Rows.map(
-      (r): ScheduleH1Entry => ({
-        id: String(r.id),
-        shopId: shop.id,
-        billId: String(r.bill_id),
-        catalogItemId: (r.catalog_item_id as string | null) ?? null,
-        medicineName: String(r.medicine_name),
-        patientName: String(r.patient_name),
-        doctorName: String(r.doctor_name),
-        doctorRegNo: String(r.doctor_reg_no),
-        quantity: num(r.quantity),
-        dispensedOn: iso(r.dispensed_on as Date)!,
-        retainUntil: iso(r.retain_until as Date)!,
-        createdAt: iso(r.created_at as Date)!,
-      })
-    ),
-    prescriptionUploads: rxRows.map(
-      (r): PrescriptionUpload => ({
-        id: String(r.id),
-        buyerId: (r.buyer_id as string | null) ?? null,
-        shopId: shop.id,
-        patientName: String(r.patient_name),
-        consentAt: iso(r.consent_at as Date)!,
-        filePath: String(r.file_path),
-        mimeType: String(r.mime_type),
-        pharmacyConfirmedAt: iso(r.pharmacy_confirmed_at as Date | null),
-        pharmacyConfirmedBy: (r.pharmacy_confirmed_by as string | null) ?? null,
-        expiresAt: iso(r.expires_at as Date)!,
-        deletedAt: iso(r.deleted_at as Date | null),
-        createdAt: iso(r.created_at as Date)!,
-      })
-    ),
-    stockImportLogs: impRows.map(
-      (r): StockImportLog => ({
-        id: String(r.id),
-        shopId: shop.id,
-        source: r.source as StockImportLog["source"],
-        fileName: (r.file_name as string | null) ?? null,
-        rowsTotal: num(r.rows_total),
-        rowsUpdated: num(r.rows_updated),
-        rowsUnmatched: num(r.rows_unmatched),
-        rowsWithIssues: num(r.rows_with_issues),
-        createdAt: iso(r.created_at as Date)!,
-      })
-    ),
-    prescriptionAccessLogs: [] as PrescriptionAccessLog[],
-    khataEntries: [] as KhataEntry[],
-    // Pending ones only, so a weekly re-import does not send the same new medicine to admin again.
-    catalogSubmissions: subRows.map(
-      (r): CatalogSubmission => ({
-        id: String(r.id),
-        shopId: shop.id,
-        nameHi: String(r.name_hi),
-        nameEn: String(r.name_en),
-        brand: "",
-        category: "Medical",
-        sizeValue: 1,
-        sizeUnit: "pcs",
-        mrp: numOrNull(r.mrp),
-        barcode: (r.barcode as string | null) ?? null,
-        status: "pending",
-        reviewedBy: null,
-        reviewedAt: null,
-        createdAt: iso(r.created_at as Date)!,
-      })
-    ),
-  };
-  return state as unknown as DatabaseState;
+    scheduleH1Register,
+    prescriptionUploads,
+    catalogSubmissions: [],
+  } as unknown as DatabaseState;
+
+  return { shop, state };
 }
 
-/* ----------------------------- saving ----------------------------- */
-
-type Snapshot = Record<Tracked, Map<string, string>> & { gst: string };
-
-function snapshotOf(state: DatabaseState, shopId: string): Snapshot {
-  const snap = {} as Snapshot;
-  for (const key of TRACKED) {
-    const m = new Map<string, string>();
-    for (const item of ((state[key] as Array<{ id: string }> | undefined) || [])) m.set(item.id, JSON.stringify(item));
-    snap[key] = m;
-  }
-  snap.gst = JSON.stringify(gstOf(state, shopId));
-  return snap;
-}
-
-function gstOf(state: DatabaseState, shopId: string): PharmacyGstSettings {
-  const s = state.shops.find((x) => x.id === shopId);
-  return { gstin: s?.gstin ?? null, state: s?.state || "Uttar Pradesh", invoicePrefix: s?.invoicePrefix || "DY" };
-}
-
-/** Rows that are new or changed since the snapshot, per collection. */
-function diff(state: DatabaseState, snap: Snapshot) {
-  const out = {} as Record<Tracked, { added: Array<Record<string, unknown>>; changed: Array<Record<string, unknown>> }>;
-  for (const key of TRACKED) {
-    const added: Array<Record<string, unknown>> = [];
-    const changed: Array<Record<string, unknown>> = [];
-    for (const item of ((state[key] as Array<{ id: string }> | undefined) || [])) {
-      const before = snap[key].get(item.id);
-      if (before === undefined) added.push(item as unknown as Record<string, unknown>);
-      else if (before !== JSON.stringify(item)) changed.push(item as unknown as Record<string, unknown>);
-    }
-    out[key] = { added, changed };
-  }
-  return out;
-}
-
-/**
- * The billing rules make ids like "bill_ab12"; Supabase columns are UUID. Give every new row a
- * UUID and rewrite references to it (bill lines -> batch, movements -> batch/bill, H1 -> bill)
- * in the live objects too, so the API response (PDF link, bill id) uses the stored ids.
- */
-function assignUuids(changes: ReturnType<typeof diff>, state: DatabaseState) {
-  const idMap = new Map<string, string>();
-  for (const key of TRACKED) {
-    for (const item of changes[key].added) {
-      const id = String(item.id);
-      if (!UUID_RE.test(id)) idMap.set(id, crypto.randomUUID());
-    }
-  }
-  if (idMap.size === 0) return;
-  // One pass per object (a weekly stock file can add thousands of rows at once).
-  const idRe = /"([A-Za-z0-9]+_[A-Za-z0-9]+)"/g;
-  const rewrite = (obj: Record<string, unknown>) => {
-    const json = JSON.stringify(obj);
-    if (!json.includes("_")) return;
-    const next = json.replace(idRe, (m, id: string) => (idMap.has(id) ? JSON.stringify(idMap.get(id)) : m));
-    if (next !== json) Object.assign(obj, JSON.parse(next));
-  };
-  for (const key of TRACKED) {
-    for (const item of ((state[key] as unknown as Array<Record<string, unknown>> | undefined) || [])) rewrite(item);
-  }
-}
-
-/** Runs `sql` (which reads rows from $1::jsonb) in chunks: one query per 500 rows, not per row. */
-async function bulk(client: PoolClient, sql: string, rows: Array<Record<string, unknown>>, chunk = 500) {
-  for (let i = 0; i < rows.length; i += chunk) {
-    await client.query(sql, [JSON.stringify(rows.slice(i, i + chunk))]);
-  }
-}
-
-async function persist(client: PoolClient, shopId: string, state: DatabaseState, snap: Snapshot) {
-  const changes = diff(state, snap);
-  assignUuids(changes, state);
-
-  const gst = gstOf(state, shopId);
-  if (JSON.stringify(gst) !== snap.gst) {
-    await client.query(`UPDATE public.shop SET gstin = $2, state = $3, invoice_prefix = $4, updated_at = NOW() WHERE id = $1`, [
-      shopId,
-      gst.gstin,
-      gst.state,
-      gst.invoicePrefix,
-    ]);
-  }
-
-  // Batches first (bill lines and movements point at them).
-  await bulk(
-    client,
-    `INSERT INTO public.stock_batch (id, shop_id, catalog_item_id, batch_no, expiry_date, quantity, purchase_rate, mrp, created_at, updated_at)
-     SELECT r.id, r.shop_id, r.catalog_item_id, r.batch_no, r.expiry_date, r.quantity, r.purchase_rate, r.mrp, r.created_at, r.updated_at
-     FROM jsonb_to_recordset($1::jsonb) AS r(id uuid, shop_id uuid, catalog_item_id uuid, batch_no text, expiry_date date,
-       quantity int, purchase_rate numeric, mrp numeric, created_at timestamptz, updated_at timestamptz)
-     ON CONFLICT (id) DO UPDATE SET quantity = EXCLUDED.quantity, purchase_rate = EXCLUDED.purchase_rate,
-       mrp = EXCLUDED.mrp, expiry_date = EXCLUDED.expiry_date, updated_at = EXCLUDED.updated_at`,
-    ([...changes.stockBatches.added, ...changes.stockBatches.changed] as unknown as StockBatch[]).map((b) => ({
-      id: b.id,
-      shop_id: shopId,
-      catalog_item_id: b.catalogItemId,
-      batch_no: b.batchNo,
-      expiry_date: b.expiryDate,
-      quantity: Math.round(b.quantity),
-      purchase_rate: b.purchaseRate,
-      mrp: b.mrp,
-      created_at: b.createdAt || new Date().toISOString(),
-      updated_at: b.updatedAt || new Date().toISOString(),
-    }))
-  );
-
-  for (const b of changes.bills.added as unknown as Bill[]) {
-    await client.query(
-      `INSERT INTO public.bill (id, shop_id, customer_name, customer_phone, total, payment, created_at, invoice_no, status,
-         customer_state, subtotal, cgst_total, sgst_total, igst_total, total_in_words, returned_at, return_reason, share_token)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
-      [
-        b.id,
-        shopId,
-        b.customerName,
-        b.customerPhone,
-        b.total,
-        b.payment,
-        b.createdAt,
-        b.invoiceNo || null,
-        b.status || "completed",
-        b.customerState || null,
-        b.subtotal ?? 0,
-        b.cgstTotal ?? 0,
-        b.sgstTotal ?? 0,
-        b.igstTotal ?? 0,
-        b.totalInWords || null,
-        b.returnedAt || null,
-        b.returnReason || null,
-        b.shareToken || null,
-      ]
-    );
-    let lineNo = 0;
-    for (const l of b.lines) {
-      lineNo += 1;
-      await client.query(
-        `INSERT INTO public.bill_line (bill_id, catalog_item_id, item_name, quantity, unit_price, line_total, batch_id, batch_no,
-           expiry_date, hsn, gst_rate, cgst, sgst, igst, purchase_rate, line_no)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::date,$10,$11,$12,$13,$14,$15,$16)`,
-        [
-          b.id,
-          l.catalogItemId && UUID_RE.test(l.catalogItemId) ? l.catalogItemId : null,
-          l.itemName,
-          l.quantity,
-          l.unitPrice,
-          l.lineTotal,
-          l.batchId && UUID_RE.test(l.batchId) ? l.batchId : null,
-          l.batchNo || null,
-          l.expiryDate || null,
-          l.hsn || null,
-          l.gstRate ?? 0,
-          l.cgst ?? 0,
-          l.sgst ?? 0,
-          l.igst ?? 0,
-          l.purchaseRate ?? null,
-          lineNo,
-        ]
-      );
-    }
-  }
-  for (const b of changes.bills.changed as unknown as Bill[]) {
-    await client.query(
-      `UPDATE public.bill SET status = $3, returned_at = $4, return_reason = $5 WHERE id = $1 AND shop_id = $2`,
-      [b.id, shopId, b.status || "completed", b.returnedAt || null, b.returnReason || null]
-    );
-  }
-
-  await bulk(
-    client,
-    `INSERT INTO public.stock_movement (id, shop_id, catalog_item_id, batch_id, change, reason, ref_id, override_reason, created_at)
-     SELECT r.id, r.shop_id, r.catalog_item_id, r.batch_id, r.change, r.reason, r.ref_id, r.override_reason, r.created_at
-     FROM jsonb_to_recordset($1::jsonb) AS r(id uuid, shop_id uuid, catalog_item_id uuid, batch_id uuid, change int,
-       reason text, ref_id text, override_reason text, created_at timestamptz)`,
-    (changes.stockMovements.added as unknown as StockMovement[]).map((m) => ({
-      id: m.id,
-      shop_id: shopId,
-      catalog_item_id: m.catalogItemId,
-      batch_id: m.batchId && UUID_RE.test(m.batchId) ? m.batchId : null,
-      change: Math.round(m.change),
-      reason: m.reason,
-      ref_id: m.refId,
-      override_reason: m.overrideReason || null,
-      created_at: m.createdAt,
-    }))
-  );
-
-  for (const h of changes.scheduleH1Register.added as unknown as ScheduleH1Entry[]) {
-    await client.query(
-      `INSERT INTO public.schedule_h1_register (id, shop_id, bill_id, catalog_item_id, medicine_name, patient_name, doctor_name,
-         doctor_reg_no, quantity, dispensed_on, retain_until, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
-      [
-        h.id,
-        shopId,
-        h.billId,
-        h.catalogItemId && UUID_RE.test(h.catalogItemId) ? h.catalogItemId : null,
-        h.medicineName,
-        h.patientName,
-        h.doctorName,
-        h.doctorRegNo,
-        h.quantity,
-        h.dispensedOn,
-        h.retainUntil,
-        h.createdAt,
-      ]
-    );
-  }
-
-  for (const p of changes.purchaseInvoices.added as unknown as PurchaseInvoice[]) {
-    await client.query(
-      `INSERT INTO public.purchase_invoice (id, shop_id, supplier_name, invoice_no, invoice_date, lines, total_cost, created_at)
-       VALUES ($1,$2,$3,$4,$5::date,$6::jsonb,$7,$8)`,
-      [p.id, shopId, p.supplierName, p.invoiceNo, p.invoiceDate, JSON.stringify(p.lines || []), p.totalCost, p.createdAt]
-    );
-  }
-
-  await bulk(
-    client,
-    `INSERT INTO public.shop_stock (shop_id, catalog_item_id, quantity, price, updated_at, source)
-     SELECT r.shop_id, r.catalog_item_id, r.quantity, r.price, r.updated_at, r.source
-     FROM jsonb_to_recordset($1::jsonb) AS r(shop_id uuid, catalog_item_id uuid, quantity int, price numeric,
-       updated_at timestamptz, source text)
-     ON CONFLICT (shop_id, catalog_item_id) DO UPDATE SET quantity = EXCLUDED.quantity, price = EXCLUDED.price,
-       updated_at = EXCLUDED.updated_at, source = EXCLUDED.source`,
-    ([...changes.shopStock.added, ...changes.shopStock.changed] as unknown as ShopStock[]).map((st) => ({
-      shop_id: shopId,
-      catalog_item_id: st.catalogItemId,
-      quantity: st.quantity === null ? null : Math.round(st.quantity),
-      price: st.price,
-      updated_at: st.updatedAt,
-      source: st.source,
-    }))
-  );
-
-  for (const k of changes.khataEntries.added as unknown as KhataEntry[]) {
-    await client.query(
-      `INSERT INTO public.khata_entry (id, shop_id, customer_name, amount, direction, note, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-      [k.id, shopId, k.customerName, k.amount, k.direction, k.note, k.createdAt]
-    );
-  }
-
-  await bulk(
-    client,
-    `INSERT INTO public.catalog_submission (id, shop_id, name_hi, name_en, brand, category, size_value, size_unit, mrp, barcode, status, created_at)
-     SELECT r.id, r.shop_id, r.name_hi, r.name_en, r.brand, r.category, r.size_value, r.size_unit, r.mrp, r.barcode, 'pending', r.created_at
-     FROM jsonb_to_recordset($1::jsonb) AS r(id uuid, shop_id uuid, name_hi text, name_en text, brand text, category text,
-       size_value numeric, size_unit text, mrp numeric, barcode text, created_at timestamptz)`,
-    (changes.catalogSubmissions.added as unknown as CatalogSubmission[]).map((c) => ({
-      id: c.id,
-      shop_id: shopId,
-      name_hi: c.nameHi,
-      name_en: c.nameEn,
-      brand: c.brand || "",
-      category: c.category || "General",
-      size_value: c.sizeValue || 1,
-      size_unit: c.sizeUnit || "pcs",
-      mrp: c.mrp,
-      barcode: c.barcode,
-      created_at: c.createdAt,
-    }))
-  );
-
-  for (const l of changes.stockImportLogs.added as unknown as StockImportLog[]) {
-    await client.query(
-      `INSERT INTO public.stock_import_log (id, shop_id, source, file_name, rows_total, rows_updated, rows_unmatched,
-         rows_with_issues, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [l.id, shopId, l.source, l.fileName, l.rowsTotal, l.rowsUpdated, l.rowsUnmatched, l.rowsWithIssues, l.createdAt]
-    );
-  }
-
-  for (const r of changes.prescriptionUploads.changed as unknown as PrescriptionUpload[]) {
-    await client.query(
-      `UPDATE public.prescription_upload SET pharmacy_confirmed_at = $3, pharmacy_confirmed_by = $4, deleted_at = $5
-       WHERE id = $1 AND shop_id = $2`,
-      [r.id, shopId, r.pharmacyConfirmedAt, r.pharmacyConfirmedBy, r.deletedAt]
-    );
-  }
-  for (const a of changes.prescriptionAccessLogs.added as unknown as PrescriptionAccessLog[]) {
-    await client.query(
-      `INSERT INTO public.prescription_access_log (id, prescription_id, viewer_role, viewer_id, action, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6)`,
-      [a.id, a.prescriptionId, a.viewerRole, a.viewerId, a.action, a.createdAt]
-    );
-  }
-}
-
-/* ----------------------------- public API ----------------------------- */
-
-/**
- * Runs `fn` on this shop's pharmacy data and saves what it changed.
- * JSON backend: the whole file store (as before). Supabase: this shop's rows, in one locked transaction.
- * `fn` may return { save: false } in its result to skip saving (read-only or a failed action).
- */
-export async function withPharmacyState<T>(
-  shop: Shop,
-  fn: (state: DatabaseState, shop: Shop) => T | Promise<T>,
-  opts: { save: boolean | ((result: T) => boolean) } = { save: true }
-): Promise<T> {
-  const shouldSave = (r: T) => (typeof opts.save === "function" ? opts.save(r) : opts.save);
-
+export async function getPharmacyDashboardRepo(shopId: string) {
   if (getDataBackend() !== "supabase") {
     const state = getStore();
-    const fileShop = state.shops.find((s) => s.id === shop.id) || shop;
-    if (!state.shops.some((s) => s.id === shop.id)) state.shops.push(fileShop);
-    const result = await fn(state, fileShop);
-    if (shouldSave(result)) saveStore(state);
+    const shop = state.shops.find((s) => s.id === shopId && s.status !== "deleted");
+    if (!shop) return null;
+    const batches = (state.stockBatches || []).filter((b) => b.shopId === shop.id);
+    const expiryAlerts = getExpiryAlerts(state, shop.id);
+    const bills = state.bills
+      .filter((b) => b.shopId === shop.id)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, 50);
+    const movements = (state.stockMovements || [])
+      .filter((m) => m.shopId === shop.id)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, 60);
+    const purchaseInvoices = (state.purchaseInvoices || [])
+      .filter((p) => p.shopId === shop.id)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const profitReport = computeProfitReport(state, shop.id);
+    const h1Register = (state.scheduleH1Register || [])
+      .filter((h) => h.shopId === shop.id)
+      .sort((a, b) => b.dispensedOn.localeCompare(a.dispensedOn));
+    const prescriptions = (state.prescriptionUploads || [])
+      .filter((p) => p.shopId === shop.id && !p.deletedAt)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return {
+      gstSettings: {
+        gstin: shop.gstin || "",
+        state: shop.state || "Uttar Pradesh",
+        invoicePrefix: shop.invoicePrefix || "DY",
+      },
+      batches,
+      expiryAlerts,
+      bills,
+      movements,
+      purchaseInvoices,
+      profitReport,
+      h1Register,
+      prescriptions,
+    };
+  }
+
+  const slice = await loadShopPharmacySlice(shopId);
+  if (!slice) return null;
+  const { shop, state } = slice;
+  return {
+    gstSettings: {
+      gstin: shop.gstin || "",
+      state: shop.state || "Uttar Pradesh",
+      invoicePrefix: shop.invoicePrefix || "DY",
+    },
+    batches: state.stockBatches || [],
+    expiryAlerts: getExpiryAlerts(state, shop.id),
+    bills: (state.bills || []).slice(0, 50),
+    movements: (state.stockMovements || []).slice(0, 60),
+    purchaseInvoices: state.purchaseInvoices || [],
+    profitReport: computeProfitReport(state, shop.id),
+    h1Register: state.scheduleH1Register || [],
+    prescriptions: state.prescriptionUploads || [],
+  };
+}
+
+export async function saveShopGstSettingsRepo(params: {
+  shopId: string;
+  gstin: string | null;
+  stateName: string;
+  invoicePrefix: string;
+}): Promise<boolean> {
+  if (getDataBackend() !== "supabase") {
+    const state = getStore();
+    const shop = state.shops.find((s) => s.id === params.shopId && s.status !== "deleted");
+    if (!shop) return false;
+    shop.gstin = params.gstin;
+    shop.state = params.stateName;
+    shop.invoicePrefix = params.invoicePrefix;
+    shop.updatedAt = new Date().toISOString();
+    saveStore(state);
+    return true;
+  }
+  const res = await getDb()
+    .update(shopTable)
+    .set({
+      gstin: params.gstin,
+      state: params.stateName,
+      invoicePrefix: params.invoicePrefix,
+      updatedAt: new Date(),
+    })
+    .where(eq(shopTable.id, params.shopId))
+    .returning({ id: shopTable.id });
+  return res.length > 0;
+}
+
+export async function createPharmacyBillRepo(input: CreateBillInput) {
+  if (getDataBackend() !== "supabase") {
+    const state = getStore();
+    const result = createPharmacyBill(state, input);
+    if (result.ok) saveStore(state);
     return result;
   }
 
-  const client = await getPool().connect();
-  try {
-    await client.query("BEGIN");
-    // One writer per shop at a time: invoice numbers and batch quantities stay correct.
-    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`pharmacy:${shop.id}`]);
-    const state = await loadShopSlice(client, shop);
-    const snap = snapshotOf(state, shop.id);
-    const liveShop = state.shops[0];
-    const result = await fn(state, liveShop);
-    if (shouldSave(result)) await persist(client, shop.id, state, snap);
-    await client.query("COMMIT");
-    return result;
-  } catch (e) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
+  const slice = await loadShopPharmacySlice(input.shopId);
+  if (!slice) {
+    return {
+      ok: false as const,
+      code: "INSUFFICIENT_STOCK" as const,
+      messageHi: "Shop not found",
+    };
   }
+
+  const { state } = slice;
+  const prevBatchQty = new Map((state.stockBatches || []).map((b) => [b.id, b.quantity]));
+  const prevStockQty = new Map((state.shopStock || []).map((s) => [s.catalogItemId, s.quantity]));
+  const prevMovCount = (state.stockMovements || []).length;
+
+  const result = createPharmacyBill(state, input);
+  if (!result.ok) return result;
+
+  const newBillId = crypto.randomUUID();
+  const db = getDb();
+  await db.transaction(async (tx) => {
+    await tx.insert(billTable).values({
+      id: newBillId,
+      shopId: input.shopId,
+      invoiceNo: result.bill.invoiceNo || null,
+      status: result.bill.status || "completed",
+      customerName: result.bill.customerName ?? null,
+      customerPhone: result.bill.customerPhone ?? null,
+      customerState: result.bill.customerState ?? null,
+      subtotal: String(result.bill.subtotal ?? 0),
+      cgstTotal: String(result.bill.cgstTotal ?? 0),
+      sgstTotal: String(result.bill.sgstTotal ?? 0),
+      igstTotal: String(result.bill.igstTotal ?? 0),
+      total: String(result.bill.total),
+      totalInWords: result.bill.totalInWords ?? null,
+      payment: result.bill.payment,
+      shareToken: result.bill.shareToken ?? null,
+    });
+
+    for (const l of result.bill.lines) {
+      await tx.insert(billLineTable).values({
+        billId: newBillId,
+        catalogItemId: isUuid(l.catalogItemId) ? l.catalogItemId : null,
+        batchId: isUuid(l.batchId) ? l.batchId : null,
+        batchNo: l.batchNo ?? null,
+        expiryDate: l.expiryDate ?? null,
+        hsn: l.hsn ?? null,
+        gstRate: String(l.gstRate ?? 0),
+        cgst: String(l.cgst ?? 0),
+        sgst: String(l.sgst ?? 0),
+        igst: String(l.igst ?? 0),
+        purchaseRate: l.purchaseRate !== null && l.purchaseRate !== undefined ? String(l.purchaseRate) : null,
+        itemName: l.itemName,
+        quantity: String(l.quantity),
+        unitPrice: String(l.unitPrice),
+        lineTotal: String(l.lineTotal),
+      });
+    }
+
+    for (const b of state.stockBatches || []) {
+      if (prevBatchQty.get(b.id) !== b.quantity) {
+        await tx
+          .update(stockBatchTable)
+          .set({ quantity: b.quantity, updatedAt: new Date() })
+          .where(eq(stockBatchTable.id, b.id));
+      }
+    }
+
+    for (const s of state.shopStock || []) {
+      if (prevStockQty.get(s.catalogItemId) !== s.quantity && isUuid(s.catalogItemId)) {
+        await tx
+          .insert(shopStockTable)
+          .values({
+            shopId: input.shopId,
+            catalogItemId: s.catalogItemId,
+            quantity: s.quantity,
+            price: s.price !== null ? String(s.price) : null,
+            source: s.source,
+          })
+          .onConflictDoUpdate({
+            target: [shopStockTable.shopId, shopStockTable.catalogItemId],
+            set: { quantity: s.quantity, updatedAt: new Date(), source: s.source },
+          });
+      }
+    }
+
+    for (const m of (state.stockMovements || []).slice(prevMovCount)) {
+      if (!isUuid(m.catalogItemId)) continue;
+      await tx.insert(stockMovementTable).values({
+        shopId: m.shopId,
+        catalogItemId: m.catalogItemId,
+        batchId: isUuid(m.batchId) ? m.batchId : null,
+        change: m.change,
+        reason: m.reason,
+        refId: newBillId,
+        overrideReason: m.overrideReason ?? null,
+      });
+    }
+
+    for (const h of result.h1Entries) {
+      await tx.insert(scheduleH1RegisterTable).values({
+        shopId: h.shopId,
+        billId: newBillId,
+        catalogItemId: isUuid(h.catalogItemId) ? h.catalogItemId : null,
+        medicineName: h.medicineName,
+        patientName: h.patientName,
+        doctorName: h.doctorName,
+        doctorRegNo: h.doctorRegNo,
+        quantity: String(h.quantity),
+        dispensedOn: new Date(h.dispensedOn),
+        retainUntil: new Date(h.retainUntil),
+      });
+    }
+  });
+
+  result.bill.id = newBillId;
+  return result;
 }
 
-/** A bill by id (for the shareable PDF link) with its shop id. */
-export async function findPharmacyBillRepo(billId: string): Promise<Bill | null> {
+export async function returnOrCancelBillRepo(params: {
+  shopId: string;
+  billId: string;
+  reason: string;
+}) {
   if (getDataBackend() !== "supabase") {
-    return getStore().bills.find((b) => b.id === billId) || null;
+    const state = getStore();
+    const res = returnOrCancelBill(state, params);
+    if (res.ok) saveStore(state);
+    return res;
   }
-  if (!UUID_RE.test(billId)) return null;
-  const pool = getPool();
-  const { rows } = await pool.query<{ shop_id: string }>(`SELECT shop_id FROM public.bill WHERE id = $1`, [billId]);
-  if (!rows[0]) return null;
-  const client = await pool.connect();
-  try {
-    const fakeShop = { id: rows[0].shop_id } as Shop;
-    const state = await loadShopSlice(client, fakeShop);
-    return state.bills.find((b) => b.id === billId) || null;
-  } finally {
-    client.release();
-  }
+
+  const slice = await loadShopPharmacySlice(params.shopId);
+  if (!slice) return { ok: false as const, error: "Shop not found" };
+
+  const { state } = slice;
+  const prevBatchQty = new Map((state.stockBatches || []).map((b) => [b.id, b.quantity]));
+  const prevStockQty = new Map((state.shopStock || []).map((s) => [s.catalogItemId, s.quantity]));
+  const prevMovCount = (state.stockMovements || []).length;
+
+  const res = returnOrCancelBill(state, params);
+  if (!res.ok) return res;
+
+  await getDb().transaction(async (tx) => {
+    await tx
+      .update(billTable)
+      .set({
+        status: res.bill.status || "returned",
+        returnedAt: res.bill.returnedAt ? new Date(res.bill.returnedAt) : new Date(),
+        returnReason: res.bill.returnReason ?? params.reason,
+      })
+      .where(and(eq(billTable.id, res.bill.id), eq(billTable.shopId, params.shopId)));
+
+    for (const b of state.stockBatches || []) {
+      if (prevBatchQty.get(b.id) !== b.quantity) {
+        await tx
+          .update(stockBatchTable)
+          .set({ quantity: b.quantity, updatedAt: new Date() })
+          .where(eq(stockBatchTable.id, b.id));
+      }
+    }
+
+    for (const s of state.shopStock || []) {
+      if (prevStockQty.get(s.catalogItemId) !== s.quantity && isUuid(s.catalogItemId)) {
+        await tx
+          .update(shopStockTable)
+          .set({ quantity: s.quantity, updatedAt: new Date() })
+          .where(
+            and(eq(shopStockTable.shopId, params.shopId), eq(shopStockTable.catalogItemId, s.catalogItemId))
+          );
+      }
+    }
+
+    for (const m of (state.stockMovements || []).slice(prevMovCount)) {
+      if (!isUuid(m.catalogItemId)) continue;
+      await tx.insert(stockMovementTable).values({
+        shopId: m.shopId,
+        catalogItemId: m.catalogItemId,
+        batchId: isUuid(m.batchId) ? m.batchId : null,
+        change: m.change,
+        reason: m.reason,
+        refId: res.bill.id,
+        overrideReason: m.overrideReason ?? null,
+      });
+    }
+  });
+
+  return res;
 }
 
-/** Schedule H1 register rows for one shop, or all shops (admin). */
-export async function listScheduleH1Repo(shopId: string | null): Promise<ScheduleH1Entry[]> {
+export async function recordPurchaseInvoiceRepo(input: Parameters<typeof recordPurchaseInvoice>[1]) {
   if (getDataBackend() !== "supabase") {
-    return (getStore().scheduleH1Register || []).filter((r) => (shopId ? r.shopId === shopId : true));
+    const state = getStore();
+    const invoice = recordPurchaseInvoice(state, input);
+    saveStore(state);
+    return invoice;
   }
-  const pool = getPool();
-  const { rows } = await pool.query<Record<string, unknown>>(
-    shopId
-      ? `SELECT * FROM public.schedule_h1_register WHERE shop_id = $1 ORDER BY dispensed_on DESC`
-      : `SELECT * FROM public.schedule_h1_register ORDER BY dispensed_on DESC LIMIT 5000`,
-    shopId ? [shopId] : []
-  );
-  return rows.map((r) => ({
-    id: String(r.id),
-    shopId: String(r.shop_id),
-    billId: String(r.bill_id),
-    catalogItemId: (r.catalog_item_id as string | null) ?? null,
-    medicineName: String(r.medicine_name),
-    patientName: String(r.patient_name),
-    doctorName: String(r.doctor_name),
-    doctorRegNo: String(r.doctor_reg_no),
-    quantity: num(r.quantity),
-    dispensedOn: iso(r.dispensed_on as Date)!,
-    retainUntil: iso(r.retain_until as Date)!,
-    createdAt: iso(r.created_at as Date)!,
+
+  const slice = await loadShopPharmacySlice(input.shopId);
+  if (!slice) throw new Error("Shop not found");
+  const { state } = slice;
+  const prevBatchKeys = new Set((state.stockBatches || []).map((b) => b.id));
+  const prevMovCount = (state.stockMovements || []).length;
+
+  const invoice = recordPurchaseInvoice(state, input);
+  const newInvoiceId = crypto.randomUUID();
+
+  await getDb().transaction(async (tx) => {
+    await tx.insert(purchaseInvoiceTable).values({
+      id: newInvoiceId,
+      shopId: input.shopId,
+      supplierName: invoice.supplierName,
+      invoiceNo: invoice.invoiceNo,
+      invoiceDate: invoice.invoiceDate,
+      lines: invoice.lines,
+      totalCost: String(invoice.totalCost),
+    });
+
+    for (const b of state.stockBatches || []) {
+      if (!isUuid(b.catalogItemId)) continue;
+      if (prevBatchKeys.has(b.id)) {
+        await tx
+          .update(stockBatchTable)
+          .set({
+            quantity: b.quantity,
+            purchaseRate: String(b.purchaseRate),
+            mrp: b.mrp !== null ? String(b.mrp) : null,
+            expiryDate: b.expiryDate,
+            updatedAt: new Date(),
+          })
+          .where(eq(stockBatchTable.id, b.id));
+      } else {
+        await tx
+          .insert(stockBatchTable)
+          .values({
+            shopId: b.shopId,
+            catalogItemId: b.catalogItemId,
+            batchNo: b.batchNo,
+            expiryDate: b.expiryDate,
+            quantity: b.quantity,
+            purchaseRate: String(b.purchaseRate),
+            mrp: b.mrp !== null ? String(b.mrp) : null,
+          })
+          .onConflictDoUpdate({
+            target: [stockBatchTable.shopId, stockBatchTable.catalogItemId, stockBatchTable.batchNo],
+            set: {
+              quantity: b.quantity,
+              purchaseRate: String(b.purchaseRate),
+              mrp: b.mrp !== null ? String(b.mrp) : null,
+              expiryDate: b.expiryDate,
+              updatedAt: new Date(),
+            },
+          });
+      }
+    }
+
+    for (const s of state.shopStock || []) {
+      if (!isUuid(s.catalogItemId)) continue;
+      await tx
+        .insert(shopStockTable)
+        .values({
+          shopId: input.shopId,
+          catalogItemId: s.catalogItemId,
+          quantity: s.quantity,
+          price: s.price !== null ? String(s.price) : null,
+          source: s.source,
+        })
+        .onConflictDoUpdate({
+          target: [shopStockTable.shopId, shopStockTable.catalogItemId],
+          set: { quantity: s.quantity, price: s.price !== null ? String(s.price) : null, updatedAt: new Date() },
+        });
+    }
+
+    for (const m of (state.stockMovements || []).slice(prevMovCount)) {
+      if (!isUuid(m.catalogItemId)) continue;
+      await tx.insert(stockMovementTable).values({
+        shopId: m.shopId,
+        catalogItemId: m.catalogItemId,
+        batchId: isUuid(m.batchId) ? m.batchId : null,
+        change: m.change,
+        reason: m.reason,
+        refId: newInvoiceId,
+        overrideReason: m.overrideReason ?? null,
+      });
+    }
+  });
+
+  invoice.id = newInvoiceId;
+  return invoice;
+}
+
+// Stock file import and hand entry: see ./pharmacy-stock (bulk saves under a per-shop lock).
+
+export async function findBillWithShopForPdfRepo(billId: string): Promise<{
+  bill: Bill;
+  shop: Shop;
+  verifiedLicenseLabels: string[];
+} | null> {
+  if (getDataBackend() !== "supabase") {
+    const state = getStore();
+    const b = state.bills.find((x) => x.id === billId);
+    if (!b) return null;
+    const s = state.shops.find((x) => x.id === b.shopId);
+    if (!s) return null;
+    const verifiedLicenses = (state.shopDocuments || [])
+      .filter((d) => d.shopId === s.id && Boolean(d.verifiedAt))
+      .map((d) => `${d.title}: ${d.docNumber}`);
+    return { bill: b, shop: s, verifiedLicenseLabels: verifiedLicenses };
+  }
+
+  if (!isUuid(billId)) return null;
+  const db = getDb();
+  const [bRow] = await db.select().from(billTable).where(eq(billTable.id, billId)).limit(1);
+  if (!bRow) return null;
+  const [shopObj, lineRows, docRows] = await Promise.all([
+    findShopById(bRow.shopId),
+    db.select().from(billLineTable).where(eq(billLineTable.billId, bRow.id)),
+    db
+      .select()
+      .from(shopDocumentTable)
+      .where(and(eq(shopDocumentTable.shopId, bRow.shopId), isNotNull(shopDocumentTable.verifiedAt))),
+  ]);
+  if (!shopObj) return null;
+  const mappedBill: Bill = {
+    id: bRow.id,
+    shopId: bRow.shopId,
+    invoiceNo: bRow.invoiceNo ?? undefined,
+    status: bRow.status as Bill["status"],
+    customerName: bRow.customerName,
+    customerPhone: bRow.customerPhone,
+    customerState: bRow.customerState,
+    subtotal: Number(bRow.subtotal),
+    cgstTotal: Number(bRow.cgstTotal),
+    sgstTotal: Number(bRow.sgstTotal),
+    igstTotal: Number(bRow.igstTotal),
+    total: Number(bRow.total),
+    totalInWords: bRow.totalInWords ?? undefined,
+    payment: bRow.payment as Bill["payment"],
+    lines: lineRows.map((l) => ({
+      catalogItemId: l.catalogItemId,
+      batchId: l.batchId,
+      batchNo: l.batchNo,
+      expiryDate: l.expiryDate,
+      hsn: l.hsn,
+      gstRate: Number(l.gstRate),
+      cgst: Number(l.cgst),
+      sgst: Number(l.sgst),
+      igst: Number(l.igst),
+      purchaseRate: l.purchaseRate ? Number(l.purchaseRate) : null,
+      itemName: l.itemName,
+      quantity: Number(l.quantity),
+      unitPrice: Number(l.unitPrice),
+      lineTotal: Number(l.lineTotal),
+    })),
+    returnedAt: bRow.returnedAt ? bRow.returnedAt.toISOString() : null,
+    returnReason: bRow.returnReason,
+    shareToken: bRow.shareToken ?? undefined,
+    createdAt: bRow.createdAt.toISOString(),
+  };
+  return {
+    bill: mappedBill,
+    shop: shopObj,
+    verifiedLicenseLabels: docRows.map((d) => `${d.title}: ${d.docNumber}`),
+  };
+}
+
+export async function listScheduleH1RegisterRepo(shopId: string | null): Promise<ScheduleH1Entry[]> {
+  if (getDataBackend() !== "supabase") {
+    const state = getStore();
+    return (state.scheduleH1Register || []).filter((r) => (shopId ? r.shopId === shopId : true));
+  }
+  const db = getDb();
+  const rows = shopId
+    ? await db
+        .select()
+        .from(scheduleH1RegisterTable)
+        .where(eq(scheduleH1RegisterTable.shopId, shopId))
+        .orderBy(desc(scheduleH1RegisterTable.dispensedOn))
+    : await db
+        .select()
+        .from(scheduleH1RegisterTable)
+        .orderBy(desc(scheduleH1RegisterTable.dispensedOn));
+  return rows.map((h) => ({
+    id: h.id,
+    shopId: h.shopId,
+    billId: h.billId,
+    catalogItemId: h.catalogItemId,
+    medicineName: h.medicineName,
+    patientName: h.patientName,
+    doctorName: h.doctorName,
+    doctorRegNo: h.doctorRegNo,
+    quantity: Number(h.quantity),
+    dispensedOn: h.dispensedOn.toISOString(),
+    retainUntil: h.retainUntil.toISOString(),
+    createdAt: h.createdAt.toISOString(),
   }));
-}
-
-/** GSTIN / state / invoice prefix of a shop (Supabase keeps them in their own columns). */
-export async function getPharmacyGstSettingsRepo(shop: Shop): Promise<PharmacyGstSettings> {
-  if (getDataBackend() !== "supabase") {
-    return { gstin: shop.gstin ?? null, state: shop.state || "Uttar Pradesh", invoicePrefix: shop.invoicePrefix || "DY" };
-  }
-  const { rows } = await getPool().query<{ gstin: string | null; state: string | null; invoice_prefix: string | null }>(
-    `SELECT gstin, state, invoice_prefix FROM public.shop WHERE id = $1`,
-    [shop.id]
-  );
-  const r = rows[0];
-  return { gstin: r?.gstin ?? null, state: r?.state || "Uttar Pradesh", invoicePrefix: r?.invoice_prefix || "DY" };
 }

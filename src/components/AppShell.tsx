@@ -17,9 +17,9 @@ import {
   Download,
   ShieldCheck,
   MapPin,
-  Ruler,
   ChevronDown,
   PlusCircle,
+  Sparkles,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useSearchRadius, useUserLocation } from "@/lib/location";
@@ -41,12 +41,13 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-const NAV_ITEMS = [
+const NAV_ITEMS: Array<{ href: string; icon: typeof Home; hi: string; en: string; primary?: boolean }> = [
   { href: "/", icon: Home, hi: "होम", en: "Home" },
-  { href: "/category/medical", icon: MapPinned, hi: "मेडिकल स्टोर", en: "Medical Stores" },
-  { href: "/search", icon: Search, hi: "दवा खोजें", en: "Find Medicine", primary: true },
+  { href: "/category/medical", icon: MapPinned, hi: "मेडिकल", en: "Medical" },
   { href: "/category/healthcare", icon: Hospital, hi: "अस्पताल", en: "Hospitals" },
-  { href: "/doctors", icon: Stethoscope, hi: "डॉक्टर", en: "Doctors" },
+  { href: "/doctors", icon: Stethoscope, hi: "क्लिनिक", en: "Clinics" },
+  { href: "/search", icon: Search, hi: "सर्च", en: "Search", primary: true },
+  { href: "/features", icon: Sparkles, hi: "फीचर्स", en: "Features" },
 ];
 
 function useIsActive() {
@@ -151,7 +152,7 @@ function DesktopNav({ auth, isAdminMode }: { auth: AuthStatus; isAdminMode: bool
           <Link
             key={item.href}
             href={item.href}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-semibold transition ${
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
               active ? "bg-[#0A5A72] text-white shadow-card" : "text-[#1E3440] hover:bg-white"
             }`}
           >
@@ -326,11 +327,15 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
     "coupons",
     "doctor",
     "doctors",
+    "features",
+    "fsda-order",
+    "guides",
     "hospital",
     "medical-store",
     "privacy",
     "property",
     "q",
+    "reset-password",
     "s",
     "search",
     "services",
@@ -451,27 +456,27 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
             </Link>
 
             {!isAdminMode && !isVendorMode && (
-              <button
-                type="button"
-                onClick={() => setLocationSheetOpen(true)}
-                aria-label={t("अपना इलाका या पिनकोड चुनें", "Choose your area or pincode")}
-                className="min-h-[44px] sm:min-h-[48px] shrink-0 inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-[var(--navy-soft)] hover:bg-slate-200/80 border border-[var(--border)] text-[13px] font-semibold text-[var(--navy)] max-w-[96px] min-[380px]:max-w-[120px] min-[420px]:max-w-[150px] sm:max-w-[210px] cursor-pointer transition focus-visible:outline-2 focus-visible:outline-[var(--navy)]"
-              >
-                <MapPin className="w-3.5 h-3.5 text-[var(--emerald-dark)] shrink-0" />
-                <span className="truncate">{location?.label || t("लोकेशन", "Location")}</span>
-                <ChevronDown className="w-3.5 h-3.5 shrink-0 text-slate-500" />
-              </button>
-            )}
-            {!isAdminMode && !isVendorMode && (
-              <button
-                type="button"
-                onClick={() => setRadiusSheetOpen(true)}
-                aria-label={t("कितने किलोमीटर में खोजें, चुनें", "Choose search distance in km")}
-                className="min-h-[44px] sm:min-h-[48px] shrink-0 inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-[var(--border)] text-[12px] sm:text-[13px] font-bold text-[var(--navy)] whitespace-nowrap cursor-pointer transition focus-visible:outline-2 focus-visible:outline-[var(--navy)]"
-              >
-                <Ruler className="w-3.5 h-3.5 text-[var(--emerald-dark)] shrink-0" />
-                <span>{radiusKm === null ? t("सभी", "All") : formatRadiusHi(radiusKm)}</span>
-              </button>
+              <div className="min-h-[42px] sm:min-h-[46px] shrink-0 inline-flex items-center rounded-full bg-[var(--navy-soft)] border border-[var(--border)] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setLocationSheetOpen(true)}
+                  aria-label={t("अपना इलाका या पिनकोड चुनें", "Choose your area or pincode")}
+                  className="h-full inline-flex items-center gap-1 pl-2.5 pr-2 py-1.5 hover:bg-slate-200/70 text-[12px] sm:text-[13px] font-semibold text-[var(--navy)] max-w-[92px] sm:max-w-[145px] cursor-pointer transition"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-[var(--emerald-dark)] shrink-0" />
+                  <span className="truncate">{location?.label || t("लोकेशन", "Location")}</span>
+                </button>
+                <span className="h-4 w-px bg-slate-300/80 shrink-0" aria-hidden />
+                <button
+                  type="button"
+                  onClick={() => setRadiusSheetOpen(true)}
+                  aria-label={t("कितने किलोमीटर में खोजें, चुनें", "Choose search distance in km")}
+                  className="h-full inline-flex items-center gap-0.5 pl-2 pr-2.5 py-1.5 hover:bg-slate-200/70 text-[12px] font-bold text-[#0A5A72] whitespace-nowrap cursor-pointer transition"
+                >
+                  <span>{radiusKm === null ? t("सभी", "All") : formatRadiusHi(radiusKm)}</span>
+                  <ChevronDown className="w-3 h-3 shrink-0 text-slate-500" />
+                </button>
+              </div>
             )}
           </div>
 
@@ -682,8 +687,18 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
               <div className={`${openFooterSection === "trust" ? "flex" : "hidden"} sm:flex flex-col space-y-1.5 pb-2 sm:pb-0`}>
                 <div className="hidden sm:block font-bold text-white mb-1">{t("सुरक्षा और भरोसा", "Trust & Privacy")}</div>
                 <Link href="/doctors" className="py-1 hover:text-[var(--emerald)]">{t("डॉक्टर व क्लिनिक", "Doctors & Clinics")}</Link>
+                <Link href="/fsda-order" className="py-1 hover:text-[var(--emerald)]">{t("UP FSDA नियम व गाइड", "UP FSDA Compliance")}</Link>
+                <Link href="/guides" className="py-1 hover:text-[var(--emerald)]">{t("फ़ार्मेसी मालिक गाइड", "Pharmacy Owner Guides")}</Link>
                 <Link href="/account" className="py-1 hover:text-[var(--emerald)]">{t("मरीज़ / ग्राहक लॉगिन", "Patient / Customer Login")}</Link>
                 <Link href="/support" className="py-1 hover:text-[var(--emerald)]">{t("सहायता / सपोर्ट फॉर्म", "Help & Support Form")}</Link>
+                <a
+                  href="https://wa.me/918527534903"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="py-1 hover:text-[var(--emerald)]"
+                >
+                  {t("WhatsApp सहायता: +91 85275 34903", "WhatsApp Help: +91 85275 34903")}
+                </a>
                 <Link href="/privacy" className="py-1 hover:text-[var(--emerald)]">{t("DPDP गोपनीयता / डेटा हटाएँ", "Privacy / Delete Data")}</Link>
               </div>
             </div>

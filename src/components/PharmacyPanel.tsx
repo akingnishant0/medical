@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, Download, Plus, RotateCcw, Receipt, ShieldAlert } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AlertTriangle, Download, Plus, RotateCcw, Receipt, ShieldAlert, Trash2 } from "lucide-react";
 import { StockImportPanel, type StockUpdateStatus } from "@/components/pharmacy/StockImportPanel";
 
 interface CatalogOpt {
@@ -26,7 +26,7 @@ interface PharmacyData {
   };
   h1Register: Array<{ id: string; medicineName: string; patientName: string; doctorName: string; doctorRegNo: string; quantity: number; dispensedOn: string }>;
   prescriptions: Array<{ id: string; patientName: string; pharmacyConfirmedAt: string | null; createdAt: string }>;
-  stockUpdate?: StockUpdateStatus;
+  stockUpdate?: StockUpdateStatus | null;
 }
 
 export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
@@ -36,9 +36,16 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
   const [err, setErr] = useState("");
 
   // Quick bill form
+  const [medFilter, setMedFilter] = useState("");
   const [billItemId, setBillItemId] = useState(catalog[0]?.id || "");
   const [billQty, setBillQty] = useState("1");
-  const [billPrice, setBillPrice] = useState("14");
+  const [billPrice, setBillPrice] = useState(
+    catalog[0]?.mrp !== null && catalog[0]?.mrp !== undefined ? String(catalog[0].mrp) : "14"
+  );
+  const [billLines, setBillLines] = useState<
+    Array<{ catalogItemId: string | null; itemName: string; quantity: number; unitPrice: number }>
+  >([]);
+  const [paymentMode, setPaymentMode] = useState<"cash" | "upi" | "khata">("cash");
   const [custName, setCustName] = useState("");
   const [custPhone, setCustPhone] = useState("");
   const [docName, setDocName] = useState("");
@@ -54,6 +61,15 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
   const [purExp, setPurExp] = useState("2027-12-31");
   const [purQty, setPurQty] = useState("20");
   const [purRate, setPurRate] = useState("10");
+
+  const filteredCatalog = useMemo(() => {
+    const q = medFilter.trim().toLowerCase();
+    if (!q) return catalog;
+    return catalog.filter((c) => c.nameHi.toLowerCase().includes(q));
+  }, [catalog, medFilter]);
+
+  const effectiveBillItemId = billItemId || filteredCatalog[0]?.id || catalog[0]?.id || "";
+  const effectivePurItemId = purItemId || catalog[0]?.id || "";
 
   // GST settings
   const [gstin, setGstin] = useState("");
@@ -102,11 +118,40 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
     };
   }, []);
 
+  const addCurrentLine = () => {
+    const activeId = effectiveBillItemId;
+    const item = catalog.find((c) => c.id === activeId);
+    const qty = Math.max(1, Number(billQty) || 1);
+    const unitPrice = Math.max(0, Number(billPrice) || item?.mrp || 10);
+    setBillLines((prev) => [
+      ...prev,
+      {
+        catalogItemId: activeId || null,
+        itemName: item?.nameHi || "Medicine",
+        quantity: qty,
+        unitPrice,
+      },
+    ]);
+    setBillQty("1");
+  };
+
   const createBill = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr("");
     setMsg("");
-    const item = catalog.find((c) => c.id === billItemId);
+    const activeId = effectiveBillItemId;
+    const item = catalog.find((c) => c.id === activeId);
+    const linesToSend =
+      billLines.length > 0
+        ? billLines
+        : [
+            {
+              catalogItemId: activeId || null,
+              itemName: item?.nameHi || "Medicine",
+              quantity: Math.max(1, Number(billQty) || 1),
+              unitPrice: Math.max(0, Number(billPrice) || item?.mrp || 10),
+            },
+          ];
     const res = await fetch("/api/shop/pharmacy", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -117,15 +162,8 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
         doctorName: docName || null,
         doctorRegNo: docReg || null,
         overrideReason: overrideReason || null,
-        payment: "cash",
-        lines: [
-          {
-            catalogItemId: billItemId || null,
-            itemName: item?.nameHi || "Item",
-            quantity: Number(billQty) || 1,
-            unitPrice: Number(billPrice) || 10,
-          },
-        ],
+        payment: paymentMode,
+        lines: linesToSend,
       }),
     });
     const d = (await res.json()) as {
@@ -142,6 +180,7 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
     if (d.pdfUrl && d.whatsappShareUrl) {
       setLastShare({ pdfUrl: d.pdfUrl, whatsappShareUrl: d.whatsappShareUrl });
     }
+    setBillLines([]);
     setOverrideReason("");
     await load();
   };
@@ -189,18 +228,77 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
         <div className="space-y-4">
           <form onSubmit={createBill} className="bg-white rounded-3xl border border-line p-4 space-y-3 text-xs">
             <h3 className="font-bold text-sm flex items-center gap-1.5"><Receipt className="w-4 h-4 text-teal-700" /> नया GST / FEFO बिल</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <select value={billItemId} onChange={(e) => setBillItemId(e.target.value)} className="rounded-xl border px-3 py-2">
-                {catalog.map((c) => <option key={c.id} value={c.id}>{c.nameHi}</option>)}
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input
+                value={medFilter}
+                onChange={(e) => setMedFilter(e.target.value)}
+                placeholder="दवा खोजें (Filter medicine)..."
+                className="rounded-xl border px-3 py-2"
+              />
+              <select
+                value={effectiveBillItemId}
+                onChange={(e) => {
+                  const nextId = e.target.value;
+                  setBillItemId(nextId);
+                  const found = catalog.find((c) => c.id === nextId);
+                  if (found?.mrp !== null && found?.mrp !== undefined) {
+                    setBillPrice(String(found.mrp));
+                  }
+                }}
+                className="rounded-xl border px-3 py-2 sm:col-span-1"
+              >
+                {filteredCatalog.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nameHi} {c.mrp ? `(₹${c.mrp})` : ""}
+                  </option>
+                ))}
               </select>
               <input type="number" min="1" value={billQty} onChange={(e) => setBillQty(e.target.value)} placeholder="मात्रा" className="rounded-xl border px-3 py-2" />
-              <input type="number" min="0" step="0.01" value={billPrice} onChange={(e) => setBillPrice(e.target.value)} placeholder="दाम ₹" className="rounded-xl border px-3 py-2" />
+              <div className="flex gap-1.5">
+                <input type="number" min="0" step="0.01" value={billPrice} onChange={(e) => setBillPrice(e.target.value)} placeholder="दाम ₹" className="w-full rounded-xl border px-3 py-2" />
+                <button
+                  type="button"
+                  onClick={addCurrentLine}
+                  className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold whitespace-nowrap cursor-pointer"
+                >
+                  + जोड़ें
+                </button>
+              </div>
               <input value={custName} onChange={(e) => setCustName(e.target.value)} placeholder="ग्राहक/मरीज़ का नाम" className="rounded-xl border px-3 py-2" />
               <input value={custPhone} onChange={(e) => setCustPhone(e.target.value)} placeholder="WhatsApp नंबर" className="rounded-xl border px-3 py-2" />
+              <select value={paymentMode} onChange={(e) => setPaymentMode(e.target.value as "cash" | "upi" | "khata")} className="rounded-xl border px-3 py-2">
+                <option value="cash">Cash (नकद)</option>
+                <option value="upi">UPI</option>
+                <option value="khata">Khata (उधार)</option>
+              </select>
               <input value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} placeholder="स्टॉक कम हो तो ओवरराइड कारण" className="rounded-xl border px-3 py-2" />
-              <input value={docName} onChange={(e) => setDocName(e.target.value)} placeholder="डॉक्टर का नाम (H1 दवा हेतु)" className="rounded-xl border px-3 py-2" />
-              <input value={docReg} onChange={(e) => setDocReg(e.target.value)} placeholder="डॉक्टर रजि. नं. (H1 दवा हेतु)" className="rounded-xl border px-3 py-2" />
+              <input value={docName} onChange={(e) => setDocName(e.target.value)} placeholder="डॉक्टर का नाम (H1 दवा हेतु)" className="rounded-xl border px-3 py-2 sm:col-span-2" />
+              <input value={docReg} onChange={(e) => setDocReg(e.target.value)} placeholder="डॉक्टर रजि. नं. (H1 दवा हेतु)" className="rounded-xl border px-3 py-2 sm:col-span-2" />
             </div>
+            {billLines.length > 0 && (
+              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
+                <div className="font-bold text-slate-700">
+                  बिल कार्ट ({billLines.length} दवाइयाँ • अनुमानित कुल: ₹
+                  {billLines.reduce((s, l) => s + l.quantity * l.unitPrice, 0).toFixed(2)})
+                </div>
+                {billLines.map((l, idx) => (
+                  <div key={`${l.catalogItemId || l.itemName}-${idx}`} className="flex items-center justify-between gap-2 bg-white rounded-xl px-2.5 py-1.5 border border-slate-100">
+                    <span>{l.itemName} × {l.quantity} @ ₹{l.unitPrice}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold">₹{(l.quantity * l.unitPrice).toFixed(2)}</span>
+                      <button
+                        type="button"
+                        onClick={() => setBillLines((prev) => prev.filter((_, i) => i !== idx))}
+                        className="text-rose-600 hover:text-rose-800 cursor-pointer"
+                        aria-label="Remove item"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
             <button type="submit" className="px-4 py-2.5 rounded-xl bg-[#0FA67A] text-white font-bold cursor-pointer">
               बिल सेव करें और स्टॉक घटाएँ
             </button>
@@ -226,7 +324,7 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
                   <span className="ml-2 text-slate-500">({b.status || "completed"})</span>
                 </div>
                 <div className="flex gap-1.5">
-                  <a href={`/api/shop/pharmacy/bill-pdf?id=${b.id}`} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded-lg bg-slate-100 font-bold">
+                  <a href={`/api/shop/pharmacy/bill-pdf?id=${b.id}${b.shareToken ? `&token=${encodeURIComponent(b.shareToken)}` : ""}`} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded-lg bg-slate-100 font-bold">
                     PDF
                   </a>
                   {(b.status || "completed") === "completed" && (
@@ -248,7 +346,7 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
               e.preventDefault();
               setErr("");
               setMsg("");
-              const item = catalog.find((c) => c.id === purItemId);
+              const item = catalog.find((c) => c.id === effectivePurItemId);
               const res = await fetch("/api/shop/pharmacy", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -258,7 +356,7 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
                   invoiceNo: supInvNo,
                   lines: [
                     {
-                      catalogItemId: purItemId,
+                      catalogItemId: effectivePurItemId,
                       itemName: item?.nameHi || "Item",
                       batchNo: purBatch,
                       expiryDate: purExp,
@@ -282,7 +380,7 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input required value={supName} onChange={(e) => setSupName(e.target.value)} placeholder="सप्लायर का नाम *" className="rounded-xl border px-3 py-2" />
               <input required value={supInvNo} onChange={(e) => setSupInvNo(e.target.value)} placeholder="सप्लायर इनवॉइस नं. *" className="rounded-xl border px-3 py-2" />
-              <select value={purItemId} onChange={(e) => setPurItemId(e.target.value)} className="rounded-xl border px-3 py-2">
+              <select value={effectivePurItemId} onChange={(e) => setPurItemId(e.target.value)} className="rounded-xl border px-3 py-2">
                 {catalog.map((c) => <option key={c.id} value={c.id}>{c.nameHi}</option>)}
               </select>
               <input required value={purBatch} onChange={(e) => setPurBatch(e.target.value)} placeholder="बैच नंबर *" className="rounded-xl border px-3 py-2" />
@@ -310,7 +408,7 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
       {sub === "import" && (
         <StockImportPanel
           catalog={catalog}
-          stockUpdate={data?.stockUpdate}
+          stockUpdate={data?.stockUpdate || undefined}
           onDone={async (m) => {
             setErr("");
             setMsg(m);

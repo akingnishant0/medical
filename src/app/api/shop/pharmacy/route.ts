@@ -1,20 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { withPharmacyState } from "@/lib/repo/pharmacy";
+import {
+  confirmPrescriptionRepo,
+  createPharmacyBillRepo,
+  getPharmacyDashboardRepo,
+  recordPurchaseInvoiceRepo,
+  returnOrCancelBillRepo,
+  saveShopGstSettingsRepo,
+} from "@/lib/repo";
 import { sanitizeText } from "@/lib/security";
 import { getAuthenticatedShopSession } from "@/lib/session";
 import { validateGstin } from "@/lib/compliance";
-import type { DatabaseState, Shop } from "@/lib/types";
-import {
-  computeProfitReport,
-  createPharmacyBill,
-  getExpiryAlerts,
-  recordPurchaseInvoice,
-  returnOrCancelBill,
-} from "@/lib/pharmacy/billing";
 import {
   autoGuessImportMapping,
   commitStockImport,
-  getStockUpdateStatus,
   normalizeExpiryDate,
   parseImportFile,
   parseImportSource,
@@ -23,6 +21,7 @@ import {
   type ImportColumnMapping,
 } from "@/lib/pharmacy/import";
 import { MAX_IMPORT_FILE_BYTES, SpreadsheetError } from "@/lib/pharmacy/spreadsheet";
+import { getStockUpdateStatusRepo, withPharmacyState } from "@/lib/repo/pharmacy-stock";
 
 export async function GET(req: NextRequest) {
   let auth;
@@ -34,67 +33,12 @@ export async function GET(req: NextRequest) {
   if (!auth) {
     return NextResponse.json({ error: "दुकानदार लॉगिन ज़रूरी है।" }, { status: 401 });
   }
-  if (auth.shop.status === "deleted") return NextResponse.json({ error: "Shop not found" }, { status: 404 });
 
-  // Pharmacy data comes from Supabase on live (it used to be read from the file store only,
-  // so bills, batches and the H1 register were lost on every deploy).
-  try {
-    const payload = await withPharmacyState(auth.shop, (state, shop) => buildPharmacyPayload(state, shop), { save: false });
-    return NextResponse.json(payload);
-  } catch (e) {
-    return pharmacyDbError(e);
-  }
-}
-
-function pharmacyDbError(e: unknown) {
-  const msg = e instanceof Error ? e.message : "";
-  if (/(column|relation) .* does not exist/i.test(msg)) {
-    return NextResponse.json(
-      { error: "डेटाबेस में फ़ार्मेसी टेबल पूरी नहीं हैं। एडमिन को medilist-pharmacy-stock-supabase.sql चलानी होगी।" },
-      { status: 503 }
-    );
-  }
-  throw e;
-}
-
-function buildPharmacyPayload(state: DatabaseState, shop: Shop) {
-  const batches = (state.stockBatches || []).filter((b) => b.shopId === shop.id);
-  const expiryAlerts = getExpiryAlerts(state, shop.id);
-  const bills = state.bills
-    .filter((b) => b.shopId === shop.id)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 50);
-  const movements = (state.stockMovements || [])
-    .filter((m) => m.shopId === shop.id)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 60);
-  const purchaseInvoices = (state.purchaseInvoices || [])
-    .filter((p) => p.shopId === shop.id)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const profitReport = computeProfitReport(state, shop.id);
-  const h1Register = (state.scheduleH1Register || [])
-    .filter((h) => h.shopId === shop.id)
-    .sort((a, b) => b.dispensedOn.localeCompare(a.dispensedOn));
-  const prescriptions = (state.prescriptionUploads || [])
-    .filter((p) => p.shopId === shop.id && !p.deletedAt)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-
-  return {
-    gstSettings: {
-      gstin: shop.gstin || "",
-      state: shop.state || "Uttar Pradesh",
-      invoicePrefix: shop.invoicePrefix || "DY",
-    },
-    batches,
-    expiryAlerts,
-    bills,
-    movements,
-    purchaseInvoices,
-    profitReport,
-    h1Register,
-    prescriptions,
-    stockUpdate: getStockUpdateStatus(state, shop.id),
-  };
+  const data = await getPharmacyDashboardRepo(auth.shop.id);
+  if (!data) return NextResponse.json({ error: "Shop not found" }, { status: 404 });
+  // Weekly stock "last updated"; the panel still opens if this one read fails.
+  const stockUpdate = await getStockUpdateStatusRepo(auth.shop.id).catch(() => null);
+  return NextResponse.json({ ...data, stockUpdate });
 }
 
 export async function POST(req: NextRequest) {
@@ -107,6 +51,10 @@ export async function POST(req: NextRequest) {
   if (!auth) {
     return NextResponse.json({ error: "दुकानदार लॉगिन ज़रूरी है।" }, { status: 401 });
   }
+  const shop = auth.shop;
+  if (shop.status === "deleted") {
+    return NextResponse.json({ error: "Shop not found" }, { status: 404 });
+  }
 
   let body: Record<string, unknown>;
   try {
@@ -115,51 +63,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "अमान्य JSON अनुरोध।" }, { status: 400 });
   }
 
-  if (auth.shop.status === "deleted") return NextResponse.json({ error: "Shop not found" }, { status: 404 });
-  const origin = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
-
-  try {
-    // Each action runs on this shop's pharmacy data; changes are saved only when the action
-    // succeeded (ok: true), in one transaction on Supabase.
-    const out = await withPharmacyState(
-      auth.shop,
-      (state, shop) => handlePharmacyAction(state, shop, body, origin),
-      { save: (r) => r.save }
-    );
-    return NextResponse.json(out.after ? out.after() : out.body, { status: out.status });
-  } catch (e) {
-    return pharmacyDbError(e);
-  }
-}
-
-type ActionResult = {
-  status: number;
-  body: Record<string, unknown>;
-  save: boolean;
-  /** Builds the response after saving: on Supabase new rows get their stored ids only then. */
-  after?: () => Record<string, unknown>;
-};
-const ok = (body: Record<string, unknown>, status = 200): ActionResult => ({ status, body, save: true });
-const fail = (body: Record<string, unknown>, status = 400): ActionResult => ({ status, body, save: false });
-
-function handlePharmacyAction(
-  state: DatabaseState,
-  shop: Shop,
-  body: Record<string, unknown>,
-  origin: string
-): ActionResult {
   const action = String(body.action || "");
 
   if (action === "save_gst_settings") {
     const gstin = String(body.gstin || "").trim().toUpperCase();
     if (gstin && !validateGstin(gstin)) {
-      return fail({ error: "सही 15 अंकों का GSTIN डालें।" }, 400);
+      return NextResponse.json({ error: "सही 15 अंकों का GSTIN डालें।" }, { status: 400 });
     }
-    shop.gstin = gstin || null;
-    shop.state = sanitizeText(String(body.state || "Uttar Pradesh"), 60);
-    shop.invoicePrefix = sanitizeText(String(body.invoicePrefix || "DY"), 12).toUpperCase() || "DY";
-    shop.updatedAt = new Date().toISOString();
-    return ok({ ok: true });
+    await saveShopGstSettingsRepo({
+      shopId: shop.id,
+      gstin: gstin || null,
+      stateName: sanitizeText(String(body.state || "Uttar Pradesh"), 60),
+      invoicePrefix: sanitizeText(String(body.invoicePrefix || "DY"), 12).toUpperCase() || "DY",
+    });
+    return NextResponse.json({ ok: true });
   }
 
   if (action === "create_bill") {
@@ -172,10 +89,10 @@ function handlePharmacyAction(
       gstRate?: number;
     }>) || [];
     if (lines.length === 0) {
-      return fail({ error: "बिल में कम से कम 1 सामान जोड़ें।" }, 400);
+      return NextResponse.json({ error: "बिल में कम से कम 1 सामान जोड़ें।" }, { status: 400 });
     }
 
-    const result = createPharmacyBill(state, {
+    const result = await createPharmacyBillRepo({
       shopId: shop.id,
       customerName: body.customerName ? sanitizeText(String(body.customerName), 80) : null,
       customerPhone: body.customerPhone ? sanitizeText(String(body.customerPhone), 20) : null,
@@ -191,29 +108,37 @@ function handlePharmacyAction(
 
     if (!result.ok) {
       const status = result.code === "INSUFFICIENT_STOCK" ? 409 : 400;
-      return fail(result as unknown as Record<string, unknown>, status);
+      return NextResponse.json(result, { status });
     }
 
-    const bill = result.bill;
-    const h1Entries = result.h1Entries;
-    const respond = () => {
-      const pdfUrl = `${origin}/api/shop/pharmacy/bill-pdf?id=${bill.id}&token=${bill.shareToken}`;
-      const whatsappShareUrl = bill.customerPhone
-        ? `https://wa.me/${bill.customerPhone.replace(/[^\d]/g, "")}?text=${encodeURIComponent(
-            `नमस्ते ${bill.customerName || ""}, ${shop.name} का आपका बिल (${bill.invoiceNo}) ₹${bill.total}: ${pdfUrl}`
-          )}`
-        : `https://wa.me/?text=${encodeURIComponent(`${shop.name} का बिल (${bill.invoiceNo}) ₹${bill.total}: ${pdfUrl}`)}`;
-      return { ok: true, bill, h1Entries, pdfUrl, whatsappShareUrl };
-    };
-    return { status: 201, body: {}, save: true, after: respond };
+    const origin = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
+    const pdfUrl = `${origin}/api/shop/pharmacy/bill-pdf?id=${result.bill.id}&token=${result.bill.shareToken}`;
+    const whatsappShareUrl = result.bill.customerPhone
+      ? `https://wa.me/${result.bill.customerPhone.replace(/[^\d]/g, "")}?text=${encodeURIComponent(
+          `नमस्ते ${result.bill.customerName || ""}, ${shop.name} का आपका बिल (${result.bill.invoiceNo}) ₹${result.bill.total}: ${pdfUrl}`
+        )}`
+      : `https://wa.me/?text=${encodeURIComponent(
+          `${shop.name} का बिल (${result.bill.invoiceNo}) ₹${result.bill.total}: ${pdfUrl}`
+        )}`;
+
+    return NextResponse.json(
+      {
+        ok: true,
+        bill: result.bill,
+        h1Entries: result.h1Entries,
+        pdfUrl,
+        whatsappShareUrl,
+      },
+      { status: 201 }
+    );
   }
 
   if (action === "return_bill") {
     const billId = String(body.billId || "");
     const reason = sanitizeText(String(body.reason || "ग्राहक वापसी"), 200);
-    const res = returnOrCancelBill(state, { shopId: shop.id, billId, reason });
-    if (!res.ok) return fail({ error: res.error }, 400);
-    return ok({ ok: true, bill: res.bill });
+    const res = await returnOrCancelBillRepo({ shopId: shop.id, billId, reason });
+    if (!res.ok) return NextResponse.json({ error: res.error }, { status: 400 });
+    return NextResponse.json({ ok: true, bill: res.bill });
   }
 
   if (action === "purchase_entry") {
@@ -230,128 +155,129 @@ function handlePharmacyAction(
       mrp: number | null;
     }>) || [];
     if (!supplierName || !invoiceNo || lines.length === 0) {
-      return fail({ error: "सप्लायर, इनवॉइस नंबर और आइटम भरें।" }, 400);
+      return NextResponse.json({ error: "सप्लायर, इनवॉइस नंबर और आइटम भरें।" }, { status: 400 });
     }
-    const invoice = recordPurchaseInvoice(state, {
+    const invoice = await recordPurchaseInvoiceRepo({
       shopId: shop.id,
       supplierName,
       invoiceNo,
       invoiceDate,
       lines,
     });
-    return ok({ ok: true, invoice }, 201);
+    return NextResponse.json({ ok: true, invoice }, { status: 201 });
   }
 
   if (action === "import_preview" || action === "import_commit") {
     const table = readImportTable(body);
-    if ("error" in table) return fail({ error: table.error }, 400);
+    if ("error" in table) return NextResponse.json({ error: table.error }, { status: 400 });
     const { headers, rows, fileName } = table;
     if (headers.length === 0 || rows.length === 0) {
-      return fail({ error: "फ़ाइल खाली है या कॉलम नहीं मिले।" }, 400);
+      return NextResponse.json({ error: "फ़ाइल खाली है या कॉलम नहीं मिले।" }, { status: 400 });
     }
     const mapping = cleanMapping(body.mapping, headers) || autoGuessImportMapping(headers);
     if (!mapping.itemName || !mapping.quantity) {
-      return fail({ error: "दवा के नाम और मात्रा वाला कॉलम चुनें।", headers, mapping }, 400);
+      return NextResponse.json({ error: "दवा के नाम और मात्रा वाला कॉलम चुनें।", headers, mapping }, { status: 400 });
     }
-    const preview = previewStockImport(state, rows, mapping);
     const source = parseImportSource(body.source);
-
-    if (action === "import_preview") {
-      return {
-        status: 200,
-        save: false,
-        body: {
-          headers,
-          mapping,
-          fileName,
-          totalRows: rows.length,
-          issueCount: preview.issueCount,
-          matched: preview.matched,
-          unmatched: preview.unmatched,
-        },
-      };
-    }
+    const commit = action === "import_commit";
 
     // Commit re-reads the same file on the server, so only what the preview showed is saved.
-    const res = commitStockImport(state, {
-      shopId: shop.id,
-      matched: preview.matched,
-      unmatchedToSubmit: body.submitUnmatched === false ? [] : preview.unmatched,
-      source,
-      fileName,
-      replaceBatches: true,
-      rowsTotal: preview.matched.length + preview.unmatched.length,
-      issueCount: preview.issueCount,
-    });
-    return ok({ ok: true, ...res });
+    const out = await withPharmacyState(
+      shop,
+      (state, liveShop) => {
+        const preview = previewStockImport(state, rows, mapping);
+        if (!commit) {
+          return {
+            headers,
+            mapping,
+            fileName,
+            totalRows: rows.length,
+            issueCount: preview.issueCount,
+            matched: preview.matched,
+            unmatched: preview.unmatched,
+          } as Record<string, unknown>;
+        }
+        const res = commitStockImport(state, {
+          shopId: liveShop.id,
+          matched: preview.matched,
+          unmatchedToSubmit: body.submitUnmatched === false ? [] : preview.unmatched,
+          source,
+          fileName,
+          replaceBatches: true,
+          rowsTotal: preview.matched.length + preview.unmatched.length,
+          issueCount: preview.issueCount,
+        });
+        return { ok: true, ...res } as Record<string, unknown>;
+      },
+      { save: commit }
+    );
+    return NextResponse.json(out);
   }
 
   if (action === "manual_stock") {
     const catalogItemId = String(body.catalogItemId || "");
-    const item = state.catalogItems.find((c) => c.id === catalogItemId);
-    if (!item) return fail({ error: "दवा चुनें।" }, 400);
     const quantity = Number(body.quantity);
     if (!Number.isFinite(quantity) || quantity < 0 || quantity > 1_000_000) {
-      return fail({ error: "सही मात्रा डालें (0 या उससे ज़्यादा)।" }, 400);
+      return NextResponse.json({ error: "सही मात्रा डालें (0 या उससे ज़्यादा)।" }, { status: 400 });
     }
     const batchNo = sanitizeText(String(body.batchNo || ""), 40);
     const expRaw = String(body.expiryDate || "").trim();
     const expiryDate = expRaw ? normalizeExpiryDate(expRaw) : "";
-    if (expRaw && !expiryDate) return fail({ error: "एक्सपायरी सही नहीं है (जैसे 12/2027 या 2027-12-31)।" }, 400);
-    const hasBatch = state.stockBatches?.some(
-      (b) => b.shopId === shop.id && b.catalogItemId === item.id && b.batchNo.toLowerCase() === batchNo.toLowerCase()
-    );
-    if (batchNo && !expiryDate && !hasBatch) {
-      return fail({ error: "नए बैच के लिए एक्सपायरी डालें।" }, 400);
+    if (expRaw && !expiryDate) {
+      return NextResponse.json({ error: "एक्सपायरी सही नहीं है (जैसे 12/2027 या 2027-12-31)।" }, { status: 400 });
     }
     const mrp = body.mrp === undefined || body.mrp === null || body.mrp === "" ? null : Number(body.mrp);
     const rate = body.rate === undefined || body.rate === null || body.rate === "" ? 0 : Number(body.rate);
-    const res = commitStockImport(state, {
-      shopId: shop.id,
-      source: "manual",
-      replaceBatches: false,
-      rowsTotal: 1,
-      matched: [
-        {
-          rowIndex: 1,
-          itemName: item.nameHi,
-          batchNo,
-          expiryDate,
-          quantity: Math.round(quantity),
-          mrp: mrp !== null && Number.isFinite(mrp) ? mrp : null,
-          rate: Number.isFinite(rate) ? rate : 0,
-          barcode: null,
-          matchedCatalogItemId: item.id,
-          matchedLabel: item.nameHi,
-        },
-      ],
-    });
-    const stock = state.shopStock.find((s) => s.shopId === shop.id && s.catalogItemId === item.id);
-    return ok({ ok: true, log: res.log, quantity: stock?.quantity ?? null });
+
+    const out = await withPharmacyState(
+      shop,
+      (state, liveShop) => {
+        const item = state.catalogItems.find((c) => c.id === catalogItemId);
+        if (!item) return { status: 400, body: { error: "दवा चुनें।" } };
+        const hasBatch = state.stockBatches?.some(
+          (b) => b.shopId === liveShop.id && b.catalogItemId === item.id && b.batchNo.toLowerCase() === batchNo.toLowerCase()
+        );
+        if (batchNo && !expiryDate && !hasBatch) return { status: 400, body: { error: "नए बैच के लिए एक्सपायरी डालें।" } };
+        const res = commitStockImport(state, {
+          shopId: liveShop.id,
+          source: "manual",
+          replaceBatches: false,
+          rowsTotal: 1,
+          matched: [
+            {
+              rowIndex: 1,
+              itemName: item.nameHi,
+              batchNo,
+              expiryDate,
+              quantity: Math.round(quantity),
+              mrp: mrp !== null && Number.isFinite(mrp) ? mrp : null,
+              rate: Number.isFinite(rate) ? rate : 0,
+              barcode: null,
+              matchedCatalogItemId: item.id,
+              matchedLabel: item.nameHi,
+            },
+          ],
+        });
+        const stock = state.shopStock.find((x) => x.shopId === liveShop.id && x.catalogItemId === item.id);
+        return { status: 200, body: { ok: true, log: res.log, quantity: stock?.quantity ?? null } };
+      },
+      { save: (r) => r.status === 200 }
+    );
+    return NextResponse.json(out.body, { status: out.status });
   }
 
   if (action === "confirm_prescription") {
     const rxId = String(body.prescriptionId || "");
-    const rx = (state.prescriptionUploads || []).find(
-      (p) => p.id === rxId && p.shopId === shop.id && !p.deletedAt
-    );
-    if (!rx) return fail({ error: "पर्चा नहीं मिला।" }, 404);
-    const nowIso = new Date().toISOString();
-    rx.pharmacyConfirmedAt = nowIso;
-    rx.pharmacyConfirmedBy = shop.pharmacistName || shop.ownerName;
-    if (!state.prescriptionAccessLogs) state.prescriptionAccessLogs = [];
-    state.prescriptionAccessLogs.push({
-      id: `rxlog_${Date.now()}`,
-      prescriptionId: rx.id,
-      viewerRole: "shopkeeper",
-      viewerId: shop.id,
-      action: "confirm",
-      createdAt: nowIso,
+    const rx = await confirmPrescriptionRepo({
+      prescriptionId: rxId,
+      shopId: shop.id,
+      confirmedBy: shop.pharmacistName || shop.ownerName,
     });
-    return ok({ ok: true, prescription: rx });
+    if (!rx) return NextResponse.json({ error: "पर्चा नहीं मिला।" }, { status: 404 });
+    return NextResponse.json({ ok: true, prescription: rx });
   }
 
-  return fail({ error: "Unknown action" });
+  return NextResponse.json({ error: "Unknown action" }, { status: 400 });
 }
 
 /**

@@ -6,7 +6,7 @@ import { resetStoreForTests, createSeedState, getStore } from "../src/lib/store"
 import { createSessionToken } from "../src/lib/security";
 import { GET as pharmacyGet, POST as pharmacyPost } from "../src/app/api/shop/pharmacy/route";
 import { GET as h1Get } from "../src/app/api/shop/pharmacy/h1-export/route";
-import { findPharmacyBillRepo, listScheduleH1Repo } from "../src/lib/repo/pharmacy";
+import { findBillWithShopForPdfRepo, listScheduleH1RegisterRepo } from "../src/lib/repo/pharmacy";
 import {
   autoGuessImportMapping,
   commitStockImport,
@@ -151,9 +151,9 @@ describe("Pharmacy API (works on both backends; here the file store)", () => {
     assert.equal(bill.h1Entries.length, 1);
     assert.match(bill.pdfUrl, new RegExp(bill.bill.id));
 
-    const found = await findPharmacyBillRepo(bill.bill.id);
+    const found = (await findBillWithShopForPdfRepo(bill.bill.id))?.bill;
     assert.equal(found?.lines.length, 2);
-    assert.equal((await listScheduleH1Repo(SHOP)).length, 1);
+    assert.equal((await listScheduleH1RegisterRepo(SHOP)).length, 1);
 
     const ret = await pharmacyPost(req("/api/shop/pharmacy", { action: "return_bill", billId: bill.bill.id, reason: "test" }));
     assert.equal(ret.status, 200);
