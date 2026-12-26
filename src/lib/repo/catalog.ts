@@ -19,6 +19,9 @@ const catalogItemSelect = {
   imageLicense: catalogItem.imageLicense,
   isLoose: catalogItem.isLoose,
   aliases: catalogItem.aliases,
+  hsn: catalogItem.hsn,
+  gstRate: catalogItem.gstRate,
+  scheduleType: catalogItem.scheduleType,
   createdAt: catalogItem.createdAt,
   updatedAt: catalogItem.updatedAt,
 };
@@ -42,6 +45,10 @@ export async function listCatalogItems(): Promise<CatalogItem[]> {
       imageLicense: r.imageLicense,
       isLoose: r.isLoose,
       aliases: r.aliases,
+      // Pharmacy billing needs these: GST split and the Schedule H1 register depend on them.
+      hsn: r.hsn ?? null,
+      gstRate: r.gstRate !== null && r.gstRate !== undefined ? Number(r.gstRate) : 0,
+      scheduleType: (r.scheduleType as CatalogItem["scheduleType"]) || "none",
       createdAt: r.createdAt.toISOString(),
       updatedAt: r.updatedAt.toISOString(),
     }));

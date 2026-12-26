@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Download, FileSpreadsheet, Plus, RotateCcw, Receipt, ShieldAlert, Trash2 } from "lucide-react";
+import { AlertTriangle, Download, Plus, RotateCcw, Receipt, ShieldAlert, Trash2 } from "lucide-react";
+import { StockImportPanel, type ImportProfileSummary, type StockUpdateStatus } from "@/components/pharmacy/StockImportPanel";
 
 interface CatalogOpt {
   id: string;
@@ -25,6 +26,8 @@ interface PharmacyData {
   };
   h1Register: Array<{ id: string; medicineName: string; patientName: string; doctorName: string; doctorRegNo: string; quantity: number; dispensedOn: string }>;
   prescriptions: Array<{ id: string; patientName: string; pharmacyConfirmedAt: string | null; createdAt: string }>;
+  stockUpdate?: StockUpdateStatus | null;
+  importProfile?: ImportProfileSummary | null;
 }
 
 export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
@@ -68,15 +71,6 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
 
   const effectiveBillItemId = billItemId || filteredCatalog[0]?.id || catalog[0]?.id || "";
   const effectivePurItemId = purItemId || catalog[0]?.id || "";
-
-  // CSV Import mapper
-  const [csvText, setCsvText] = useState("");
-  const [importPreview, setImportPreview] = useState<{
-    headers: string[];
-    mapping: Record<string, string>;
-    matched: Array<{ rowIndex: number; itemName: string; matchedLabel: string | null; quantity: number; batchNo: string; matchedCatalogItemId: string | null }>;
-    unmatched: Array<{ rowIndex: number; itemName: string; quantity: number; batchNo: string }>;
-  } | null>(null);
 
   // GST settings
   const [gstin, setGstin] = useState("");
@@ -210,7 +204,7 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
         {[
           { id: "bill", label: "🧾 GST बिल (FEFO)" },
           { id: "purchase", label: "📦 खरीद / मुनाफ़ा" },
-          { id: "import", label: "📥 Marg/Tally CSV" },
+          { id: "import", label: "📥 स्टॉक: Marg/Excel/हाथ से" },
           { id: "expiry", label: "⏰ एक्सपायरी (30/60/90)" },
           ...(h1Enabled ? [{ id: "h1", label: "📋 Schedule H1 रजिस्टर" }] : []),
           { id: "gst", label: "⚙️ GSTIN सेटिंग्स" },
@@ -413,64 +407,16 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
       )}
 
       {sub === "import" && (
-        <div className="bg-white rounded-3xl border border-line p-4 space-y-3 text-xs">
-          <h3 className="font-bold text-sm flex items-center gap-1.5"><FileSpreadsheet className="w-4 h-4" /> Marg / Busy / Tally CSV स्टॉक इम्पोर्ट</h3>
-          <input
-            type="file"
-            accept=".csv,.txt"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (f) setCsvText(await f.text());
-            }}
-          />
-          <textarea rows={4} value={csvText} onChange={(e) => setCsvText(e.target.value)} placeholder="Item Name,Batch,Expiry,Qty,MRP,Rate&#10;Paracetamol 500mg (10 tab),B01,12/2027,25,30,22" className="w-full rounded-xl border p-2.5 font-mono" />
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={async () => {
-                const res = await fetch("/api/shop/pharmacy", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ action: "import_preview", csvText }),
-                });
-                if (res.ok) setImportPreview(await res.json());
-              }}
-              className="px-4 py-2 rounded-xl bg-[#0A5A72] text-white font-bold cursor-pointer"
-            >
-              प्रीव्यू देखें (कॉलम ऑटो-मैप)
-            </button>
-            {importPreview && (
-              <button
-                type="button"
-                onClick={async () => {
-                  const res = await fetch("/api/shop/pharmacy", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      action: "import_commit",
-                      matched: importPreview.matched,
-                      unmatchedToSubmit: importPreview.unmatched,
-                    }),
-                  });
-                  if (res.ok) {
-                    setMsg("स्टॉक अपडेट हो गया और अनमैच्ड आइटम कैटलॉग अनुरोध में भेजे गए।");
-                    setImportPreview(null);
-                    setCsvText("");
-                    await load();
-                  }
-                }}
-                className="px-4 py-2 rounded-xl bg-[#0FA67A] text-white font-bold cursor-pointer"
-              >
-                सेव करें ({importPreview.matched.length} मिलान)
-              </button>
-            )}
-          </div>
-          {importPreview && (
-            <div className="p-3 rounded-xl bg-slate-50 space-y-1">
-              <div>मिले आइटम: <b>{importPreview.matched.length}</b> • न मिले आइटम: <b>{importPreview.unmatched.length}</b></div>
-            </div>
-          )}
-        </div>
+        <StockImportPanel
+          catalog={catalog}
+          stockUpdate={data?.stockUpdate || undefined}
+          importProfile={data?.importProfile || null}
+          onDone={async (m) => {
+            setErr("");
+            setMsg(m);
+            await load();
+          }}
+        />
       )}
 
       {sub === "expiry" && (
