@@ -1,98 +1,138 @@
+/**
+ * What MediList gives a business, and how to register. Plain statements about
+ * the product only: no government-rule claims, no prices (plans are not final).
+ */
 export interface PlatformFeatureItem {
-  id: string;
-  badgeHi: string;
-  badgeEn: string;
+  id: "page" | "listing" | "qr" | "store-panel" | "health-panel" | "wholesale-panel";
   titleHi: string;
   titleEn: string;
   descHi: string;
   descEn: string;
-  href: string;
+  forHi: string;
+  forEn: string;
 }
 
 export const PLATFORM_FEATURES: PlatformFeatureItem[] = [
   {
-    id: "website-domain",
-    badgeHi: "10 डिज़ाइन + डोमेन",
-    badgeEn: "10 Designs + Domain",
-    titleHi: "अपनी मेडिकल / क्लिनिक वेबसाइट और कस्टम डोमेन",
-    titleEn: "Dedicated Pharmacy / Clinic Website & Custom Domain",
-    descHi:
-      "10 मोबाइल-फ्रेंडली टेम्पलेट्स में से चुनें। हिंदी व अंग्रेज़ी दोनों भाषाओं में पेज, WhatsApp ऑर्डर बटन और Google Maps रास्ता शामिल है।",
-    descEn:
-      "Choose from 10 mobile-first templates with Hindi/English toggle, direct WhatsApp button, Google Maps directions, and optional custom domain.",
-    href: "/vendor",
+    id: "page",
+    titleHi: "अपना पब्लिक पेज, 10 डिज़ाइन",
+    titleEn: "Your own public page, 10 designs",
+    descHi: "नाम, पता, समय, फ़ोन, नक्शा, लाइसेंस और फ़ोटो एक पेज पर। अपना लिंक मिलता है, चाहें तो अपना डोमेन भी जोड़ें।",
+    descEn: "Name, address, hours, phone, map, licence and photos on one page. You get your own link and can add your own domain.",
+    forHi: "सबके लिए",
+    forEn: "Everyone",
   },
   {
-    id: "fsda-qr",
-    badgeHi: "UP FSDA + QR",
-    badgeEn: "UP FSDA + QR",
-    titleHi: "काउंटर QR पोस्टर, लाइसेंस और फ़ार्मासिस्ट डिस्प्ले",
-    titleEn: "Permanent Counter QR Poster, Licence & Pharmacist Display",
-    descHi:
-      "Form 20/21/20B/21B विवरण, रजिस्टर्ड फ़ार्मासिस्ट का नाम व फ़ोटो, साप्ताहिक स्टॉक तारीख और प्रिंटेबल A4 काउंटर QR पोस्टर।",
-    descEn:
-      "Display Form 20/21/20B/21B details, registered pharmacist name & photo, weekly stock timestamp, and printable A4 counter QR poster.",
-    href: "/fsda-order",
+    id: "listing",
+    titleHi: "पास के मरीज़ आपको खोज पाएँ",
+    titleEn: "Nearby patients can find you",
+    descHi: "आपका स्टोर या अस्पताल MediList की खोज और कैटेगरी लिस्ट में दिखता है। मरीज़ सीधे कॉल, WhatsApp या रास्ता देख सकते हैं।",
+    descEn: "Your store or hospital shows in MediList search and category lists. Patients can call, WhatsApp or get directions directly.",
+    forHi: "सबके लिए",
+    forEn: "Everyone",
   },
   {
-    id: "marg-csv",
-    badgeHi: "Marg / Excel इम्पोर्ट",
-    badgeEn: "Marg / Excel Import",
-    titleHi: "Marg, Tally, Busy या Excel/CSV से स्टॉक अपलोड",
-    titleEn: "Fast Stock Upload from Marg, Tally, Busy or CSV/Excel",
-    descHi:
-      "अपने बिलिंग सॉफ्टवेयर से स्टॉक रिपोर्ट अपलोड करें। जीरो स्टॉक अपने आप 'स्टॉक खत्म' दिखेगा और अस्पताल फ़ार्मेसी में PTR/PTC दिखेगा।",
-    descEn:
-      "Upload stock exports from your billing software. Zero-stock items auto-flag as Out of Stock, with PTR & PTC support for hospital pharmacies.",
-    href: "/guides/marg-csv-stock-export",
+    id: "qr",
+    titleHi: "काउंटर के लिए QR पोस्टर",
+    titleEn: "QR poster for your counter",
+    descHi: "डैशबोर्ड से A4 पोस्टर डाउनलोड करें और प्रिंट करके लगाएँ। ग्राहक स्कैन करके आपका पेज खोलते हैं।",
+    descEn: "Download an A4 poster from your dashboard and put it up. Customers scan it to open your page.",
+    forHi: "सबके लिए",
+    forEn: "Everyone",
   },
   {
-    id: "search-opd",
-    badgeHi: "खोज + OPD + 108",
-    badgeEn: "Search + OPD + 108",
-    titleHi: "नज़दीकी दवा, डॉक्टर, अस्पताल व एम्बुलेंस खोज",
-    titleEn: "Nearby Medicine, Doctor OPD, Hospital & Ambulance Discovery",
-    descHi:
-      "मरीज़ अपने पिनकोड, शहर या GPS लोकेशन से नज़दीकी खुले मेडिकल स्टोर, डॉक्टर OPD टाइमिंग, लैब टेस्ट और 24×7 एम्बुलेंस खोज सकते हैं।",
-    descEn:
-      "Patients discover open pharmacies, doctor OPD slots, lab sample collection, and 24x7 ambulances by PIN code, city, or GPS radius.",
-    href: "/search",
+    id: "store-panel",
+    titleHi: "मेडिकल स्टोर पैनल",
+    titleEn: "Medical store panel",
+    descHi: "दवाओं की लिस्ट और स्टॉक (Marg, Busy, Tally, Excel या हाथ से), बिलिंग और H1 दवाओं का रिकॉर्ड।",
+    descEn: "Medicine list and stock (Marg, Busy, Tally, Excel or by hand), billing and a record of H1 medicines.",
+    forHi: "मेडिकल स्टोर",
+    forEn: "Medical stores",
   },
   {
-    id: "billing-h1",
-    badgeHi: "GST बिल + H1 + खाता",
-    badgeEn: "GST Bill + H1 + Khata",
-    titleHi: "GST टैक्स इनवॉइस PDF, Schedule H1 रजिस्टर और उधार खाता",
-    titleEn: "GST Tax Invoice PDF, Schedule H1 Register & Customer Khata",
-    descHi:
-      "CGST/SGST/IGST बिल PDF जनरेट करें, Schedule H1 रिकॉर्ड एक्सपोर्ट करें, कस्टमर उधार खाता संभालें और सुबह WhatsApp स्टॉक ब्रीफिंग पाएं।",
-    descEn:
-      "Generate CGST/SGST/IGST invoice PDFs, export Schedule H1 registers, track customer credit (Khata), and receive daily stock alerts.",
-    href: "/shopkeeper",
+    id: "health-panel",
+    titleHi: "अस्पताल और क्लिनिक पैनल",
+    titleEn: "Hospital and clinic panel",
+    descHi: "डॉक्टर, OPD का समय, सेवाएँ और जाँचें, और मरीज़ों की अपॉइंटमेंट पूछताछ।",
+    descEn: "Doctors, OPD hours, services and tests, and appointment requests from patients.",
+    forHi: "अस्पताल, क्लिनिक, लैब",
+    forEn: "Hospitals, clinics, labs",
   },
   {
-    id: "zero-commission",
-    badgeHi: "0% कमीशन • 1 माह ट्रायल",
-    badgeEn: "0% Commission • 1-Mo Trial",
-    titleHi: "सीधा ग्राहक जुड़ाव — 0% कमीशन और 1-महीना मुफ्त ट्रायल",
-    titleEn: "Direct Customer Connect — 0% Commission & 1-Month Free Trial",
-    descHi:
-      "मरीज़ों से कोई प्लेटफॉर्म शुल्क नहीं। नए वेंडर बिना पेमेंट या GST के 1-महीने का ट्रायल शुरू कर सकते हैं; मदद के लिए +91 85275 34903 पर WhatsApp करें।",
-    descEn:
-      "Zero platform fee for patients. Vendors can start a 1-month free trial without upfront payment; WhatsApp +91 85275 34903 for onboarding help.",
-    href: "/support",
+    id: "wholesale-panel",
+    titleHi: "होलसेलर पैनल",
+    titleEn: "Wholesaler panel",
+    descHi: "थोक रेट, मेडिकल स्टोर से ऑर्डर और GST बिल।",
+    descEn: "Wholesale rates, orders from medical stores and GST invoices.",
+    forHi: "दवा होलसेलर",
+    forEn: "Medicine wholesalers",
   },
 ];
 
-export const ONBOARDING_STEPS: Array<{
-  step: string;
+export interface RegistrationStep {
   titleHi: string;
   titleEn: string;
-}> = [
-  { step: "1", titleHi: "मोबाइल OTP से रजिस्टर करें", titleEn: "Register with Mobile OTP" },
-  { step: "2", titleHi: "कैटेगरी और 10 में से डिज़ाइन चुनें", titleEn: "Pick Category & 1 of 10 Designs" },
-  { step: "3", titleHi: "लाइसेंस व फ़ार्मासिस्ट जोड़ें", titleEn: "Add Licence & Pharmacist" },
-  { step: "4", titleHi: "Marg / CSV स्टॉक अपलोड करें", titleEn: "Upload Marg / CSV Stock" },
-  { step: "5", titleHi: "एडमिन जाँच के बाद लाइव", titleEn: "Go Live After Verification" },
-  { step: "6", titleHi: "काउंटर QR पोस्टर लगाएं", titleEn: "Display Counter QR Poster" },
+  descHi: string;
+  descEn: string;
+}
+
+export const REGISTRATION_STEPS: RegistrationStep[] = [
+  {
+    titleHi: "खाता बनाएँ",
+    titleEn: "Create an account",
+    descHi: "रजिस्टर पेज पर अपने मोबाइल नंबर या ईमेल से खाता बनाएँ।",
+    descEn: "Create an account with your mobile number or email on the register page.",
+  },
+  {
+    titleHi: "बिज़नेस का प्रकार चुनें",
+    titleEn: "Choose your business type",
+    descHi: "मेडिकल स्टोर, दवा होलसेलर, अस्पताल, क्लिनिक, लैब या एम्बुलेंस।",
+    descEn: "Medical store, medicine wholesaler, hospital, clinic, lab or ambulance.",
+  },
+  {
+    titleHi: "जानकारी भरें",
+    titleEn: "Fill in your details",
+    descHi: "नाम, पता, नक्शे पर जगह, खुलने का समय और फ़ोन नंबर।",
+    descEn: "Name, address, map location, opening hours and phone number.",
+  },
+  {
+    titleHi: "पेज का डिज़ाइन चुनें",
+    titleEn: "Pick a page design",
+    descHi: "10 में से कोई भी डिज़ाइन। बाद में कभी भी बदल सकते हैं।",
+    descEn: "Any of the 10 designs. You can change it any time later.",
+  },
+  {
+    titleHi: "लाइसेंस और कागज़ जोड़ें",
+    titleEn: "Add licence and papers",
+    descHi: "लाइसेंस नंबर और फ़ोटो, फ़ार्मासिस्ट की जानकारी या GSTIN, जो आपके बिज़नेस पर लागू हो।",
+    descEn: "Licence number and photo, pharmacist details or GSTIN, whichever applies to your business.",
+  },
+  {
+    titleHi: "जाँच के बाद पेज लाइव",
+    titleEn: "Page goes live after the check",
+    descHi: "हमारी टीम जानकारी जाँचती है। इसके बाद आपका पेज सबको दिखता है और QR पोस्टर डाउनलोड कर सकते हैं।",
+    descEn: "Our team checks your details. Then your page is public and you can download the QR poster.",
+  },
+];
+
+/** What to keep ready before registering, by business type. */
+export const KEEP_READY: Array<{ hi: string; en: string; itemsHi: string[]; itemsEn: string[] }> = [
+  {
+    hi: "मेडिकल स्टोर",
+    en: "Medical store",
+    itemsHi: ["ड्रग लाइसेंस नंबर और फ़ोटो", "फ़ार्मासिस्ट का नाम और रजिस्ट्रेशन नंबर", "दुकान की एक फ़ोटो"],
+    itemsEn: ["Drug licence number and photo", "Pharmacist's name and registration number", "A photo of the shop"],
+  },
+  {
+    hi: "दवा होलसेलर",
+    en: "Medicine wholesaler",
+    itemsHi: ["होलसेल ड्रग लाइसेंस (20B/21B)", "GSTIN", "गोदाम या दुकान का पता"],
+    itemsEn: ["Wholesale drug licence (20B/21B)", "GSTIN", "Warehouse or shop address"],
+  },
+  {
+    hi: "अस्पताल / क्लिनिक / लैब",
+    en: "Hospital / clinic / lab",
+    itemsHi: ["पंजीकरण नंबर", "डॉक्टरों के नाम और OPD का समय", "सेवाओं और जाँचों की लिस्ट"],
+    itemsEn: ["Registration number", "Doctors' names and OPD hours", "List of services and tests"],
+  },
 ];

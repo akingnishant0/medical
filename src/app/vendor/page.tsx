@@ -853,7 +853,7 @@ export default function VendorPortalPage() {
                             key={opt.key}
                             type="button"
                             onClick={() => {
-                              const firstTpl = getTemplatesForCategory(opt.value)[0]?.id || "classic";
+                              const firstTpl = getTemplatesForCategory(opt.value)[0]?.id || "care";
                               setOnboard({ ...onboard, category: opt.value, uiTheme: firstTpl });
                               setCatPicked(true);
                               if (!WHOLESALE_ELIGIBLE_CATEGORY_IDS.has(resolveCategoryId(opt.value)) && role !== "shopkeeper") {
@@ -933,7 +933,7 @@ export default function VendorPortalPage() {
                               key={opt.key}
                               type="button"
                               onClick={() => {
-                                const firstTpl = getTemplatesForCategory(opt.value)[0]?.id || "classic";
+                                const firstTpl = getTemplatesForCategory(opt.value)[0]?.id || "care";
                                 setOnboard({ ...onboard, category: opt.value, uiTheme: firstTpl });
                               setCatPicked(true);
                                 if (!WHOLESALE_ELIGIBLE_CATEGORY_IDS.has(resolveCategoryId(opt.value)) && role !== "shopkeeper") {

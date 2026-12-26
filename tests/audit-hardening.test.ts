@@ -42,11 +42,7 @@ import {
   sanitizeAnalyticsParams,
   trackEvent,
 } from "../src/lib/analytics";
-import {
-  PHARMACY_GUIDES,
-  UP_FSDA_CORE_REQUIREMENTS,
-  UP_FSDA_FAQS,
-} from "../src/data/pharmacy-guides";
+import { SHOP_THEMES } from "../src/lib/shop-themes";
 
 describe("Security Hardening, Support & SEO", () => {
   beforeEach(() => {
@@ -188,8 +184,9 @@ describe("Security Hardening, Support & SEO", () => {
 
     const s = await sitemap();
     assert.ok(s.some((entry) => entry.url.endsWith("/medical-store/sambhal")));
-    assert.ok(s.some((entry) => entry.url.endsWith("/fsda-order")));
-    assert.ok(s.some((entry) => entry.url.endsWith("/guides/pvpi-adr-reporting-helpline")));
+    assert.ok(s.some((entry) => entry.url.endsWith("/templates")));
+    assert.ok(!s.some((entry) => entry.url.endsWith("/fsda-order")));
+    assert.ok(!s.some((entry) => entry.url.includes("/guides")));
     assert.ok(!s.some((entry) => entry.url.endsWith("/ambulance/jaipur")));
 
     const org = buildOrganizationSchema();
@@ -425,13 +422,12 @@ describe("Security Hardening, Support & SEO", () => {
     }
   });
 
-  it("exposes complete bilingual UP FSDA compliance info, PvPI helpline, and 8 unique pharmacy owner guides", () => {
-    assert.equal(UP_FSDA_CORE_REQUIREMENTS.length, 5);
-    assert.equal(UP_FSDA_FAQS.length, 6);
-    assert.equal(PHARMACY_GUIDES.length, 8);
-    const slugs = new Set(PHARMACY_GUIDES.map((g) => g.slug));
-    assert.equal(slugs.size, 8);
-    assert.ok(UP_FSDA_FAQS.some((f) => f.aEn.includes("1800-180-3024")));
+  it("lists all 10 page designs in the sitemap for the public design gallery", async () => {
+    const s = await sitemap();
+    assert.equal(SHOP_THEMES.length, 10);
+    for (const th of SHOP_THEMES) {
+      assert.ok(s.some((entry) => entry.url.endsWith(`/templates/${th.id}`)), th.id);
+    }
   });
 
   it("enforces single-use, role-bound, anti-enumeration email password reset tokens", async () => {

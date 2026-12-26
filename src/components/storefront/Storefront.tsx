@@ -1,5 +1,5 @@
 /**
- * Building blocks for the 5 public page templates (medical store, wholesaler, hospital, clinic, lab, ambulance).
+ * Building blocks for the 10 public page templates (medical store, wholesaler, hospital, clinic, lab, ambulance).
  * No hooks here, so these work in both server pages (/w/[id]) and client pages (/s/[slug]).
  */
 import type { ReactNode } from "react";

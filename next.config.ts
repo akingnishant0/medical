@@ -3,6 +3,14 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // Old guide pages were removed (Dec 2026). Send old links to the features page.
+  async redirects() {
+    return [
+      { source: "/fsda-order", destination: "/features", permanent: true },
+      { source: "/guides", destination: "/features", permanent: true },
+      { source: "/guides/:slug", destination: "/features", permanent: true },
+    ];
+  },
   partialPrefetching: true,
   images: {
     formats: ["image/avif", "image/webp"],
