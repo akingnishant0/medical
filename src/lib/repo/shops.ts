@@ -42,6 +42,9 @@ interface DbShopRow {
   pharmacist_reg_no: string | null;
   pharmacist_photo_path: string | null;
   last_stock_audit_at: Date | null;
+  source?: Shop["source"];
+  osm_type?: string | null;
+  osm_id?: number | null;
   consent_at: Date | null;
   created_at: Date;
   updated_at: Date;
@@ -92,6 +95,7 @@ function mapDbShop(r: DbShopRow): Shop {
     pharmacistName: r.pharmacist_name,
     pharmacistRegNo: r.pharmacist_reg_no,
     pharmacistPhotoPath: r.pharmacist_photo_path,
+    source: r.source || "manual",
     consentAt: r.consent_at ? r.consent_at.toISOString() : null,
     createdAt: r.created_at.toISOString(),
     updatedAt: r.updated_at.toISOString(),
