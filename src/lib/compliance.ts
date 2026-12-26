@@ -148,7 +148,7 @@ export const COMPLIANCE_RULES = {
       "priceListTable",
     ],
     reminderHi: (daysOld: number) =>
-      `UP FSDA स्टॉक रिमाइंडर: दवा स्टॉक ${daysOld} दिन पुराना है। हर 7 दिन में अपडेट करें।`,
+      `स्टॉक रिमाइंडर: दवा स्टॉक ${daysOld} दिन पुराना है। हर 7 दिन में अपडेट करें।`,
   },
 
   /** Strict private IDs that MUST NEVER be exposed publicly. */

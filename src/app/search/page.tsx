@@ -104,7 +104,7 @@ function SearchInner() {
 
   const askLocation = () => {
     if (!navigator.geolocation) {
-      setLocStatus(t("लोकेशन उपलब्ध नहीं है — पिनकोड लिखें।", "Geolocation unavailable — type pincode."));
+      setLocStatus(t("लोकेशन उपलब्ध नहीं है, शहर या इलाका लिखें।", "Location unavailable, type a city or area."));
       return;
     }
     setLocStatus(t("लोकेशन ले रहे हैं...", "Getting location..."));
@@ -114,7 +114,7 @@ function SearchInner() {
         setLocStatus(t("लाइव लोकेशन मिल गई (सेव नहीं की जाएगी)", "Live location active (never stored)"));
       },
       () => {
-        setLocStatus(t("अनुमति नहीं मिली — पिनकोड/इलाका उपयोग होगा।", "Permission denied — using pincode/area."));
+        setLocStatus(t("अनुमति नहीं मिली, शहर या इलाका लिखें।", "Permission denied, type a city or area."));
       }
     );
   };
@@ -226,7 +226,7 @@ function SearchInner() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">
-              {t("आपकी शॉपिंग लिस्ट 📝", "Your shopping list 📝")}
+              {t("दवा की लिस्ट लिखें", "Write your medicine list")}
             </h1>
             <p className="text-[13px] text-muted mt-0.5">
               {t("हिंदी, Hinglish, बोलकर या पर्ची की फ़ोटो — जैसे चाहें", "Hindi, Hinglish, voice or a photo of your list")}
@@ -239,7 +239,7 @@ function SearchInner() {
             rows={3}
             value={rawList}
             onChange={(e) => setRawList(e.target.value)}
-            aria-label={t("शॉपिंग लिस्ट", "Shopping list")}
+            aria-label={t("दवा की लिस्ट", "Medicine list")}
             placeholder={t(
               "जैसे: 2 डोलो 650, 1 ORS, विक्स, डाइजीन...",
               "e.g. 2 Dolo 650, 1 ORS, Vicks, Digene..."
@@ -272,10 +272,10 @@ function SearchInner() {
           <button
             type="submit"
             disabled={loading}
-            className="h-13 inline-flex items-center justify-center gap-2 px-5 rounded-2xl bg-gradient-to-r from-teal-500 to-rose-500 text-white font-bold text-[15px] shadow-card hover:shadow-lift disabled:opacity-70 cursor-pointer transition"
+            className="h-13 inline-flex items-center justify-center gap-2 px-5 rounded-2xl bg-[var(--emerald)] hover:bg-[var(--emerald-dark)] text-white font-bold text-[15px] shadow-card hover:shadow-lift disabled:opacity-70 cursor-pointer transition"
           >
             <Search className="w-5 h-5" />
-            {loading ? t("खोज रहे हैं…", "Searching…") : t("दुकानें खोजें", "Find shops")}
+            {loading ? t("खोज रहे हैं…", "Searching…") : t("पास के स्टोर खोजें", "Find nearby stores")}
           </button>
           <button
             type="button"
@@ -306,13 +306,15 @@ function SearchInner() {
           >
             <Navigation className="w-3.5 h-3.5" /> {coords ? t("मेरी लोकेशन ✓", "My location ✓") : t("मेरी लोकेशन", "My location")}
           </button>
-          <input
-            value={areaQuery}
-            onChange={(e) => setAreaQuery(e.target.value)}
-            placeholder={t("पिनकोड या शहर लिखें", "Enter pincode or city")}
-            aria-label={t("पिनकोड या इलाका", "Pincode or area")}
-            className="mt-2 w-36 rounded-full border border-line bg-slate-50 px-3 py-1.5 text-[12px] outline-none focus:border-teal-300"
-          />
+          {!coords && (
+            <input
+              value={areaQuery}
+              onChange={(e) => setAreaQuery(e.target.value)}
+              placeholder={t("या शहर / इलाका लिखें", "or type city / area")}
+              aria-label={t("शहर या इलाका", "City or area")}
+              className="mt-2 w-40 rounded-full border border-line bg-slate-50 px-3 py-1.5 text-[12px] outline-none focus:border-teal-300"
+            />
+          )}
           {locStatus && <p className="w-full text-[12px] text-trust">{locStatus}</p>}
         </div>
       </form>
@@ -483,7 +485,7 @@ function SearchInner() {
             <EmptyState
               emoji="🤔"
               title={t("आस-पास अभी ये सामान नहीं मिले", "Couldn't find these nearby yet")}
-              body={t("नाम थोड़ा बदलकर या दूसरा पिनकोड डालकर देखें।", "Try a different name or pincode.")}
+              body={t("नाम थोड़ा बदलकर या दूसरा इलाका चुनकर देखें।", "Try a different name or area.")}
             />
           )}
 

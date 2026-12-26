@@ -5,14 +5,14 @@ import { PlatformFeaturesShowcase } from "@/components/features/PlatformFeatures
 import { buildBreadcrumbSchema, SITE_URL } from "@/lib/seo/schema";
 
 export const metadata: Metadata = {
-  title: "MediList Features — Pharmacy Websites, UP FSDA Compliance, QR & Stock Sync",
+  title: "What MediList Offers & How to Register | MediList",
   description:
-    "Explore all MediList.in features for medical stores, hospitals, clinics, doctors, and wholesalers: 10 designs, custom domains, UP FSDA compliance, counter QR posters, Marg CSV stock import, and GST billing.",
+    "What medical stores, hospitals, clinics and wholesalers get on MediList: a public page with 10 designs, listing in search, counter QR poster and business panels. Registration in 6 steps.",
   alternates: { canonical: "/features" },
   openGraph: {
-    title: "MediList Features — Pharmacy & Healthcare Platform",
+    title: "MediList — what you get and how to register",
     description:
-      "Everything your medical store, hospital, or clinic can do on MediList.in with zero commission.",
+      "Public page, listing, QR poster and business panels for medical stores, hospitals and wholesalers.",
     url: `${SITE_URL}/features`,
     type: "website",
     siteName: "MediList (मेडिलिस्ट)",
@@ -40,12 +40,7 @@ export default function FeaturesPage() {
         <span>होम पर वापस जाएँ / Back to Home</span>
       </Link>
 
-      <PlatformFeaturesShowcase
-        headingHi="MediList.in के सभी फीचर्स — मेडिकल स्टोर, अस्पताल, क्लिनिक और होलसेलर के लिए"
-        headingEn="All MediList.in Features for Medical Stores, Hospitals, Clinics & Wholesalers"
-        showSteps
-        isFullPage
-      />
+      <PlatformFeaturesShowcase />
     </div>
   );
 }

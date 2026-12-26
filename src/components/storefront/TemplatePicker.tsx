@@ -1,8 +1,8 @@
 /**
- * Picker for the 5 public page templates, with a small live-looking preview of each layout.
+ * Picker for the 10 public page templates, with a small live-looking preview of each layout.
  * No hooks: the parent keeps the chosen value and saves it.
  */
-import { Check } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 import { getTemplatesForCategory, type ShopThemeDef, type ShopUiTheme } from "@/lib/shop-themes";
 import { cx } from "./Storefront";
 
@@ -254,8 +254,11 @@ export function TemplatePicker({
   const templates = getTemplatesForCategory(category);
   return (
     <div className="space-y-3">
-      <div className="text-[11px] font-bold text-slate-600">
-        सभी {templates.length} पब्लिक पेज टेम्पलेट (चुनने के लिए क्लिक करें)
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-600">
+        <span>सभी {templates.length} पब्लिक पेज टेम्पलेट (चुनने के लिए क्लिक करें)</span>
+        <a href="/templates" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#0A5A72] hover:underline">
+          पूरे नमूना पेज देखें <ExternalLink className="w-3 h-3" aria-hidden />
+        </a>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {templates.map((th, idx) => {
