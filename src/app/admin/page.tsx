@@ -20,6 +20,7 @@ import {
 import { useI18n } from "@/lib/i18n";
 import { UP_DISTRICTS } from "@/data/up-districts";
 import { CATEGORY_LIST, getCategoryConfig } from "@/config/categories";
+import { DirectoryImportPanel } from "@/components/admin/DirectoryImportPanel";
 
 interface OverviewData {
   role: string;
@@ -701,6 +702,8 @@ export default function AdminPage() {
               {t("दुकान बनाएँ और स्वागत संदेश भेजें", "Create Shop & Send Welcome")}
             </button>
           </form>
+
+          <DirectoryImportPanel onImported={loadAll} t={t} />
         </div>
       )}
 
