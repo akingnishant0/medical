@@ -609,3 +609,8 @@ export function getStockUpdateStatus(state: DatabaseState, shopId: string, nowIs
     recent: logs.slice(0, 10),
   };
 }
+
+/** How surely a header names a field (≥60: a known name for it; 1–59: partial; 0: no). */
+export function headerMatchScore(field: keyof ImportColumnMapping, header: string): number {
+  return headerScore(field, header);
+}

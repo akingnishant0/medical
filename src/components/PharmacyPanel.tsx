@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Download, Plus, RotateCcw, Receipt, ShieldAlert, Trash2 } from "lucide-react";
-import { StockImportPanel, type StockUpdateStatus } from "@/components/pharmacy/StockImportPanel";
+import { StockImportPanel, type ImportProfileSummary, type StockUpdateStatus } from "@/components/pharmacy/StockImportPanel";
 
 interface CatalogOpt {
   id: string;
@@ -27,6 +27,7 @@ interface PharmacyData {
   h1Register: Array<{ id: string; medicineName: string; patientName: string; doctorName: string; doctorRegNo: string; quantity: number; dispensedOn: string }>;
   prescriptions: Array<{ id: string; patientName: string; pharmacyConfirmedAt: string | null; createdAt: string }>;
   stockUpdate?: StockUpdateStatus | null;
+  importProfile?: ImportProfileSummary | null;
 }
 
 export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
@@ -409,6 +410,7 @@ export function PharmacyPanel({ catalog }: { catalog: CatalogOpt[] }) {
         <StockImportPanel
           catalog={catalog}
           stockUpdate={data?.stockUpdate || undefined}
+          importProfile={data?.importProfile || null}
           onDone={async (m) => {
             setErr("");
             setMsg(m);

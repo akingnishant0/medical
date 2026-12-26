@@ -17,7 +17,9 @@ import {
   parseImportNumber,
   previewStockImport,
 } from "../src/lib/pharmacy/import";
-import { readXlsxRows, SpreadsheetError } from "../src/lib/pharmacy/spreadsheet";
+import { readXlsxRows, SpreadsheetError, writeCsv } from "../src/lib/pharmacy/spreadsheet";
+import { detectExpiryFormat, formatExpiry } from "../src/lib/pharmacy/import-profile";
+import { GET as stockExportGet } from "../src/app/api/shop/pharmacy/stock-export/route";
 
 const SHOP = "shop_medcare";
 const cookie = `dy_shop_session=${createSessionToken({ userId: SHOP, email: "s@x.in", name: "Shop", role: "shopkeeper", shopId: SHOP })}`;
@@ -230,7 +232,7 @@ describe("Pharmacy API (works on both backends; here the file store)", () => {
     ];
 
     const com = await pharmacyPost(
-      req("/api/shop/pharmacy", { action: "import_commit", fileBase64, fileName: "stock.xlsx", source: "marg", mapping: p.mapping })
+      req("/api/shop/pharmacy", { action: "import_commit", fileBase64, fileName: "stock.xlsx", source: "marg", mapping: p.mapping, confirmColumns: true })
     );
     assert.equal(com.status, 200);
     const c = (await com.json()) as { updatedCount: number; submittedCatalogCount: number };
@@ -256,7 +258,7 @@ describe("Pharmacy API (works on both backends; here the file store)", () => {
     const csv = ["Code,Desc,Closing,Value", `X1,${plainName},12,400`].join("\n");
     const fileBase64 = Buffer.from(csv).toString("base64");
     const res = await pharmacyPost(
-      req("/api/shop/pharmacy", { action: "import_commit", fileBase64, fileName: "s.csv", source: "csv", mapping: { itemName: "Desc", quantity: "Closing" } })
+      req("/api/shop/pharmacy", { action: "import_commit", fileBase64, fileName: "s.csv", source: "csv", mapping: { itemName: "Desc", quantity: "Closing" }, confirmColumns: true })
     );
     assert.equal(res.status, 200);
     assert.equal(getStore().shopStock.find((s) => s.shopId === SHOP && s.catalogItemId === plainId)?.quantity, 12);
@@ -437,3 +439,123 @@ describe("Stock import helpers", () => {
     if (r.ok) assert.equal(r.bill.lines[0].batchNo, "EARLY");
   });
 });
+
+describe("Each shop's own file layout: confirm once, remember, export the same way", () => {
+  let itemId = "";
+  let itemName = "";
+  beforeEach(() => {
+    const state = createSeedState();
+    itemId = state.catalogItems[0].id;
+    itemName = state.catalogItems[0].nameEn;
+    resetStoreForTests(state);
+  });
+
+  const margFile = (order: "a" | "b" = "a") => {
+    const rows =
+      order === "a"
+        ? [
+            ["Product Name", "Pack", "Batch No.", "Exp.", "Cl. Stock", "M.R.P.", "Pur. Rate"],
+            [itemName, "15s", "D1", "06/28", 20, 33, 24.5],
+          ]
+        : [
+            ["M.R.P.", "pur. rate", "Product Name", "Cl. Stock", "Exp.", "Batch No.", "Pack"],
+            [40, 30, itemName, 9, "07/29", "E1", "15s"],
+          ];
+    return makeXlsx(rows).toString("base64");
+  };
+
+  it("first file: detected columns must be confirmed once; then the next file with the same columns asks nothing", async () => {
+    const fileBase64 = margFile("a");
+    const p1 = (await (await pharmacyPost(req("/api/shop/pharmacy", { action: "import_preview", fileBase64, source: "marg" }))).json()) as {
+      mappingSource: string;
+      needsConfirm: boolean;
+      samples: Record<string, string[]>;
+      mapping: Record<string, string>;
+    };
+    assert.equal(p1.mappingSource, "auto");
+    assert.equal(p1.needsConfirm, true);
+    assert.deepEqual(p1.samples["M.R.P."], ["33"]);
+
+    const refused = await pharmacyPost(req("/api/shop/pharmacy", { action: "import_commit", fileBase64, source: "marg" }));
+    assert.equal(refused.status, 409);
+    assert.equal(getStore().stockImportLogs?.length || 0, 0, "nothing saved without confirmation");
+
+    const okRes = await pharmacyPost(
+      req("/api/shop/pharmacy", { action: "import_commit", fileBase64, source: "marg", mapping: p1.mapping, confirmColumns: true })
+    );
+    assert.equal(okRes.status, 200);
+    const prof = getStore().stockImportProfiles?.find((x) => x.shopId === SHOP);
+    assert.equal(prof?.mapping.mrp, "M.R.P.");
+    assert.equal(prof?.expiryFormat, "MM/YY");
+
+    // Same columns in another order and case: read with the saved layout, no question
+    const file2 = margFile("b");
+    const p2 = (await (await pharmacyPost(req("/api/shop/pharmacy", { action: "import_preview", fileBase64: file2 }))).json()) as {
+      mappingSource: string;
+      needsConfirm: boolean;
+      mapping: Record<string, string>;
+    };
+    assert.equal(p2.mappingSource, "saved");
+    assert.equal(p2.needsConfirm, false);
+    assert.equal(p2.mapping.rate, "pur. rate");
+    const c2 = await pharmacyPost(req("/api/shop/pharmacy", { action: "import_commit", fileBase64: file2 }));
+    assert.equal(c2.status, 200);
+    assert.equal(getStore().shopStock.find((x) => x.shopId === SHOP && x.catalogItemId === itemId)?.quantity, 9);
+  });
+
+  it("a different layout asks again, and forgetting the layout asks again", async () => {
+    await pharmacyPost(req("/api/shop/pharmacy", { action: "import_commit", fileBase64: margFile("a"), confirmColumns: true }));
+    const other = Buffer.from(`Item,Qty,Price\n${itemName},3,30\n`).toString("base64");
+    const p = (await (await pharmacyPost(req("/api/shop/pharmacy", { action: "import_preview", fileBase64: other }))).json()) as {
+      needsConfirm: boolean;
+    };
+    assert.equal(p.needsConfirm, true);
+
+    const reset = await pharmacyPost(req("/api/shop/pharmacy", { action: "reset_import_profile" }));
+    assert.equal(reset.status, 200);
+    const p2 = (await (await pharmacyPost(req("/api/shop/pharmacy", { action: "import_preview", fileBase64: margFile("a") }))).json()) as {
+      mappingSource: string;
+    };
+    assert.equal(p2.mappingSource, "auto");
+  });
+
+  it("warns when MRP looks like the wrong column (below purchase rate)", async () => {
+    const swapped = makeXlsx([
+      ["Item Name", "Qty", "MRP", "Rate"],
+      [itemName, 5, 20, 33],
+      ["Other medicine", 2, 10, 15],
+    ]).toString("base64");
+    const p = (await (await pharmacyPost(req("/api/shop/pharmacy", { action: "import_preview", fileBase64: swapped }))).json()) as {
+      mrpWarning: string | null;
+    };
+    assert.match(p.mrpWarning || "", /MRP/);
+  });
+
+  it("stock export comes out in the shop's own columns, order and expiry style", async () => {
+    await pharmacyPost(req("/api/shop/pharmacy", { action: "import_commit", fileBase64: margFile("a"), confirmColumns: true }));
+    const res = await stockExportGet(req("/api/shop/pharmacy/stock-export?format=xlsx"));
+    assert.equal(res.status, 200);
+    const rows = readXlsxRows(Buffer.from(await res.arrayBuffer()));
+    assert.deepEqual(rows[0], ["Product Name", "Pack", "Batch No.", "Exp.", "Cl. Stock", "M.R.P.", "Pur. Rate"]);
+    const line = rows.find((r) => r[2] === "D1")!;
+    assert.equal(line[3], "06/28");
+    assert.equal(line[4], "20");
+    assert.equal(line[5], "33");
+    assert.equal(line[1], "", "columns the app has no value for stay empty");
+
+    const csv = await stockExportGet(req("/api/shop/pharmacy/stock-export?format=csv"));
+    const text = await csv.text();
+    assert.match(text, /Product Name,Pack,Batch No\.,Exp\.,Cl\. Stock,M\.R\.P\.,Pur\. Rate/);
+  });
+
+  it("expiry style is detected and written back; CSV never starts a cell with a formula", () => {
+    assert.equal(detectExpiryFormat(["06/28", "12/29", "1/30"]), "MM/YY");
+    assert.equal(detectExpiryFormat(["Jun-2028", "Dec-2029"]), "MMM-YYYY");
+    assert.equal(detectExpiryFormat(["31/12/2027"]), "DD/MM/YYYY");
+    assert.equal(formatExpiry("2028-06-30", "MM/YY"), "06/28");
+    assert.equal(formatExpiry("2028-06-30", "MMM-YY"), "Jun-28");
+    assert.equal(formatExpiry("2028-06-30", "DD/MM/YYYY"), "30/06/2028");
+    assert.equal(writeCsv([["=HYPERLINK(1)", "-5"]]), "\uFEFF'=HYPERLINK(1),-5\r\n");
+  });
+});
+

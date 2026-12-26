@@ -276,6 +276,24 @@ export interface StockImportLog {
   createdAt: string;
 }
 
+/**
+ * A shop's own stock-file layout, saved after the shop confirms the columns once:
+ * the next upload uses it without asking, and stock export comes out in the same layout.
+ */
+export interface StockImportProfile {
+  id: string;
+  shopId: string;
+  /** The file's column headers, in the shop's own order and spelling. */
+  headers: string[];
+  /** Which of those headers holds the medicine name, quantity, MRP, batch, expiry... */
+  mapping: Record<string, string | undefined>;
+  /** How the shop writes expiry, e.g. "MM/YY", "MM/YYYY", "DD/MM/YYYY", "MMM-YY", "YYYY-MM-DD". */
+  expiryFormat: string | null;
+  source: StockImportSource;
+  confirmedAt: string;
+  updatedAt: string;
+}
+
 export interface PurchaseInvoiceLine {
   catalogItemId: string;
   itemName: string;
@@ -703,6 +721,7 @@ export interface DatabaseState {
   prescriptionAccessLogs?: PrescriptionAccessLog[];
   scheduleH1Register?: ScheduleH1Entry[];
   stockImportLogs?: StockImportLog[];
+  stockImportProfiles?: StockImportProfile[];
   shopInquiries?: ShopInquiry[];
   inquiryActivities?: InquiryActivityRecord[];
   shopBookings?: ShopBooking[];

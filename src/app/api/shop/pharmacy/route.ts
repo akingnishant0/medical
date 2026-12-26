@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { withPharmacyState } from "@/lib/repo/pharmacy";
+import { deleteImportProfileRepo, importProfileTableExistsRepo, withPharmacyState } from "@/lib/repo/pharmacy";
 import { sanitizeText } from "@/lib/security";
 import { getAuthenticatedShopSession } from "@/lib/session";
 import { validateGstin } from "@/lib/compliance";
@@ -12,7 +12,6 @@ import {
   returnOrCancelBill,
 } from "@/lib/pharmacy/billing";
 import {
-  autoGuessImportMapping,
   commitStockImport,
   getStockUpdateStatus,
   normalizeExpiryDate,
@@ -23,6 +22,14 @@ import {
   type ImportColumnMapping,
 } from "@/lib/pharmacy/import";
 import { MAX_IMPORT_FILE_BYTES, SpreadsheetError } from "@/lib/pharmacy/spreadsheet";
+import {
+  columnSamples,
+  detectExpiryFormat,
+  getShopImportProfile,
+  mrpWarning,
+  resolveImportMapping,
+  saveImportProfile,
+} from "@/lib/pharmacy/import-profile";
 
 export async function GET(req: NextRequest) {
   let auth;
@@ -94,6 +101,10 @@ function buildPharmacyPayload(state: DatabaseState, shop: Shop) {
     h1Register,
     prescriptions,
     stockUpdate: getStockUpdateStatus(state, shop.id),
+    importProfile: (() => {
+      const p = getShopImportProfile(state, shop.id);
+      return p ? { headers: p.headers, mapping: p.mapping, expiryFormat: p.expiryFormat, source: p.source, confirmedAt: p.confirmedAt } : null;
+    })(),
   };
 }
 
@@ -118,6 +129,15 @@ export async function POST(req: NextRequest) {
   if (auth.shop.status === "deleted") return NextResponse.json({ error: "Shop not found" }, { status: 404 });
   const origin = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
 
+  if (body.action === "reset_import_profile") {
+    try {
+      await deleteImportProfileRepo(auth.shop.id);
+      return NextResponse.json({ ok: true });
+    } catch (e) {
+      return pharmacyDbError(e);
+    }
+  }
+
   try {
     // Each action runs on this shop's pharmacy data; changes are saved only when the action
     // succeeded (ok: true), in one transaction on Supabase.
@@ -126,7 +146,12 @@ export async function POST(req: NextRequest) {
       (state, shop) => handlePharmacyAction(state, shop, body, origin),
       { save: (r) => r.save }
     );
-    return NextResponse.json(out.after ? out.after() : out.body, { status: out.status });
+    const resBody = out.after ? out.after() : out.body;
+    if (body.action === "import_commit" && out.status === 200) {
+      // Before stock_import_profile's SQL is run the stock still saves, only the layout is not remembered.
+      resBody.profileSaved = await importProfileTableExistsRepo().catch(() => false);
+    }
+    return NextResponse.json(resBody, { status: out.status });
   } catch (e) {
     return pharmacyDbError(e);
   }
@@ -249,12 +274,18 @@ function handlePharmacyAction(
     if (headers.length === 0 || rows.length === 0) {
       return fail({ error: "फ़ाइल खाली है या कॉलम नहीं मिले।" }, 400);
     }
-    const mapping = cleanMapping(body.mapping, headers) || autoGuessImportMapping(headers);
+    const resolved = resolveImportMapping({
+      headers,
+      profile: getShopImportProfile(state, shop.id),
+      chosen: cleanMapping(body.mapping, headers),
+    });
+    const mapping = resolved.mapping;
     if (!mapping.itemName || !mapping.quantity) {
       return fail({ error: "दवा के नाम और मात्रा वाला कॉलम चुनें।", headers, mapping }, 400);
     }
     const preview = previewStockImport(state, rows, mapping);
     const source = parseImportSource(body.source);
+    const priceWarning = mrpWarning(rows, mapping);
 
     if (action === "import_preview") {
       return {
@@ -263,6 +294,12 @@ function handlePharmacyAction(
         body: {
           headers,
           mapping,
+          mappingSource: resolved.mappingSource,
+          confidence: resolved.confidence,
+          needsConfirm: resolved.needsConfirm,
+          uncertainFields: resolved.uncertainFields,
+          samples: columnSamples(rows, headers),
+          mrpWarning: priceWarning,
           fileName,
           totalRows: rows.length,
           issueCount: preview.issueCount,
@@ -270,6 +307,19 @@ function handlePharmacyAction(
           unmatched: preview.unmatched,
         },
       };
+    }
+
+    // A new layout is saved only after the shop has looked at the columns (above all MRP) once.
+    if (resolved.needsConfirm && body.confirmColumns !== true) {
+      return fail(
+        {
+          error: "पहले कॉलम जाँचकर पुष्टि करें (ख़ासकर MRP वाला कॉलम), फिर सेव करें।",
+          code: "CONFIRM_COLUMNS",
+          headers,
+          mapping,
+        },
+        409
+      );
     }
 
     // Commit re-reads the same file on the server, so only what the preview showed is saved.
@@ -283,7 +333,12 @@ function handlePharmacyAction(
       rowsTotal: preview.matched.length + preview.unmatched.length,
       issueCount: preview.issueCount,
     });
-    return ok({ ok: true, ...res });
+    // Remember this shop's layout: next upload asks nothing, export uses the same columns.
+    const expiryFormat = mapping.expiryDate
+      ? detectExpiryFormat(rows.map((r) => r[mapping.expiryDate!] || "").filter(Boolean))
+      : null;
+    const profile = saveImportProfile(state, { shopId: shop.id, headers, mapping, expiryFormat, source });
+    return ok({ ok: true, ...res, profileHeaders: profile.headers });
   }
 
   if (action === "manual_stock") {

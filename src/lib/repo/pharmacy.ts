@@ -17,6 +17,7 @@ import type {
   ShopStock,
   StockBatch,
   StockImportLog,
+  StockImportProfile,
   StockMovement,
 } from "@/lib/types";
 
@@ -49,7 +50,8 @@ type Tracked =
   | "catalogSubmissions"
   | "prescriptionUploads"
   | "prescriptionAccessLogs"
-  | "stockImportLogs";
+  | "stockImportLogs"
+  | "stockImportProfiles";
 
 const TRACKED: Tracked[] = [
   "stockBatches",
@@ -63,6 +65,7 @@ const TRACKED: Tracked[] = [
   "prescriptionUploads",
   "prescriptionAccessLogs",
   "stockImportLogs",
+  "stockImportProfiles",
 ];
 
 const iso = (v: Date | string | null | undefined): string | null =>
@@ -102,6 +105,14 @@ async function loadShopSlice(client: PoolClient, shop: Shop): Promise<DatabaseSt
     q(`SELECT id, name_hi, name_en, mrp, barcode, status, created_at FROM public.catalog_submission
        WHERE shop_id = $1 AND status = 'pending' ORDER BY created_at DESC LIMIT 5000`),
   ] as const);
+
+  // stock_import_profile comes from a later SQL file; until it is run, the shop simply has no saved layout.
+  const hasProfileTable = (
+    await client.query<{ ok: boolean }>(`SELECT to_regclass('public.stock_import_profile') IS NOT NULL AS ok`)
+  ).rows[0]?.ok;
+  const profRows = hasProfileTable
+    ? (await client.query<Record<string, unknown>>(`SELECT * FROM public.stock_import_profile WHERE shop_id = $1`, [shop.id])).rows
+    : [];
 
   const g = gstRows[0] || {};
   const shopWithGst: Shop = {
@@ -239,6 +250,18 @@ async function loadShopSlice(client: PoolClient, shop: Shop): Promise<DatabaseSt
         expiresAt: iso(r.expires_at as Date)!,
         deletedAt: iso(r.deleted_at as Date | null),
         createdAt: iso(r.created_at as Date)!,
+      })
+    ),
+    stockImportProfiles: profRows.map(
+      (r): StockImportProfile => ({
+        id: String(r.id),
+        shopId: shop.id,
+        headers: (r.headers as string[]) || [],
+        mapping: (r.mapping as Record<string, string>) || {},
+        expiryFormat: (r.expiry_format as string | null) ?? null,
+        source: (r.source as StockImportProfile["source"]) || "excel",
+        confirmedAt: iso(r.confirmed_at as Date)!,
+        updatedAt: iso(r.updated_at as Date)!,
       })
     ),
     stockImportLogs: impRows.map(
@@ -542,6 +565,23 @@ async function persist(client: PoolClient, shopId: string, state: DatabaseState,
     }))
   );
 
+  const profiles = [...changes.stockImportProfiles.added, ...changes.stockImportProfiles.changed] as unknown as StockImportProfile[];
+  if (profiles.length > 0) {
+    const ok = (await client.query<{ ok: boolean }>(`SELECT to_regclass('public.stock_import_profile') IS NOT NULL AS ok`)).rows[0]
+      ?.ok;
+    if (ok) {
+      for (const p of profiles) {
+        await client.query(
+          `INSERT INTO public.stock_import_profile (id, shop_id, headers, mapping, expiry_format, source, confirmed_at, updated_at)
+           VALUES ($1,$2,$3::jsonb,$4::jsonb,$5,$6,$7,$8)
+           ON CONFLICT (shop_id) DO UPDATE SET headers = EXCLUDED.headers, mapping = EXCLUDED.mapping,
+             expiry_format = EXCLUDED.expiry_format, source = EXCLUDED.source,
+             confirmed_at = EXCLUDED.confirmed_at, updated_at = EXCLUDED.updated_at`,
+          [p.id, shopId, JSON.stringify(p.headers), JSON.stringify(p.mapping), p.expiryFormat, p.source, p.confirmedAt, p.updatedAt]
+        );
+      }
+    }
+  }
   for (const l of changes.stockImportLogs.added as unknown as StockImportLog[]) {
     await client.query(
       `INSERT INTO public.stock_import_log (id, shop_id, source, file_name, rows_total, rows_updated, rows_unmatched,
@@ -689,4 +729,25 @@ export async function getPharmacyGstSettingsRepo(shop: Shop): Promise<PharmacyGs
   );
   const r = rows[0];
   return { gstin: r?.gstin ?? null, state: r?.state || "Uttar Pradesh", invoicePrefix: r?.invoice_prefix || "DY" };
+}
+
+/** Whether the stock_import_profile table exists yet (its SQL file may not have been run). */
+export async function importProfileTableExistsRepo(): Promise<boolean> {
+  if (getDataBackend() !== "supabase") return true;
+  const { rows } = await getPool().query<{ ok: boolean }>(
+    `SELECT to_regclass('public.stock_import_profile') IS NOT NULL AS ok`
+  );
+  return Boolean(rows[0]?.ok);
+}
+
+/** Forget a shop's saved file layout, so the next upload asks to confirm the columns again. */
+export async function deleteImportProfileRepo(shopId: string): Promise<void> {
+  if (getDataBackend() !== "supabase") {
+    const state = getStore();
+    state.stockImportProfiles = (state.stockImportProfiles || []).filter((p) => p.shopId !== shopId);
+    saveStore(state);
+    return;
+  }
+  if (!(await importProfileTableExistsRepo())) return;
+  await getPool().query(`DELETE FROM public.stock_import_profile WHERE shop_id = $1`, [shopId]);
 }
