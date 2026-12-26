@@ -705,30 +705,32 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           </div>
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-5 pt-4 border-t border-white/10 text-[13px] text-slate-300 flex flex-wrap items-center justify-between gap-3">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-5 pt-4 border-t border-white/10 text-[13px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
             <span>© 2026 medilist.in • {t("पास के मेडिकल, डॉक्टर और अस्पताल एक जगह", "Nearby medical stores, doctors and hospitals in one place")}</span>
-            <div className="flex flex-wrap items-center gap-3">
-              <a
-                href="https://wa.me/918527534903?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%81%E0%A4%9D%E0%A5%87%20MediList%20%E0%A4%AA%E0%A4%B0%20%E0%A4%B8%E0%A4%B9%E0%A4%BE%E0%A4%AF%E0%A4%A4%E0%A4%BE%20%E0%A4%9A%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%8F%E0%A5%A4"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition"
-              >
-                <MessageCircle className="w-4 h-4" aria-hidden />
-                <span>{t("WhatsApp चैट (+91 85275 34903)", "WhatsApp Chat (+91 85275 34903)")}</span>
-              </a>
-              <a
-                href="https://www.openstreetmap.org/copyright"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-white underline"
-              >
-                मैप डेटा © OpenStreetMap contributors
-              </a>
-            </div>
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-white underline"
+            >
+              मैप डेटा © OpenStreetMap contributors
+            </a>
           </div>
         </footer>
       )}
+
+      {/* Permanent floating WhatsApp chat button (bottom-right side) */}
+      <a
+        href="https://wa.me/918527534903?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%81%E0%A4%9D%E0%A5%87%20MediList%20%E0%A4%AA%E0%A4%B0%20%E0%A4%B8%E0%A4%B9%E0%A4%BE%E0%A4%AF%E0%A4%A4%E0%A4%BE%20%E0%A4%9A%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%8F%E0%A5%A4"
+        target="_blank"
+        rel="noreferrer"
+        aria-label={t("WhatsApp चैट (+91 85275 34903)", "WhatsApp Chat (+91 85275 34903)")}
+        title={t("WhatsApp चैट (+91 85275 34903)", "WhatsApp Chat (+91 85275 34903)")}
+        className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-[#25D366] hover:bg-[#1EB954] text-white font-bold text-xs shadow-lg hover:shadow-xl transition-transform hover:scale-105"
+      >
+        <MessageCircle className="w-5 h-5 shrink-0" aria-hidden />
+        <span className="hidden sm:inline">{t("WhatsApp चैट", "WhatsApp Chat")}</span>
+      </a>
 
       <ConsentBanner />
 
