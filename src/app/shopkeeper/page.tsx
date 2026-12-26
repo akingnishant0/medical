@@ -74,6 +74,7 @@ interface ShopInfo {
   planStatus?: string;
   verificationRejectionReason?: string | null;
   paidUntil?: string | null;
+  freeTrialUntil?: string | null;
   openingHours?: string;
   homeDelivery?: boolean;
   profile?: Record<string, unknown>;
@@ -196,7 +197,7 @@ function ShopNextStepBanner({
   reason: string | null;
   onGo: (moduleId: ModuleId) => void;
 }) {
-  let text = "आपकी दुकान जाँच में है। जाँच के बाद ही पब्लिक पेज पर दिखेगी। लाइसेंस और दस्तावेज़ अपलोड करने से जाँच जल्दी होती है।";
+  let text = "आपकी दुकान जाँच में है। जाँच पास होते ही दुकान 1 महीने के फ़्री ट्रायल पर लाइव होगी, अभी कोई भुगतान नहीं। लाइसेंस और दस्तावेज़ अपलोड करने से जाँच जल्दी होती है।";
   let button: { label: string; module: ModuleId } | null = { label: "दस्तावेज़ अपलोड करें", module: "documents" };
   let cls = "bg-slate-50 border-slate-200 text-slate-800";
   if (planStatus === "rejected") {
@@ -205,7 +206,7 @@ function ShopNextStepBanner({
   } else if (planStatus === "verified_awaiting_payment" || planStatus === "expired") {
     text = planStatus === "expired"
       ? "आपका प्लान खत्म हो गया है। ₹99 भुगतान करके UTR भेजें, दुकान फिर से लाइव हो जाएगी।"
-      : "जाँच पूरी हो गई। ₹99 UPI से भुगतान करके UTR भेजें, उसके बाद दुकान लाइव होगी।";
+      : "जाँच पूरी हो गई। आपका फ़्री महीना पहले इस्तेमाल हो चुका है, इसलिए ₹99 UPI से भुगतान करके UTR भेजें, उसके बाद दुकान लाइव होगी।";
     button = { label: "भुगतान करें", module: "plan" };
     cls = "bg-amber-50 border-amber-200 text-amber-900";
   } else if (planStatus === "payment_submitted") {
@@ -222,6 +223,63 @@ function ShopNextStepBanner({
           className="min-h-[44px] px-4 rounded-xl bg-slate-900 text-white text-sm font-bold cursor-pointer"
         >
           {button.label}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** For a live shop: free-month or renewal reminder, shown only when it matters. */
+function LivePlanBanner({
+  paidUntil,
+  freeTrialUntil,
+  onGo,
+}: {
+  paidUntil?: string | null;
+  freeTrialUntil?: string | null;
+  onGo: (moduleId: ModuleId) => void;
+}) {
+  const [nowMs, setNowMs] = useState<number | null>(null);
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => setNowMs(Date.now()));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+  if (!paidUntil || nowMs === null) return null;
+  const day = String(paidUntil).slice(0, 10);
+  const endMs = new Date(`${day}T23:59:59Z`).getTime();
+  const daysLeft = Math.ceil((endMs - nowMs) / (24 * 60 * 60 * 1000));
+  const inTrial = Boolean(freeTrialUntil) && String(freeTrialUntil).slice(0, 10) === day;
+  const dateHi = new Date(`${day}T00:00:00Z`).toLocaleDateString("hi-IN", { day: "numeric", month: "long", timeZone: "UTC" });
+  let text: string | null = null;
+  let urgent = false;
+  if (daysLeft < 0) {
+    text = "आपका महीना खत्म हो गया है। ₹99 भुगतान करके UTR भेजें, वरना कुछ दिन में दुकान खोज से हट जाएगी।";
+    urgent = true;
+  } else if (inTrial) {
+    text =
+      daysLeft <= 7
+        ? `आपका फ़्री महीना ${dateHi} को खत्म होगा। दुकान लाइव रखने के लिए ₹99/माह भुगतान करें।`
+        : `आपका पहला महीना फ़्री है, ${dateHi} तक। उसके बाद ₹99/माह।`;
+    urgent = daysLeft <= 7;
+  } else if (daysLeft <= 3) {
+    text = `आपका प्लान ${dateHi} को खत्म होगा। अगले महीने के लिए ₹99 भुगतान करें।`;
+    urgent = true;
+  }
+  if (!text) return null;
+  return (
+    <div
+      className={`mb-4 rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm ${
+        urgent ? "bg-amber-50 border-amber-200 text-amber-900" : "bg-emerald-50 border-emerald-200 text-emerald-900"
+      }`}
+    >
+      <p className="font-medium">{text}</p>
+      {urgent && (
+        <button
+          type="button"
+          onClick={() => onGo("plan")}
+          className="min-h-[44px] px-4 rounded-xl bg-slate-900 text-white text-sm font-bold cursor-pointer"
+        >
+          भुगतान करें
         </button>
       )}
     </div>
@@ -874,12 +932,14 @@ export default function ShopkeeperAppPage() {
         </button>
       }
     >
-      {shop.planStatus !== "active" && (
+      {shop.planStatus !== "active" ? (
         <ShopNextStepBanner
           planStatus={shop.planStatus}
           reason={shop.verificationRejectionReason || null}
           onGo={(m) => handleSelectModule(m)}
         />
+      ) : (
+        <LivePlanBanner paidUntil={shop.paidUntil} freeTrialUntil={shop.freeTrialUntil} onGo={(m) => handleSelectModule(m)} />
       )}
       {(() => {
         const modGate = currentModuleDef

@@ -56,6 +56,7 @@ import {
   validateUtr,
   buildUpiPaymentLink,
   evaluateShopVisibility,
+  freeTrialEndDate,
   COMPLIANCE_RULES,
 } from "../src/lib/compliance";
 import { KNOWN_AREAS, resolveAreaOrPincode } from "../src/lib/geo";
@@ -529,16 +530,24 @@ describe("Medical Core Tests", () => {
     });
     assert.equal((await paymentPost(earlyPay)).status, 403);
 
-    // Admin approves verification -> verified_awaiting_payment
+    // Admin approves verification -> live on the free first month (no payment up front)
     const verifyReq = new NextRequest("http://localhost:3000/api/admin/queues", {
       method: "POST",
       headers: { "Content-Type": "application/json", cookie: `dy_admin_session=${adminToken}` },
       body: JSON.stringify({ action: "verify_shop", shopId: pendingShop.id, decision: "approve" }),
     });
     assert.equal((await adminQueuesPost(verifyReq)).status, 200);
-    assert.equal(pendingShop.planStatus, "verified_awaiting_payment");
+    const verifiedShop = getStore().shops.find((s) => s.id === pendingShop.id)!;
+    assert.equal(verifiedShop.planStatus, "active");
+    assert.equal(verifiedShop.status, "active");
+    assert.equal(verifiedShop.paidUntil, freeTrialEndDate());
+    assert.equal(
+      (verifiedShop.onboardingChecklist as unknown as { freeTrialUntil?: string }).freeTrialUntil,
+      verifiedShop.paidUntil
+    );
+    assert.equal(evaluateShopVisibility(verifiedShop).publiclyVisible, true);
 
-    // Submit valid 12-digit UTR -> payment_submitted
+    // Paying during the free month keeps the shop live
     const payReq = new NextRequest("http://localhost:3000/api/shop/payment", {
       method: "POST",
       headers: { "Content-Type": "application/json", cookie: `dy_shop_session=${shopToken}` },
@@ -546,7 +555,18 @@ describe("Medical Core Tests", () => {
     });
     const payRes = await paymentPost(payReq);
     assert.equal(payRes.status, 200);
-    const payJson = (await payRes.json()) as { submission: { id: string } };
+    const payJson = (await payRes.json()) as { submission: { id: string }; planStatus: string };
+    assert.equal(payJson.planStatus, "active");
+    assert.equal(getStore().shops.find((s) => s.id === pendingShop.id)!.planStatus, "active");
+
+    // A second approval never gives a second free month
+    verifiedShop.paidUntil = "2020-01-01";
+    assert.equal((await adminQueuesPost(new NextRequest("http://localhost:3000/api/admin/queues", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: `dy_admin_session=${adminToken}` },
+      body: JSON.stringify({ action: "verify_shop", shopId: pendingShop.id, decision: "approve" }),
+    }))).status, 200);
+    assert.equal(getStore().shops.find((s) => s.id === pendingShop.id)!.planStatus, "verified_awaiting_payment");
 
     // Duplicate UTR MUST be rejected (409)
     pendingShop.planStatus = "verified_awaiting_payment";

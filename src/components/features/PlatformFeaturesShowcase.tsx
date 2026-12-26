@@ -20,6 +20,7 @@ import {
 import { useI18n } from "@/lib/i18n";
 import { KEEP_READY, PLATFORM_FEATURES, REGISTRATION_STEPS, type PlatformFeatureItem } from "@/data/platform-features";
 import { TemplateStrip } from "@/components/templates/TemplateGallery";
+import { pricingLine } from "@/lib/compliance";
 
 const FEATURE_ICONS: Record<PlatformFeatureItem["id"], typeof Globe> = {
   page: Globe,
@@ -49,6 +50,9 @@ export function PlatformFeaturesShowcase() {
               "मेडिकल स्टोर, अस्पताल, क्लिनिक, लैब, एम्बुलेंस और दवा होलसेलर के लिए।",
               "For medical stores, hospitals, clinics, labs, ambulances and medicine wholesalers."
             )}
+          </p>
+          <p className="inline-flex items-center px-3 py-1.5 rounded-xl bg-emerald-400/20 border border-emerald-300/40 text-sm font-bold text-emerald-50">
+            {t(`${pricingLine("hi")}। मरीज़ों से कोई पैसा नहीं।`, `${pricingLine("en")}. Patients never pay.`)}
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
             <Link href="/vendor" className="min-h-[48px] px-5 rounded-xl bg-white text-[#0F1F3D] font-bold inline-flex items-center gap-2">

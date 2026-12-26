@@ -1,0 +1,264 @@
+/**
+ * A small, website-like preview of one page design: top bar, banner in the
+ * design's own colours and a few content blocks. Drawn with plain boxes
+ * (no images), so it stays light on phones. No hooks: safe anywhere.
+ */
+import type { CSSProperties, ReactNode } from "react";
+import type { ShopThemeDef } from "@/lib/shop-themes";
+
+const NAME = "नमूना मेडिकल";
+
+function Line({ w, c, h = 4, r = 99, style }: { w: string; c: string; h?: number; r?: number; style?: CSSProperties }) {
+  return <span style={{ display: "block", width: w, height: h, borderRadius: r, background: c, ...style }} />;
+}
+
+function Tiles({ border, fill, accent, radius = 6 }: { border: string; fill: string; accent: string; radius?: number }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 5 }}>
+      {[0, 1, 2].map((i) => (
+        <div key={i} style={{ background: fill, border: `1px solid ${border}`, borderRadius: radius, padding: 5, display: "flex", gap: 4, alignItems: "center" }}>
+          <span style={{ width: 8, height: 8, borderRadius: 99, background: i === 0 ? accent : border, flexShrink: 0 }} />
+          <Line w="70%" c={border} h={3} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Frame({
+  bg,
+  bar,
+  children,
+}: {
+  bg: string;
+  bar: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div style={{ background: bg, height: "100%", display: "flex", flexDirection: "column" }} aria-hidden>
+      {bar}
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6, padding: 7, minHeight: 0 }}>{children}</div>
+    </div>
+  );
+}
+
+function TopBar({ bg, text, logo, cta, border, serif }: { bg: string; text: string; logo: string; cta: string; border: string; serif?: boolean }) {
+  return (
+    <div style={{ background: bg, borderBottom: `1px solid ${border}`, padding: "5px 7px", display: "flex", alignItems: "center", gap: 5 }}>
+      <span style={{ width: 11, height: 11, borderRadius: 4, background: logo, flexShrink: 0 }} />
+      <span style={{ fontSize: 7, fontWeight: 800, color: text, whiteSpace: "nowrap", fontFamily: serif ? "Georgia, serif" : undefined }}>{NAME}</span>
+      <span style={{ flex: 1 }} />
+      <Line w="14px" c={border} h={3} />
+      <Line w="14px" c={border} h={3} />
+      <span style={{ width: 22, height: 7, borderRadius: 99, background: cta }} />
+    </div>
+  );
+}
+
+export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
+  const [primary, accent, soft] = theme.swatches;
+
+  switch (theme.hero) {
+    case "clinic":
+      return (
+        <Frame bg="#F8FAFC" bar={<TopBar bg="#fff" text="#0F172A" logo={primary} cta={primary} border="#E2E8F0" />}>
+          <div style={{ background: primary, borderRadius: 4, padding: "8px 8px 16px", color: "#fff" }}>
+            <div style={{ fontSize: 8, fontWeight: 800 }}>{NAME}</div>
+            <Line w="45%" c="rgba(255,255,255,.5)" h={3} style={{ marginTop: 4 }} />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 4, marginTop: -14, padding: "0 6px" }}>
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} style={{ height: 16, borderRadius: 3, background: i === 0 ? accent : "#fff", border: "1px solid #E0F2FE", boxShadow: "0 1px 2px rgba(0,0,0,.06)" }} />
+            ))}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 5, flex: 1 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              {[0, 1].map((i) => (
+                <div key={i} style={{ background: "#fff", border: "1px solid #E0F2FE", borderRadius: 3, padding: 4 }}>
+                  <Line w="80%" c="#CBD5E1" h={3} />
+                </div>
+              ))}
+            </div>
+            <div style={{ background: soft, borderRadius: 3, border: "1px solid #E0F2FE" }} />
+          </div>
+        </Frame>
+      );
+    case "trust":
+      return (
+        <Frame bg={soft} bar={<TopBar bg={primary} text="#fff" logo={accent} cta={accent} border="rgba(255,255,255,.15)" serif />}>
+          <div style={{ background: primary, borderRadius: 4, padding: 9, color: "#fff", textAlign: "center", position: "relative", overflow: "hidden" }}>
+            <span style={{ position: "absolute", right: -10, top: -10, width: 34, height: 34, borderRadius: 99, background: `${accent}44` }} />
+            <div style={{ fontSize: 9, fontFamily: "Georgia, serif", fontWeight: 700 }}>{NAME}</div>
+            <Line w="30px" c={accent} h={1.5} style={{ margin: "4px auto" }} />
+            <span style={{ display: "inline-block", width: 32, height: 8, borderRadius: 2, background: accent }} />
+          </div>
+          <Tiles border="#E7E1D3" fill="#fff" accent={accent} radius={2} />
+          <div style={{ background: "#fff", border: "1px solid #E7E1D3", borderRadius: 2, flex: 1, padding: 5 }}>
+            <Line w="40%" c={primary} h={3} />
+            <Line w="60%" c={accent} h={1} style={{ marginTop: 4 }} />
+          </div>
+        </Frame>
+      );
+    case "minimal":
+      return (
+        <Frame bg="#fff" bar={<TopBar bg="#fff" text={primary} logo={primary} cta={primary} border="#F1F5F9" />}>
+          <div style={{ textAlign: "center", padding: "6px 0 2px" }}>
+            <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 99, background: primary }} />
+            <div style={{ fontSize: 10, fontWeight: 900, color: primary, marginTop: 3 }}>{NAME}</div>
+            <div style={{ display: "flex", gap: 4, justifyContent: "center", marginTop: 4 }}>
+              <span style={{ width: 26, height: 8, borderRadius: 99, background: primary }} />
+              <span style={{ width: 26, height: 8, borderRadius: 99, border: "1px solid #CBD5E1" }} />
+            </div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 5, padding: "0 6px" }}>
+            {[0, 1, 2].map((i) => (
+              <div key={i} style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid #F1F5F9", paddingBottom: 3 }}>
+                <Line w="45%" c="#94A3B8" h={3} />
+                <Line w="12%" c={accent} h={3} />
+              </div>
+            ))}
+          </div>
+        </Frame>
+      );
+    case "night":
+      return (
+        <Frame bg={primary} bar={<TopBar bg="#0F172A" text="#fff" logo={accent} cta={accent} border="#1E2A44" />}>
+          <div style={{ background: "#111A2E", border: "1px solid #1E2A44", borderRadius: 5, padding: 6, display: "flex", alignItems: "center", gap: 5 }}>
+            <span style={{ width: 6, height: 6, borderRadius: 99, background: accent }} />
+            <span style={{ fontSize: 7, fontWeight: 800, color: "#fff" }}>{NAME}</span>
+            <span style={{ flex: 1 }} />
+            <Line w="22%" c={`${accent}AA`} h={3} />
+          </div>
+          <span style={{ display: "block", height: 14, borderRadius: 5, background: accent }} />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4 }}>
+            <span style={{ height: 9, borderRadius: 4, background: "#1A2540" }} />
+            <span style={{ height: 9, borderRadius: 4, background: soft }} />
+          </div>
+          <Tiles border="#1E2A44" fill="#111A2E" accent={accent} radius={4} />
+        </Frame>
+      );
+    case "herbal":
+      return (
+        <Frame bg={soft} bar={<TopBar bg="#FFFCF3" text={primary} logo={primary} cta={accent} border="#E4D9BE" />}>
+          <div style={{ background: `linear-gradient(180deg, ${primary}, #24402A)`, borderRadius: "40px 40px 6px 6px", padding: "12px 8px 7px", textAlign: "center", color: "#FFF8E6" }}>
+            <div style={{ fontSize: 8, fontWeight: 800 }}>{NAME}</div>
+            <span style={{ display: "inline-block", width: 28, height: 7, borderRadius: 99, background: accent, marginTop: 4 }} />
+          </div>
+          {[0, 1].map((r) => (
+            <div key={r} style={{ position: "relative", paddingBottom: 3 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 4, padding: "0 2px" }}>
+                {[0, 1, 2].map((i) => (
+                  <span key={i} style={{ height: 11, borderRadius: "3px 3px 0 0", background: "#FFFCF3", border: "1px solid #E4D9BE" }} />
+                ))}
+              </div>
+              <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 3, borderRadius: 2, background: "#8C6239" }} />
+            </div>
+          ))}
+        </Frame>
+      );
+    case "pulse":
+      return (
+        <Frame bg={soft} bar={<TopBar bg="#fff" text="#1E1B4B" logo={primary} cta={accent} border="#E0E7FF" />}>
+          <div style={{ background: `linear-gradient(135deg, ${primary}, #7C3AED, ${accent})`, borderRadius: 10, padding: 7 }}>
+            <div style={{ background: "rgba(255,255,255,.2)", border: "1px solid rgba(255,255,255,.4)", borderRadius: 7, padding: 6 }}>
+              <div style={{ fontSize: 8, fontWeight: 800, color: "#fff" }}>{NAME}</div>
+              <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
+                <span style={{ width: 28, height: 7, borderRadius: 99, background: "#fff" }} />
+                <span style={{ width: 22, height: 7, borderRadius: 99, background: "rgba(255,255,255,.35)" }} />
+              </div>
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 5, overflow: "hidden" }}>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} style={{ width: 34, flexShrink: 0, borderRadius: 7, background: "#fff", border: "1px solid #E0E7FF", overflow: "hidden" }}>
+                <span style={{ display: "block", height: 14, background: i % 2 ? accent : primary }} />
+                <Line w="70%" c="#C7D2FE" h={3} style={{ margin: 4 }} />
+              </div>
+            ))}
+          </div>
+        </Frame>
+      );
+    case "rx":
+      return (
+        <Frame
+          bg={soft}
+          bar={<TopBar bg="#fff" text={primary} logo={accent} cta={primary} border="#E5E7EB" serif />}
+        >
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 5 }}>
+            <span style={{ fontSize: 16, lineHeight: 1, fontWeight: 800, color: accent }}>℞</span>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 9, fontFamily: "Georgia, serif", fontWeight: 700, color: primary }}>{NAME}</div>
+              <span style={{ display: "block", borderTop: `2px solid ${primary}`, borderBottom: `1px solid ${primary}`, height: 3, marginTop: 3 }} />
+            </div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 5, flex: 1 }}>
+            {[1, 2, 3].map((i) => (
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 4, borderBottom: "1px dashed #C9C1AA", paddingBottom: 2 }}>
+                <span style={{ fontSize: 6, fontWeight: 800, color: accent }}>{i}.</span>
+                <Line w="75%" c={`${primary}99`} h={3} />
+              </div>
+            ))}
+          </div>
+          <span style={{ alignSelf: "flex-end", transform: "rotate(-6deg)", border: `1px solid ${accent}`, color: accent, borderRadius: 3, fontSize: 6, fontWeight: 900, padding: "0 4px" }}>✓</span>
+        </Frame>
+      );
+    case "bento":
+      return (
+        <Frame bg={soft} bar={<TopBar bg="#fff" text="#1E1B4B" logo={primary} cta={primary} border="#EDE9FE" />}>
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 4, flex: 1 }}>
+            <div style={{ gridRow: "span 2", background: primary, borderRadius: 9, padding: 6, color: "#fff", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
+              <div style={{ fontSize: 8, fontWeight: 900 }}>{NAME}</div>
+            </div>
+            <span style={{ background: "#A7F3D0", borderRadius: 9 }} />
+            <span style={{ background: accent, borderRadius: 9 }} />
+            <span style={{ background: "#1E1B4B", borderRadius: 9 }} />
+            <span style={{ background: "#fff", border: "1px solid #EDE9FE", borderRadius: 9 }} />
+          </div>
+          <span style={{ display: "block", height: 12, borderRadius: 9, background: "#FCE7F3" }} />
+        </Frame>
+      );
+    case "editorial":
+      return (
+        <Frame bg={soft} bar={<TopBar bg={primary} text={soft} logo={accent} cta={accent} border="rgba(255,255,255,.15)" serif />}>
+          <div style={{ background: primary, padding: 8, color: soft }}>
+            <Line w="100%" c="rgba(255,255,255,.25)" h={1} />
+            <div style={{ fontSize: 11, lineHeight: 1.1, fontFamily: "Georgia, serif", fontWeight: 700, marginTop: 4 }}>{NAME}</div>
+            <Line w="22px" c={accent} h={2} r={0} style={{ marginTop: 4 }} />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+            {["01", "02", "03", "04"].map((n) => (
+              <div key={n} style={{ display: "flex", alignItems: "center", gap: 3, borderBottom: "1px solid #E7E0D4", paddingBottom: 2 }}>
+                <span style={{ fontSize: 6, fontWeight: 800, color: accent }}>{n}</span>
+                <Line w="70%" c={`${primary}99`} h={3} />
+              </div>
+            ))}
+          </div>
+        </Frame>
+      );
+    default:
+      return (
+        <Frame bg={soft} bar={<TopBar bg="#fff" text="#064E3B" logo={primary} cta={primary} border="#D1FAE5" />}>
+          <div style={{ background: `linear-gradient(135deg, ${primary}, ${accent})`, borderRadius: 10, padding: 8, display: "flex", gap: 6, alignItems: "center", position: "relative", overflow: "hidden" }}>
+            <span style={{ position: "absolute", right: -12, top: -12, width: 36, height: 36, borderRadius: 99, background: "rgba(255,255,255,.15)" }} />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 8, fontWeight: 800, color: "#fff" }}>{NAME}</div>
+              <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
+                <span style={{ width: 26, height: 7, borderRadius: 99, background: "#fff" }} />
+                <span style={{ width: 20, height: 7, borderRadius: 99, background: "rgba(255,255,255,.3)" }} />
+              </div>
+            </div>
+            <div style={{ width: 38, background: "#fff", borderRadius: 6, padding: 4, display: "flex", flexDirection: "column", gap: 3 }}>
+              <Line w="80%" c={primary} h={3} />
+              <Line w="60%" c="#D1FAE5" h={3} />
+              <Line w="70%" c="#D1FAE5" h={3} />
+            </div>
+          </div>
+          <Tiles border="#D1FAE5" fill="#fff" accent={primary} radius={8} />
+          <div style={{ background: "#fff", border: "1px solid #D1FAE5", borderRadius: 8, flex: 1, padding: 5, display: "flex", gap: 5, alignItems: "center" }}>
+            <span style={{ width: 12, height: 12, borderRadius: 4, background: "#D1FAE5" }} />
+            <Line w="50%" c="#A7F3D0" h={3} />
+          </div>
+        </Frame>
+      );
+  }
+}

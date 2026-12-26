@@ -27,6 +27,8 @@ export interface ComplianceFieldRule {
 
 export const SUBSCRIPTION_CONFIG = {
   monthlyFeeInr: Number.parseInt(process.env.PLATFORM_MONTHLY_FEE_INR || "99", 10) || 99,
+  /** New shops go live free for this many months after the admin check, then pay monthly. */
+  freeTrialMonths: 1,
   gracePeriodDays: 7,
   preExpiryReminderDays: 3,
   /** When expired past grace period: hide from search, show "अभी उपलब्ध नहीं" on /s/<slug>, NEVER delete data. */
@@ -34,6 +36,26 @@ export const SUBSCRIPTION_CONFIG = {
   upiIdEnvKey: "PLATFORM_UPI_ID",
   upiQrUrlEnvKey: "PLATFORM_UPI_QR_URL",
 };
+
+/** Plain pricing line used on the site, the registration form and the dashboard. */
+export function pricingLine(lang: "hi" | "en" = "hi"): string {
+  const fee = SUBSCRIPTION_CONFIG.monthlyFeeInr;
+  return lang === "hi" ? `पहला 1 महीना फ़्री, फिर ₹${fee}/माह` : `First month free, then ₹${fee}/month`;
+}
+
+/** Last day (YYYY-MM-DD) of the free trial that starts on `from`. */
+export function freeTrialEndDate(from: Date = new Date()): string {
+  const d = new Date(from.getTime());
+  d.setUTCMonth(d.getUTCMonth() + SUBSCRIPTION_CONFIG.freeTrialMonths);
+  return d.toISOString().slice(0, 10);
+}
+
+/** True while `paidUntil` (date or ISO string) is today or later. */
+export function isPaidUntilCurrent(paidUntil: string | Date | null | undefined, now: Date = new Date()): boolean {
+  if (!paidUntil) return false;
+  const day = paidUntil instanceof Date ? paidUntil.toISOString().slice(0, 10) : String(paidUntil).slice(0, 10);
+  return new Date(`${day}T23:59:59Z`).getTime() >= now.getTime();
+}
 
 export function getPlatformUpiConfig() {
   return {

@@ -153,6 +153,8 @@ export async function GET(req: NextRequest) {
         planStatus: shop.planStatus || (shop.status === "active" ? "active" : "pending_verification"),
         verificationRejectionReason: shop.verificationRejectionReason || null,
         paidUntil: shop.paidUntil || null,
+        freeTrialUntil:
+          ((shop.onboardingChecklist || {}) as unknown as { freeTrialUntil?: string }).freeTrialUntil || null,
         morningCheckinTime: shop.morningCheckinTime,
         lowStockThreshold: shop.lowStockThreshold ?? 5,
         permanentQrUrl: getPermanentQrUrl(shop.id, baseUrl),

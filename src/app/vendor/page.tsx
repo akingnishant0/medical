@@ -18,6 +18,7 @@ import {
 } from "@/lib/location";
 import { ShopMapEmbed } from "@/components/ui/ShopMapEmbed";
 import { trackEvent } from "@/lib/analytics";
+import { pricingLine } from "@/lib/compliance";
 
 const WHOLESALE_ELIGIBLE_CATEGORY_IDS = new Set(["medical"]);
 
@@ -27,6 +28,7 @@ interface PaymentState {
   planStatus: string;
   verificationRejectionReason: string | null;
   paidUntil: string | null;
+  freeTrialUntil?: string | null;
   monthlyFeeInr: number;
   upiId: string | null;
   upiQrUrl: string | null;
@@ -463,6 +465,9 @@ export default function VendorPortalPage() {
           <ShieldCheck className="w-3.5 h-3.5" /> MediList — पूरे भारत के लिए (All India)
         </span>
         <h1 className="text-2xl font-bold text-slate-900">अपना व्यापार जोड़ें (List Your Business)</h1>
+        <p className="text-sm font-semibold text-emerald-800">
+          {pricingLine("hi")}। जाँच के बाद दुकान लाइव, अभी कोई भुगतान नहीं।
+        </p>
       </div>
 
       {msg && (
@@ -1166,7 +1171,7 @@ export default function VendorPortalPage() {
           {questions[onboardStep].key === "categoryProfile" ? (
             <div className="space-y-2.5">
               <p className="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 font-medium">
-                💡 1 महीने के ट्रायल में आप लाइसेंस या GST विवरण अभी स्किप कर सकते हैं और बाद में डैशबोर्ड से जोड़ सकते हैं।
+                💡 लाइसेंस या GST विवरण अभी स्किप कर सकते हैं और बाद में डैशबोर्ड से जोड़ सकते हैं। ध्यान रखें, दुकान इन्हें जाँचने के बाद ही लाइव होगी।
               </p>
               {onboardStep === 0 && !phone.trim() && (
                 <div>
@@ -1385,7 +1390,7 @@ export default function VendorPortalPage() {
         </div>
       )}
 
-      {/* STEP 4: Ready Dashboard + Verification & ₹99 Manual UPI Payment Gate */}
+      {/* STEP 4: Ready Dashboard + Verification, free first month, then ₹99/month by UPI */}
       {step === "ready" && (
         <div className="space-y-4">
           <div className="bg-white rounded-3xl border border-line shadow-card p-5 space-y-3">
@@ -1423,7 +1428,7 @@ export default function VendorPortalPage() {
 
               {payState.planStatus === "pending_verification" && (
                 <p className="text-slate-600 flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-amber-600" /> आपकी दुकान की जाँच बाकी है। सत्यापन पास होने के बाद ही भुगतान माँगा जाएगा।
+                  <Clock className="w-4 h-4 text-amber-600" /> आपकी दुकान की जाँच बाकी है। जाँच पास होते ही दुकान 1 महीने के फ़्री ट्रायल पर लाइव होगी। उसके बाद ₹{payState.monthlyFeeInr}/माह।
                 </p>
               )}
 
@@ -1435,7 +1440,12 @@ export default function VendorPortalPage() {
 
               {payState.planStatus === "active" && (
                 <p className="text-emerald-800 font-semibold flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4" /> आपकी दुकान लाइव है! {payState.paidUntil ? `वैधता: ${payState.paidUntil}` : ""}
+                  <CheckCircle2 className="w-4 h-4" /> आपकी दुकान लाइव है!{" "}
+                  {payState.paidUntil
+                    ? payState.freeTrialUntil && payState.freeTrialUntil.slice(0, 10) === payState.paidUntil.slice(0, 10)
+                      ? `फ़्री महीना ${payState.paidUntil.slice(0, 10)} तक, उसके बाद ₹${payState.monthlyFeeInr}/माह।`
+                      : `वैधता: ${payState.paidUntil.slice(0, 10)}`
+                    : ""}
                   {payState.visibility.expiringSoon && payState.visibility.daysUntilExpiry !== null && (
                     <span className="text-amber-700 ml-1">({payState.visibility.daysUntilExpiry} दिन में समाप्त)</span>
                   )}
@@ -1448,10 +1458,15 @@ export default function VendorPortalPage() {
                 </p>
               )}
 
-              {["verified_awaiting_payment", "expired"].includes(payState.planStatus) && (
+              {(["verified_awaiting_payment", "expired"].includes(payState.planStatus) ||
+                (payState.planStatus === "active" && payState.visibility.daysUntilExpiry !== null && payState.visibility.daysUntilExpiry <= 7)) && (
                 <div className="space-y-3 pt-1">
                   <div className="bg-teal-50 border border-teal-200 rounded-2xl p-3 space-y-2">
-                    <p className="font-bold text-slate-900">सत्यापन पास हो गया! अब ₹{payState.monthlyFeeInr}/माह का UPI भुगतान करें:</p>
+                    <p className="font-bold text-slate-900">
+                      {payState.planStatus === "active"
+                        ? `दुकान लाइव रखने के लिए अगले महीने का ₹${payState.monthlyFeeInr} UPI से भुगतान करें:`
+                        : `अब ₹${payState.monthlyFeeInr}/माह का UPI भुगतान करें:`}
+                    </p>
                     {payState.upiQrUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={payState.upiQrUrl} alt="Platform UPI QR" className="w-40 h-40 mx-auto rounded-xl border border-line bg-white p-1" />

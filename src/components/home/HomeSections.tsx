@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { TemplateStrip } from "@/components/templates/TemplateGallery";
+import { pricingLine } from "@/lib/compliance";
 
 const SUPPORT_WA = "https://wa.me/918527534903";
 
@@ -130,7 +131,7 @@ const JOIN_STEPS = [
   { hi: "बिज़नेस का प्रकार और डिज़ाइन चुनें", en: "Choose business type and design" },
   { hi: "लाइसेंस, फ़ार्मासिस्ट या GSTIN जोड़ें", en: "Add licence, pharmacist or GSTIN" },
   { hi: "हमारी टीम जानकारी जाँचती है", en: "Our team checks the details" },
-  { hi: "पेज लाइव, QR पोस्टर लगाएँ", en: "Page goes live, put up the QR poster" },
+  { hi: "पेज लाइव, पहला महीना फ़्री", en: "Page goes live, first month free" },
 ];
 
 export function ForBusiness() {
@@ -153,6 +154,9 @@ export function ForBusiness() {
                 "पास के मरीज़ आपको ढूँढ सकें, आपका लाइसेंस देखें और सीधे कॉल करें।",
                 "Let nearby patients find you, see your licence and call you directly."
               )}
+            </p>
+            <p className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-400/20 border border-emerald-300/40 text-sm font-bold text-emerald-50">
+              {t(`${pricingLine("hi")}। अभी कोई भुगतान नहीं।`, `${pricingLine("en")}. Nothing to pay now.`)}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -269,6 +273,12 @@ const FAQ = [
     qEn: "Does MediList sell or deliver medicines?",
     aHi: "नहीं। हम सिर्फ़ पास के स्टोर और अस्पताल दिखाते हैं। दवा आप सीधे स्टोर से लेते हैं।",
     aEn: "No. We only show nearby stores and hospitals. You get medicines directly from the store.",
+  },
+  {
+    qHi: "दुकान या अस्पताल को कितना देना होगा?",
+    qEn: "How much does a store or hospital pay?",
+    aHi: "पहला 1 महीना फ़्री है। जाँच के बाद पेज लाइव हो जाता है, उस समय कोई भुगतान नहीं। उसके बाद ₹99 हर महीने UPI से।",
+    aEn: "The first month is free. Your page goes live after the check with nothing to pay. After that it is ₹99 a month by UPI.",
   },
   {
     qHi: "मेरा पेज कब लाइव होगा?",

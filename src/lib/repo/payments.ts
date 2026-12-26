@@ -2,6 +2,7 @@ import { eq, desc } from "drizzle-orm";
 import { getDataBackend, getDb, getPool } from "@/db";
 import { paymentSubmission } from "@/db/schema";
 import { getStore, saveStore, makeId } from "@/lib/store";
+import { isPaidUntilCurrent } from "@/lib/compliance";
 import type { PaymentSubmission } from "@/lib/types";
 
 export async function listPaymentSubmissions(shopId?: string): Promise<PaymentSubmission[]> {
@@ -65,7 +66,14 @@ export async function createPaymentSubmissionRepo(params: {
         [params.shopId, params.amountInr, utr, params.screenshotPath]
       );
       await client.query(
-        `UPDATE public.shop SET plan_status = 'payment_submitted', updated_at = NOW() WHERE id = $1`,
+        // A shop that is live (free trial or paid month) stays live while its payment is checked.
+        `UPDATE public.shop
+            SET plan_status = CASE
+                  WHEN plan_status = 'active' AND paid_until IS NOT NULL AND paid_until >= CURRENT_DATE THEN plan_status
+                  ELSE 'payment_submitted'
+                END,
+                updated_at = NOW()
+          WHERE id = $1`,
         [params.shopId]
       );
       await client.query("COMMIT");
@@ -118,7 +126,9 @@ export async function createPaymentSubmissionRepo(params: {
   state.paymentSubmissions.push(submission);
   const shop = state.shops.find((s) => s.id === params.shopId);
   if (shop) {
-    shop.planStatus = "payment_submitted";
+    if (!(shop.planStatus === "active" && isPaidUntilCurrent(shop.paidUntil))) {
+      shop.planStatus = "payment_submitted";
+    }
     shop.updatedAt = new Date().toISOString();
   }
   saveStore(state);
@@ -177,7 +187,13 @@ export async function reviewPaymentSubmissionRepo(params: {
           [params.paymentId, reason, params.reviewedBy, now]
         );
         await client.query(
-          `UPDATE public.shop SET plan_status = 'verified_awaiting_payment', updated_at = $2 WHERE id = $1`,
+          `UPDATE public.shop
+              SET plan_status = CASE
+                    WHEN paid_until IS NOT NULL AND paid_until >= CURRENT_DATE THEN 'active'
+                    ELSE 'verified_awaiting_payment'
+                  END,
+                  updated_at = $2
+            WHERE id = $1`,
           [pay.shop_id, now]
         );
         await client.query("COMMIT");
@@ -213,7 +229,7 @@ export async function reviewPaymentSubmissionRepo(params: {
   } else {
     pay.status = "rejected";
     pay.rejectionReason = params.reason || "भुगतान सत्यापित नहीं हो सका।";
-    shop.planStatus = "verified_awaiting_payment";
+    shop.planStatus = isPaidUntilCurrent(shop.paidUntil) ? "active" : "verified_awaiting_payment";
   }
   shop.updatedAt = nowIso;
   saveStore(state);
