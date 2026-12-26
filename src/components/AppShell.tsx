@@ -20,6 +20,7 @@ import {
   ChevronDown,
   PlusCircle,
   Sparkles,
+  MessageCircle,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useSearchRadius, useUserLocation } from "@/lib/location";
@@ -704,16 +705,27 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           </div>
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-5 pt-4 border-t border-white/10 text-[13px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-5 pt-4 border-t border-white/10 text-[13px] text-slate-300 flex flex-wrap items-center justify-between gap-3">
             <span>© 2026 medilist.in • {t("पास के मेडिकल, डॉक्टर और अस्पताल एक जगह", "Nearby medical stores, doctors and hospitals in one place")}</span>
-            <a
-              href="https://www.openstreetmap.org/copyright"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-white underline"
-            >
-              मैप डेटा © OpenStreetMap contributors
-            </a>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="https://wa.me/918527534903?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%81%E0%A4%9D%E0%A5%87%20MediList%20%E0%A4%AA%E0%A4%B0%20%E0%A4%B8%E0%A4%B9%E0%A4%BE%E0%A4%AF%E0%A4%A4%E0%A4%BE%20%E0%A4%9A%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%8F%E0%A5%A4"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition"
+              >
+                <MessageCircle className="w-4 h-4" aria-hidden />
+                <span>{t("WhatsApp चैट (+91 85275 34903)", "WhatsApp Chat (+91 85275 34903)")}</span>
+              </a>
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-white underline"
+              >
+                मैप डेटा © OpenStreetMap contributors
+              </a>
+            </div>
           </div>
         </footer>
       )}

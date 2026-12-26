@@ -102,10 +102,11 @@ export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.name} ${shop.address || shop.area}`)}`
       : null;
 
+  const claimHref = `/vendor?claim=${encodeURIComponent(shop.name)}&cat=${encodeURIComponent(cfg.id)}&addr=${encodeURIComponent(shop.address || "")}`;
   const cardHref = shop.href
     ? shop.href
     : shop.unclaimed
-      ? `/vendor?claim=${encodeURIComponent(shop.name)}`
+      ? claimHref
       : `/s/${shop.slug || shop.id}`;
 
   const accentBar =
@@ -222,17 +223,26 @@ export function ShopCard({ shop }: { shop: ShopCardPropsData }) {
             </span>
           )}
           {shop.unclaimed && (
-            <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">
-              दुकानदार ने अभी दावा नहीं किया
+            <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 font-semibold">
+              {t("दुकानदार ने अभी दावा नहीं किया", "Unclaimed listing")}
             </span>
           )}
         </div>
       </Link>
 
       {/* Equal 48px action buttons (only when data exists) */}
-      {(cleanPhone || mapUrl) && (
+      {(cleanPhone || mapUrl || shop.unclaimed) && (
         <div className="grid grid-cols-3 gap-2 pt-1">
-          {cleanPhone ? (
+          {shop.unclaimed ? (
+            <Link
+              href={claimHref}
+              className="min-h-[48px] rounded-xl bg-[var(--navy)] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5 tap-scale col-span-2"
+            >
+              {t("अपना स्टोर क्लेम करें", "Claim this store")}
+            </Link>
+          ) : null}
+
+          {!shop.unclaimed && cleanPhone ? (
             <a
               href={`tel:${cleanPhone}`}
               onClick={() => trackEvent("phone_call_clicked", { category: cfg.id, source: "card" })}
