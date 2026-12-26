@@ -6,7 +6,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { ShopThemeDef } from "@/lib/shop-themes";
 
-const NAME = "नमूना मेडिकल";
+const NAME_HI = "नमूना मेडिकल";
+const NAME_EN = "Sample Medical";
 
 function Line({ w, c, h = 4, r = 99, style }: { w: string; c: string; h?: number; r?: number; style?: CSSProperties }) {
   return <span style={{ display: "block", width: w, height: h, borderRadius: r, background: c, ...style }} />;
@@ -42,11 +43,11 @@ function Frame({
   );
 }
 
-function TopBar({ bg, text, logo, cta, border, serif }: { bg: string; text: string; logo: string; cta: string; border: string; serif?: boolean }) {
+function TopBar({ bg, text, logo, cta, border, serif, name = NAME_HI }: { bg: string; text: string; logo: string; cta: string; border: string; serif?: boolean; name?: string }) {
   return (
     <div style={{ background: bg, borderBottom: `1px solid ${border}`, padding: "5px 7px", display: "flex", alignItems: "center", gap: 5 }}>
       <span style={{ width: 11, height: 11, borderRadius: 4, background: logo, flexShrink: 0 }} />
-      <span style={{ fontSize: 7, fontWeight: 800, color: text, whiteSpace: "nowrap", fontFamily: serif ? "Georgia, serif" : undefined }}>{NAME}</span>
+      <span style={{ fontSize: 7, fontWeight: 800, color: text, whiteSpace: "nowrap", fontFamily: serif ? "Georgia, serif" : undefined }}>{name}</span>
       <span style={{ flex: 1 }} />
       <Line w="14px" c={border} h={3} />
       <Line w="14px" c={border} h={3} />
@@ -55,15 +56,16 @@ function TopBar({ bg, text, logo, cta, border, serif }: { bg: string; text: stri
   );
 }
 
-export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
+export function TemplateMiniSite({ theme, lang = "hi" }: { theme: ShopThemeDef; lang?: "hi" | "en" }) {
   const [primary, accent, soft] = theme.swatches;
+  const name = lang === "en" ? NAME_EN : NAME_HI;
 
   switch (theme.hero) {
     case "clinic":
       return (
-        <Frame bg="#F8FAFC" bar={<TopBar bg="#fff" text="#0F172A" logo={primary} cta={primary} border="#E2E8F0" />}>
+        <Frame bg="#F8FAFC" bar={<TopBar bg="#fff" text="#0F172A" logo={primary} cta={primary} border="#E2E8F0" name={name} />}>
           <div style={{ background: primary, borderRadius: 4, padding: "8px 8px 16px", color: "#fff" }}>
-            <div style={{ fontSize: 8, fontWeight: 800 }}>{NAME}</div>
+            <div style={{ fontSize: 8, fontWeight: 800 }}>{name}</div>
             <Line w="45%" c="rgba(255,255,255,.5)" h={3} style={{ marginTop: 4 }} />
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 4, marginTop: -14, padding: "0 6px" }}>
@@ -85,10 +87,10 @@ export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
       );
     case "trust":
       return (
-        <Frame bg={soft} bar={<TopBar bg={primary} text="#fff" logo={accent} cta={accent} border="rgba(255,255,255,.15)" serif />}>
+        <Frame bg={soft} bar={<TopBar bg={primary} text="#fff" logo={accent} cta={accent} border="rgba(255,255,255,.15)" serif name={name} />}>
           <div style={{ background: primary, borderRadius: 4, padding: 9, color: "#fff", textAlign: "center", position: "relative", overflow: "hidden" }}>
             <span style={{ position: "absolute", right: -10, top: -10, width: 34, height: 34, borderRadius: 99, background: `${accent}44` }} />
-            <div style={{ fontSize: 9, fontFamily: "Georgia, serif", fontWeight: 700 }}>{NAME}</div>
+            <div style={{ fontSize: 9, fontFamily: "Georgia, serif", fontWeight: 700 }}>{name}</div>
             <Line w="30px" c={accent} h={1.5} style={{ margin: "4px auto" }} />
             <span style={{ display: "inline-block", width: 32, height: 8, borderRadius: 2, background: accent }} />
           </div>
@@ -101,10 +103,10 @@ export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
       );
     case "minimal":
       return (
-        <Frame bg="#fff" bar={<TopBar bg="#fff" text={primary} logo={primary} cta={primary} border="#F1F5F9" />}>
+        <Frame bg="#fff" bar={<TopBar bg="#fff" text={primary} logo={primary} cta={primary} border="#F1F5F9" name={name} />}>
           <div style={{ textAlign: "center", padding: "6px 0 2px" }}>
             <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 99, background: primary }} />
-            <div style={{ fontSize: 10, fontWeight: 900, color: primary, marginTop: 3 }}>{NAME}</div>
+            <div style={{ fontSize: 10, fontWeight: 900, color: primary, marginTop: 3 }}>{name}</div>
             <div style={{ display: "flex", gap: 4, justifyContent: "center", marginTop: 4 }}>
               <span style={{ width: 26, height: 8, borderRadius: 99, background: primary }} />
               <span style={{ width: 26, height: 8, borderRadius: 99, border: "1px solid #CBD5E1" }} />
@@ -122,10 +124,10 @@ export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
       );
     case "night":
       return (
-        <Frame bg={primary} bar={<TopBar bg="#0F172A" text="#fff" logo={accent} cta={accent} border="#1E2A44" />}>
+        <Frame bg={primary} bar={<TopBar bg="#0F172A" text="#fff" logo={accent} cta={accent} border="#1E2A44" name={name} />}>
           <div style={{ background: "#111A2E", border: "1px solid #1E2A44", borderRadius: 5, padding: 6, display: "flex", alignItems: "center", gap: 5 }}>
             <span style={{ width: 6, height: 6, borderRadius: 99, background: accent }} />
-            <span style={{ fontSize: 7, fontWeight: 800, color: "#fff" }}>{NAME}</span>
+            <span style={{ fontSize: 7, fontWeight: 800, color: "#fff" }}>{name}</span>
             <span style={{ flex: 1 }} />
             <Line w="22%" c={`${accent}AA`} h={3} />
           </div>
@@ -139,9 +141,9 @@ export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
       );
     case "herbal":
       return (
-        <Frame bg={soft} bar={<TopBar bg="#FFFCF3" text={primary} logo={primary} cta={accent} border="#E4D9BE" />}>
+        <Frame bg={soft} bar={<TopBar bg="#FFFCF3" text={primary} logo={primary} cta={accent} border="#E4D9BE" name={name} />}>
           <div style={{ background: `linear-gradient(180deg, ${primary}, #24402A)`, borderRadius: "40px 40px 6px 6px", padding: "12px 8px 7px", textAlign: "center", color: "#FFF8E6" }}>
-            <div style={{ fontSize: 8, fontWeight: 800 }}>{NAME}</div>
+            <div style={{ fontSize: 8, fontWeight: 800 }}>{name}</div>
             <span style={{ display: "inline-block", width: 28, height: 7, borderRadius: 99, background: accent, marginTop: 4 }} />
           </div>
           {[0, 1].map((r) => (
@@ -158,10 +160,10 @@ export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
       );
     case "pulse":
       return (
-        <Frame bg={soft} bar={<TopBar bg="#fff" text="#1E1B4B" logo={primary} cta={accent} border="#E0E7FF" />}>
+        <Frame bg={soft} bar={<TopBar bg="#fff" text="#1E1B4B" logo={primary} cta={accent} border="#E0E7FF" name={name} />}>
           <div style={{ background: `linear-gradient(135deg, ${primary}, #7C3AED, ${accent})`, borderRadius: 10, padding: 7 }}>
             <div style={{ background: "rgba(255,255,255,.2)", border: "1px solid rgba(255,255,255,.4)", borderRadius: 7, padding: 6 }}>
-              <div style={{ fontSize: 8, fontWeight: 800, color: "#fff" }}>{NAME}</div>
+              <div style={{ fontSize: 8, fontWeight: 800, color: "#fff" }}>{name}</div>
               <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
                 <span style={{ width: 28, height: 7, borderRadius: 99, background: "#fff" }} />
                 <span style={{ width: 22, height: 7, borderRadius: 99, background: "rgba(255,255,255,.35)" }} />
@@ -182,12 +184,12 @@ export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
       return (
         <Frame
           bg={soft}
-          bar={<TopBar bg="#fff" text={primary} logo={accent} cta={primary} border="#E5E7EB" serif />}
+          bar={<TopBar bg="#fff" text={primary} logo={accent} cta={primary} border="#E5E7EB" serif name={name} />}
         >
           <div style={{ display: "flex", alignItems: "flex-start", gap: 5 }}>
             <span style={{ fontSize: 16, lineHeight: 1, fontWeight: 800, color: accent }}>℞</span>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 9, fontFamily: "Georgia, serif", fontWeight: 700, color: primary }}>{NAME}</div>
+              <div style={{ fontSize: 9, fontFamily: "Georgia, serif", fontWeight: 700, color: primary }}>{name}</div>
               <span style={{ display: "block", borderTop: `2px solid ${primary}`, borderBottom: `1px solid ${primary}`, height: 3, marginTop: 3 }} />
             </div>
           </div>
@@ -204,10 +206,10 @@ export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
       );
     case "bento":
       return (
-        <Frame bg={soft} bar={<TopBar bg="#fff" text="#1E1B4B" logo={primary} cta={primary} border="#EDE9FE" />}>
+        <Frame bg={soft} bar={<TopBar bg="#fff" text="#1E1B4B" logo={primary} cta={primary} border="#EDE9FE" name={name} />}>
           <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 4, flex: 1 }}>
             <div style={{ gridRow: "span 2", background: primary, borderRadius: 9, padding: 6, color: "#fff", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
-              <div style={{ fontSize: 8, fontWeight: 900 }}>{NAME}</div>
+              <div style={{ fontSize: 8, fontWeight: 900 }}>{name}</div>
             </div>
             <span style={{ background: "#A7F3D0", borderRadius: 9 }} />
             <span style={{ background: accent, borderRadius: 9 }} />
@@ -219,10 +221,10 @@ export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
       );
     case "editorial":
       return (
-        <Frame bg={soft} bar={<TopBar bg={primary} text={soft} logo={accent} cta={accent} border="rgba(255,255,255,.15)" serif />}>
+        <Frame bg={soft} bar={<TopBar bg={primary} text={soft} logo={accent} cta={accent} border="rgba(255,255,255,.15)" serif name={name} />}>
           <div style={{ background: primary, padding: 8, color: soft }}>
             <Line w="100%" c="rgba(255,255,255,.25)" h={1} />
-            <div style={{ fontSize: 11, lineHeight: 1.1, fontFamily: "Georgia, serif", fontWeight: 700, marginTop: 4 }}>{NAME}</div>
+            <div style={{ fontSize: 11, lineHeight: 1.1, fontFamily: "Georgia, serif", fontWeight: 700, marginTop: 4 }}>{name}</div>
             <Line w="22px" c={accent} h={2} r={0} style={{ marginTop: 4 }} />
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
@@ -237,10 +239,10 @@ export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
       );
     case "saffron":
       return (
-        <Frame bg={soft} bar={<TopBar bg="#fff" text="#431407" logo={primary} cta={primary} border="#FED7AA" />}>
+        <Frame bg={soft} bar={<TopBar bg="#fff" text="#431407" logo={primary} cta={primary} border="#FED7AA" name={name} />}>
           <div style={{ borderRadius: 6, overflow: "hidden", border: "1px solid #FED7AA" }}>
             <div style={{ background: `repeating-linear-gradient(135deg, rgba(255,255,255,.1) 0 7px, transparent 7px 14px), ${primary}`, padding: 8, color: "#fff" }}>
-              <div style={{ fontSize: 10, fontWeight: 900, letterSpacing: -0.2 }}>{NAME}</div>
+              <div style={{ fontSize: 10, fontWeight: 900, letterSpacing: -0.2 }}>{name}</div>
               <Line w="45%" c="rgba(255,255,255,.55)" h={3} style={{ marginTop: 4 }} />
             </div>
             <span style={{ display: "block", height: 4, background: `repeating-linear-gradient(90deg, ${accent} 0 9px, ${primary} 9px 18px)` }} />
@@ -260,10 +262,10 @@ export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
       );
     case "split":
       return (
-        <Frame bg={soft} bar={<TopBar bg="#fff" text="#134E4A" logo={primary} cta={primary} border="#CCFBF1" />}>
+        <Frame bg={soft} bar={<TopBar bg="#fff" text="#134E4A" logo={primary} cta={primary} border="#CCFBF1" name={name} />}>
           <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", borderRadius: 10, overflow: "hidden", border: "1px solid #CCFBF1", background: "#fff" }}>
             <div style={{ padding: 7, display: "flex", flexDirection: "column", gap: 4 }}>
-              <div style={{ fontSize: 8, fontWeight: 800, color: "#134E4A" }}>{NAME}</div>
+              <div style={{ fontSize: 8, fontWeight: 800, color: "#134E4A" }}>{name}</div>
               <Line w="80%" c="#CBD5E1" h={3} />
               <span style={{ width: 30, height: 8, borderRadius: 99, background: primary }} />
             </div>
@@ -288,10 +290,10 @@ export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
       );
     case "maroon":
       return (
-        <Frame bg={soft} bar={<TopBar bg={primary} text={soft} logo={accent} cta={accent} border="rgba(255,255,255,.15)" serif />}>
+        <Frame bg={soft} bar={<TopBar bg={primary} text={soft} logo={accent} cta={accent} border="rgba(255,255,255,.15)" serif name={name} />}>
           <div style={{ background: primary, borderRadius: 4, padding: 3 }}>
             <div style={{ border: `1.5px solid ${accent}`, background: soft, borderRadius: 3, padding: "7px 6px", textAlign: "center" }}>
-              <div style={{ fontSize: 9, fontFamily: "Georgia, serif", fontWeight: 700, color: primary }}>{NAME}</div>
+              <div style={{ fontSize: 9, fontFamily: "Georgia, serif", fontWeight: 700, color: primary }}>{name}</div>
               <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 3, marginTop: 4 }}>
                 <span style={{ width: 14, height: 1, background: accent }} />
                 <span style={{ width: 4, height: 4, background: accent, transform: "rotate(45deg)" }} />
@@ -308,10 +310,10 @@ export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
       );
     case "slate":
       return (
-        <Frame bg={soft} bar={<TopBar bg={primary} text="#fff" logo={accent} cta={accent} border="#334155" />}>
+        <Frame bg={soft} bar={<TopBar bg={primary} text="#fff" logo={accent} cta={accent} border="#334155" name={name} />}>
           <div style={{ borderRadius: 3, overflow: "hidden", border: "1px solid #CBD5E1" }}>
             <div style={{ background: primary, padding: 7, color: "#fff" }}>
-              <div style={{ fontSize: 9, fontWeight: 900 }}>{NAME}</div>
+              <div style={{ fontSize: 9, fontWeight: 900 }}>{name}</div>
               <Line w="40%" c={accent} h={2} style={{ marginTop: 3 }} />
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", background: "#334155" }}>
@@ -334,12 +336,12 @@ export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
       );
     case "token":
       return (
-        <Frame bg={soft} bar={<TopBar bg="#fff" text="#2E1065" logo={primary} cta={primary} border="#EDE9FE" />}>
+        <Frame bg={soft} bar={<TopBar bg="#fff" text="#2E1065" logo={primary} cta={primary} border="#EDE9FE" name={name} />}>
           <div style={{ position: "relative", background: primary, borderRadius: 10, padding: 7, color: "#fff", overflow: "hidden" }}>
             <span style={{ position: "absolute", left: -5, top: "50%", width: 10, height: 10, borderRadius: 99, background: soft, transform: "translateY(-50%)" }} />
             <span style={{ position: "absolute", right: -5, top: "50%", width: 10, height: 10, borderRadius: 99, background: soft, transform: "translateY(-50%)" }} />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div style={{ fontSize: 8, fontWeight: 900 }}>{NAME}</div>
+              <div style={{ fontSize: 8, fontWeight: 900 }}>{name}</div>
               <span style={{ transform: "rotate(-8deg)", border: `1.5px solid ${accent}`, color: accent, borderRadius: 3, fontSize: 5, fontWeight: 900, padding: "0 2px" }}>OPEN</span>
             </div>
             <span style={{ display: "block", borderTop: "1px dashed rgba(255,255,255,.4)", margin: "5px 0" }} />
@@ -362,11 +364,11 @@ export function TemplateMiniSite({ theme }: { theme: ShopThemeDef }) {
       );
     default:
       return (
-        <Frame bg={soft} bar={<TopBar bg="#fff" text="#064E3B" logo={primary} cta={primary} border="#D1FAE5" />}>
+        <Frame bg={soft} bar={<TopBar bg="#fff" text="#064E3B" logo={primary} cta={primary} border="#D1FAE5" name={name} />}>
           <div style={{ background: `linear-gradient(135deg, ${primary}, ${accent})`, borderRadius: 10, padding: 8, display: "flex", gap: 6, alignItems: "center", position: "relative", overflow: "hidden" }}>
             <span style={{ position: "absolute", right: -12, top: -12, width: 36, height: 36, borderRadius: 99, background: "rgba(255,255,255,.15)" }} />
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 8, fontWeight: 800, color: "#fff" }}>{NAME}</div>
+              <div style={{ fontSize: 8, fontWeight: 800, color: "#fff" }}>{name}</div>
               <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
                 <span style={{ width: 26, height: 7, borderRadius: 99, background: "#fff" }} />
                 <span style={{ width: 20, height: 7, borderRadius: 99, background: "rgba(255,255,255,.3)" }} />

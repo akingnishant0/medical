@@ -1710,9 +1710,10 @@ export interface LicenceEntry {
 export function LicencePanel({
   theme,
   entries,
-  heading = "लाइसेंस और सर्टिफ़िकेट",
-  emptyText = "अभी कोई पब्लिक दस्तावेज़ नहीं जोड़ा गया है।",
-  note = "आधार, PAN जैसे निजी नंबर इस पेज पर कभी नहीं दिखाए जाते।",
+  heading,
+  emptyText,
+  note,
+  lang = "hi",
   children,
 }: {
   theme: ShopThemeDef;
@@ -1720,26 +1721,31 @@ export function LicencePanel({
   heading?: string;
   emptyText?: string;
   note?: string;
+  lang?: "hi" | "en";
   children?: ReactNode;
 }) {
+  const isEn = lang === "en";
+  const resolvedHeading = heading ?? (isEn ? "Licences & Certificates" : "लाइसेंस और सर्टिफ़िकेट");
+  const resolvedEmpty = emptyText ?? (isEn ? "No public documents added yet." : "अभी कोई पब्लिक दस्तावेज़ नहीं जोड़ा गया है।");
+  const resolvedNote = note ?? (isEn ? "Private IDs like Aadhaar and PAN are never shown on this page." : "आधार, PAN जैसे निजी नंबर इस पेज पर कभी नहीं दिखाए जाते।");
   const verified = entries.filter((e) => e.verified).length;
   return (
     <SectionCard
       theme={theme}
       id="licences"
-      title={heading}
+      title={resolvedHeading}
       icon={<ShieldCheck className={cx("w-5 h-5", theme.dark ? "text-green-400" : theme.hero === "trust" ? "text-[#8A6A1F]" : "text-emerald-600")} aria-hidden />}
       right={
         entries.length > 0 ? (
           <span className={cx("px-2.5 py-1 rounded-full text-[11px] font-bold", verified > 0 ? toneCls(theme, "ok") : toneCls(theme, "warn"))}>
-            {verified}/{entries.length} सत्यापित
+            {verified}/{entries.length} {isEn ? "verified" : "सत्यापित"}
           </span>
         ) : null
       }
     >
       {children}
       {entries.length === 0 ? (
-        children ? null : <p className={cx("text-xs", theme.mutedCls)}>{emptyText}</p>
+        children ? null : <p className={cx("text-xs", theme.mutedCls)}>{resolvedEmpty}</p>
       ) : (
         <div className={cx("grid gap-2", theme.hero === "minimal" ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2")}>
           {entries.map((d) => (
@@ -1751,19 +1757,19 @@ export function LicencePanel({
                   {d.statusLabel}
                 </span>
               </div>
-              {d.number && <div className={cx("font-mono text-[11px]", theme.mutedCls)}>नंबर: {d.number}</div>}
+              {d.number && <div className={cx("font-mono text-[11px]", theme.mutedCls)}>{isEn ? "No:" : "नंबर:"} {d.number}</div>}
               {d.authority && <div className={cx("text-[11px]", theme.mutedCls)}>{d.authority}</div>}
-              {d.validTill && <div className={cx("text-[11px]", theme.mutedCls)}>मान्य: {d.validTill} तक</div>}
+              {d.validTill && <div className={cx("text-[11px]", theme.mutedCls)}>{isEn ? `Valid till: ${d.validTill}` : `मान्य: ${d.validTill} तक`}</div>}
               {d.fileUrl && (
                 <a href={d.fileUrl} target="_blank" rel="noreferrer" className={cx("inline-flex items-center gap-1 font-semibold hover:underline", theme.accentTextCls)}>
-                  फ़ाइल देखें <ExternalLink className="w-3 h-3" aria-hidden />
+                  {isEn ? "View file" : "फ़ाइल देखें"} <ExternalLink className="w-3 h-3" aria-hidden />
                 </a>
               )}
             </div>
           ))}
         </div>
       )}
-      {note && <p className={cx("text-[11px]", theme.mutedCls)}>{note}</p>}
+      {resolvedNote && <p className={cx("text-[11px]", theme.mutedCls)}>{resolvedNote}</p>}
     </SectionCard>
   );
 }

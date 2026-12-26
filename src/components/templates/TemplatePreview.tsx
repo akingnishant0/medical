@@ -20,7 +20,7 @@ import {
   cx,
   type StoreAction,
 } from "@/components/storefront/Storefront";
-import { DEMO_KINDS, DEMO_STORES, isDemoKind, type DemoKind } from "@/data/template-demo";
+import { DEMO_KINDS, getDemoStore, isDemoKind, type DemoKind } from "@/data/template-demo";
 
 function PreviewInner({ id }: { id: ShopUiTheme }) {
   const { lang, t } = useI18n();
@@ -29,7 +29,7 @@ function PreviewInner({ id }: { id: ShopUiTheme }) {
   const rawKind = params.get("kind");
   const kind: DemoKind = isDemoKind(rawKind) ? rawKind : "pharmacy";
   const theme = getShopTheme(id);
-  const demo = DEMO_STORES[kind];
+  const demo = getDemoStore(kind, lang);
   const idx = SHOP_THEMES.findIndex((th) => th.id === theme.id);
   const prev = SHOP_THEMES[(idx - 1 + SHOP_THEMES.length) % SHOP_THEMES.length];
   const next = SHOP_THEMES[(idx + 1) % SHOP_THEMES.length];
@@ -50,7 +50,14 @@ function PreviewInner({ id }: { id: ShopUiTheme }) {
         ];
 
   const licencePanel = (
-    <LicencePanel theme={theme} entries={demo.licences} heading={t("लाइसेंस और जाँच", "Licences and checks")} />
+    <LicencePanel
+      theme={theme}
+      entries={demo.licences}
+      heading={t("लाइसेंस और जाँच", "Licences and checks")}
+      emptyText={t("अभी कोई पब्लिक दस्तावेज़ नहीं जोड़ा गया है।", "No public documents added yet.")}
+      note={t("आधार, PAN जैसे निजी नंबर इस पेज पर कभी नहीं दिखाए जाते।", "Private IDs like Aadhaar and PAN are never shown on this page.")}
+      lang={lang}
+    />
   );
 
   return (

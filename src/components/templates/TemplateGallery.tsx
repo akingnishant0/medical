@@ -28,7 +28,7 @@ function TemplateCard({ theme, kind, index }: { theme: ShopThemeDef; kind?: Demo
     >
       <div className="relative rounded-2xl border border-slate-200 bg-white overflow-hidden">
         <div className="aspect-[16/11]">
-          <TemplateMiniSite theme={theme} />
+          <TemplateMiniSite theme={theme} lang={lang} />
         </div>
         <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-black/60 text-[10px] font-bold text-white tabular-nums">
           {index + 1}/{SHOP_THEMES.length}
