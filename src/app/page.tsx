@@ -4,17 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Search,
   ArrowRight,
-  PhoneCall,
   Stethoscope,
-  Store,
   BadgeCheck,
   Clock,
-  HeartPulse,
   Pill,
-  Siren,
-  Sparkles,
   Hospital,
   Ambulance,
   MapPin,
@@ -27,6 +21,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { ShopCard, type ShopCardPropsData } from "@/components/ui/ShopCard";
 import { resolveCategoryId } from "@/config/categories";
 import { ForBusiness, HomeFaq, PatientSteps } from "@/components/home/HomeSections";
+import { HomeHero } from "@/components/home/HomeHero";
 
 interface HomeDoctor {
   id: string;
@@ -43,8 +38,6 @@ interface HomeDoctor {
 
 type HomeTab = "all" | "medical" | "health" | "doctors" | "ambulance";
 
-const QUICK_MEDICINES = ["Dolo 650", "ORS", "Crocin", "Pan-D", "Azithral"];
-
 /**
  * Home page for the medical app: medical stores, hospitals & clinics and
  * ambulances near the user, plus a medicine-list search box.
@@ -54,7 +47,6 @@ export default function HomePage() {
   const router = useRouter();
   const { location } = useUserLocation();
   const { radiusKm } = useSearchRadius();
-  const [query, setQuery] = useState("");
   const [shops, setShops] = useState<ShopCardPropsData[]>([]);
   const [doctors, setDoctors] = useState<HomeDoctor[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,11 +79,6 @@ export default function HomePage() {
       .finally(() => setLoading(false));
   }, [location, radiusKm]);
 
-  const goSearch = (e?: React.FormEvent, overrideQuery?: string) => {
-    if (e) e.preventDefault();
-    const q = (overrideQuery ?? query).trim();
-    router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
-  };
 
   const counts = useMemo(() => {
     let medical = 0;
@@ -112,98 +99,10 @@ export default function HomePage() {
     return shops.filter((s) => resolveCategoryId(s.categoryId || s.category, s.name) === activeTab);
   }, [shops, activeTab]);
 
-  const heroTitle = location?.label
-    ? t(`${location.label} में आपके पास दवा, डॉक्टर और अस्पताल`, `Medicines, doctors and hospitals near ${location.label}`)
-    : t("आपके पास दवा, डॉक्टर और अस्पताल", "Medicines, doctors and hospitals near you");
 
   return (
     <div className="space-y-6">
-      {/* Hero: medicine-list search */}
-      <section className="relative overflow-hidden rounded-[var(--radius-sheet)] bg-gradient-to-br from-[#074457] via-[#0A5A72] to-[#0B8763] text-white p-5 sm:p-8">
-        <div className="absolute inset-0 bg-cross-grid opacity-70" aria-hidden />
-        <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/10" aria-hidden />
-        <svg viewBox="0 0 240 40" className="absolute right-4 bottom-4 w-48 h-8 text-emerald-300/50" fill="none" aria-hidden>
-          <path className="ecg-line" d="M0 20 H70 L80 20 L88 6 L98 34 L108 12 L116 20 H150 L158 14 L166 20 H240" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <div className="relative space-y-4 max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold">
-            <HeartPulse className="w-3.5 h-3.5" aria-hidden /> {t("दवा • डॉक्टर • अस्पताल • एम्बुलेंस", "Medicines • Doctors • Hospitals • Ambulance")}
-          </span>
-          <h1 className="text-2xl sm:text-4xl font-bold leading-snug">{heroTitle}</h1>
-          <p className="text-emerald-50/90 text-sm sm:text-base">
-            {t(
-              "दवा की लिस्ट लिखें, हम बताएँगे कौन सा मेडिकल स्टोर पास में है और किसके पास स्टॉक है।",
-              "Type your medicine list and we show which nearby medical store has it in stock."
-            )}
-          </p>
-          <form onSubmit={(e) => goSearch(e)} className="flex gap-2 bg-white rounded-2xl p-1.5 shadow-lift">
-            <label className="flex-1 flex items-center gap-2 px-2.5">
-              <Pill className="w-5 h-5 text-[var(--emerald)] shrink-0" aria-hidden />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("जैसे: डोलो 650, ORS, विक्स", "e.g. Dolo 650, ORS, Vicks")}
-                className="w-full min-h-[44px] bg-transparent text-slate-900 text-base outline-none placeholder:text-slate-400"
-              />
-            </label>
-            <button
-              type="submit"
-              className="min-h-[44px] px-4 sm:px-5 rounded-xl bg-[var(--emerald)] hover:bg-[var(--emerald-dark)] text-white font-bold inline-flex items-center gap-2 cursor-pointer"
-            >
-              <Search className="w-4 h-4" /> <span className="max-[360px]:hidden">{t("खोजें", "Search")}</span>
-            </button>
-          </form>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-emerald-100 inline-flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5" aria-hidden /> {t("तुरंत खोजें:", "Quick:")}
-            </span>
-            {QUICK_MEDICINES.map((med) => (
-              <button
-                key={med}
-                type="button"
-                onClick={() => goSearch(undefined, med)}
-                className="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition cursor-pointer"
-              >
-                {med}
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <p className="text-xs text-emerald-50/80">
-              {t(
-                "दवा की खुराक या इलाज के लिए हमेशा डॉक्टर या फ़ार्मासिस्ट से पूछें।",
-                "Always ask a doctor or pharmacist about dosage or treatment."
-              )}
-            </p>
-            <a
-              href="#for-business"
-              className="text-xs font-bold text-white underline underline-offset-4 decoration-white/50 hover:decoration-white inline-flex items-center gap-1"
-            >
-              <Store className="w-3.5 h-3.5" aria-hidden />
-              {t("स्टोर या अस्पताल जोड़ना है?", "Add your store or hospital?")}
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Emergency */}
-      <section className="rounded-2xl bg-red-600 text-white p-4 flex items-center justify-between gap-3 shadow-card">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-            <Siren className="w-6 h-6" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <p className="font-bold">{t("इमरजेंसी में 108 पर कॉल करें", "In an emergency, call 108")}</p>
-            <p className="text-xs text-red-100">{t("सरकारी मुफ़्त एम्बुलेंस सेवा, 24 घंटे", "Free government ambulance, 24 hours")}</p>
-          </div>
-        </div>
-        <a
-          href="tel:108"
-          className="min-h-[48px] px-5 rounded-xl bg-white text-red-700 font-extrabold inline-flex items-center gap-2 shrink-0"
-        >
-          <PhoneCall className="w-4 h-4" /> 108
-        </a>
-      </section>
+      <HomeHero locationLabel={location?.label} />
 
       {/* What do you need */}
       <section className="space-y-3">

@@ -4,7 +4,7 @@
  * Home page sections that explain MediList plainly:
  * - PatientSteps: how a patient uses the site, in three steps.
  * - ForBusiness: what a medical store / hospital / wholesaler gets, how to join,
- *   the 10 designs, what we check, and what MediList is not.
+ *   the 15 designs, what we check, and what MediList is not.
  * - HomeFaq: short answers to the common questions.
  */
 import Link from "next/link";
@@ -87,7 +87,7 @@ const OFFERS = [
     hi: "अपना पब्लिक पेज",
     en: "Your own public page",
     descHi: "10 डिज़ाइन में से चुनें, अपना लिंक पाएँ। चाहें तो अपना डोमेन भी जोड़ें।",
-    descEn: "Pick one of 10 designs and get your own link. Add your own domain if you like.",
+    descEn: "Pick one of 15 designs and get your own link. Add your own domain if you like.",
   },
   {
     Icon: ShieldCheck,
@@ -212,7 +212,7 @@ export function ForBusiness() {
       {/* Designs */}
       <div className="space-y-3">
         <div>
-          <h3 className="text-base font-bold text-slate-900">{t("10 डिज़ाइन, जो चाहें चुनें", "10 designs, pick any")}</h3>
+          <h3 className="text-base font-bold text-slate-900">{t("15 डिज़ाइन, जो चाहें चुनें", "15 designs, pick any")}</h3>
           <p className="text-xs text-slate-500">
             {t("किसी भी डिज़ाइन पर क्लिक करके पूरा नमूना पेज देखें। बाद में कभी भी बदल सकते हैं।", "Tap any design to see a full sample page. You can change it later.")}
           </p>

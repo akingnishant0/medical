@@ -2069,7 +2069,7 @@ export default function ShopkeeperAppPage() {
           <div className="bg-white rounded-3xl border border-line shadow-card p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-bold text-base">पब्लिक पेज का डिज़ाइन (10 टेम्पलेट)</h2>
+                <h2 className="font-bold text-base">पब्लिक पेज का डिज़ाइन (15 टेम्पलेट)</h2>
                 <p className="text-[11px] text-muted">हर डिज़ाइन का लेआउट, रंग और फ़ॉन्ट अलग है। लाइसेंस की जानकारी हर डिज़ाइन में दिखती है।</p>
               </div>
               <Link

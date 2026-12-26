@@ -15,8 +15,8 @@ export interface PlatformFeatureItem {
 export const PLATFORM_FEATURES: PlatformFeatureItem[] = [
   {
     id: "page",
-    titleHi: "अपना पब्लिक पेज, 10 डिज़ाइन",
-    titleEn: "Your own public page, 10 designs",
+    titleHi: "अपना पब्लिक पेज, 15 डिज़ाइन",
+    titleEn: "Your own public page, 15 designs",
     descHi: "नाम, पता, समय, फ़ोन, नक्शा, लाइसेंस और फ़ोटो एक पेज पर। अपना लिंक मिलता है, चाहें तो अपना डोमेन भी जोड़ें।",
     descEn: "Name, address, hours, phone, map, licence and photos on one page. You get your own link and can add your own domain.",
     forHi: "सबके लिए",
@@ -98,8 +98,8 @@ export const REGISTRATION_STEPS: RegistrationStep[] = [
   {
     titleHi: "पेज का डिज़ाइन चुनें",
     titleEn: "Pick a page design",
-    descHi: "10 में से कोई भी डिज़ाइन। बाद में कभी भी बदल सकते हैं।",
-    descEn: "Any of the 10 designs. You can change it any time later.",
+    descHi: "15 में से कोई भी डिज़ाइन। बाद में कभी भी बदल सकते हैं।",
+    descEn: "Any of the 15 designs. You can change it any time later.",
   },
   {
     titleHi: "लाइसेंस और कागज़ जोड़ें",

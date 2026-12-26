@@ -141,7 +141,7 @@ export function PlatformFeaturesShowcase() {
       {/* Designs */}
       <section className="space-y-3" aria-labelledby="designs">
         <h2 id="designs" className="text-lg font-bold text-slate-900 inline-flex items-center gap-2">
-          <LayoutTemplate className="w-5 h-5 text-[var(--navy)]" aria-hidden /> {t("10 पेज डिज़ाइन", "10 page designs")}
+          <LayoutTemplate className="w-5 h-5 text-[var(--navy)]" aria-hidden /> {t("15 पेज डिज़ाइन", "15 page designs")}
         </h2>
         <TemplateStrip />
       </section>

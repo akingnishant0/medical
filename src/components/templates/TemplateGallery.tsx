@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Public gallery of the 10 page designs (/templates) and the same carousel
+ * Public gallery of the 15 page designs (/templates) and the same carousel
  * for the home and features pages. Each card shows a small website-like
  * preview (TemplateMiniSite) and links to a full sample page at /templates/[id].
  */
@@ -98,7 +98,7 @@ export function TemplateGallery() {
         <div className="absolute inset-0 bg-cross-grid opacity-50" aria-hidden />
         <div className="relative max-w-2xl space-y-3">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold">
-            {t("10 डिज़ाइन, सब मोबाइल पर बढ़िया", "10 designs, all made for mobile")}
+            {t(`${SHOP_THEMES.length} डिज़ाइन, सब मोबाइल पर बढ़िया`, `${SHOP_THEMES.length} designs, all made for mobile`)}
           </span>
           <h1 className="text-2xl sm:text-4xl font-bold leading-snug">
             {t("अपने पेज का डिज़ाइन पहले देखें, फिर चुनें", "See your page design first, then pick")}
@@ -174,7 +174,7 @@ export function TemplateStrip() {
     <div className="space-y-3">
       <TemplateCarousel />
       <Link href="/templates" className="text-sm font-bold text-[var(--navy)] inline-flex items-center gap-1 hover:underline">
-        {t("सभी 10 डिज़ाइन बड़े में देखें", "See all 10 designs in full")} <ArrowRight className="w-4 h-4" aria-hidden />
+        {t(`सभी ${SHOP_THEMES.length} डिज़ाइन बड़े में देखें`, `See all ${SHOP_THEMES.length} designs in full`)} <ArrowRight className="w-4 h-4" aria-hidden />
       </Link>
     </div>
   );
