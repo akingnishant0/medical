@@ -36,7 +36,11 @@ interface HomeDoctor {
   verified: boolean;
 }
 
-type HomeTab = "all" | "medical" | "health" | "doctors" | "ambulance";
+type HomeTab = "all" | "medical" | "janaushadhi" | "health" | "doctors" | "ambulance";
+
+function isJanAushadhiShop(s: { name: string; slug?: string }): boolean {
+  return /jan\s*aushadhi|janaushadhi|pmbjk|जन\s*औषधि/i.test(`${s.name} ${s.slug || ""}`);
+}
 
 /**
  * Home page for the medical app: medical stores, hospitals & clinics and
@@ -82,20 +86,23 @@ export default function HomePage() {
 
   const counts = useMemo(() => {
     let medical = 0;
+    let janaushadhi = 0;
     let health = 0;
     let ambulance = 0;
     for (const s of shops) {
+      if (isJanAushadhiShop(s)) janaushadhi++;
       const cat = resolveCategoryId(s.categoryId || s.category, s.name);
       if (cat === "medical") medical++;
       else if (cat === "health") health++;
       else if (cat === "ambulance") ambulance++;
     }
-    return { medical, health, ambulance, doctors: doctors.length };
+    return { medical, janaushadhi, health, ambulance, doctors: doctors.length };
   }, [shops, doctors.length]);
 
   const filteredShops = useMemo(() => {
     if (activeTab === "all") return shops;
     if (activeTab === "doctors") return [];
+    if (activeTab === "janaushadhi") return shops.filter((s) => isJanAushadhiShop(s));
     return shops.filter((s) => resolveCategoryId(s.categoryId || s.category, s.name) === activeTab);
   }, [shops, activeTab]);
 
@@ -155,6 +162,7 @@ export default function HomePage() {
           {[
             { id: "all" as const, label: t("सभी", "All"), count: shops.length, Icon: null },
             { id: "medical" as const, label: t("मेडिकल स्टोर", "Medical Stores"), count: counts.medical, Icon: Pill },
+            { id: "janaushadhi" as const, label: t("जन औषधि", "Jan Aushadhi"), count: counts.janaushadhi, Icon: Pill },
             { id: "health" as const, label: t("अस्पताल व क्लिनिक", "Hospitals & Clinics"), count: counts.health, Icon: Hospital },
             { id: "doctors" as const, label: t("डॉक्टर", "Doctors"), count: counts.doctors, Icon: Stethoscope },
             { id: "ambulance" as const, label: t("एम्बुलेंस", "Ambulance"), count: counts.ambulance, Icon: Ambulance },

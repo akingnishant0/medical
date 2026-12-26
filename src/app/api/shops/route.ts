@@ -89,6 +89,7 @@ export async function GET(req: NextRequest) {
             homeDelivery: s.homeDelivery,
             deliveryRadiusKm: s.deliveryRadiusKm,
             distanceKm,
+            createdAt: s.createdAt,
             updatedAt: s.updatedAt,
             hasFreshStock: freshCount > 0,
             couponsCount: coupons.length,
@@ -104,7 +105,16 @@ export async function GET(req: NextRequest) {
           };
         })
     )
-  ).sort((a, b) => a.distanceKm - b.distanceKm);
+  ).sort((a, b) => {
+    if (a.unclaimed !== b.unclaimed) return a.unclaimed ? 1 : -1;
+    if (a.verified !== b.verified) return b.verified ? 1 : -1;
+    const bucketA = Math.floor((a.distanceKm || 0) / 2);
+    const bucketB = Math.floor((b.distanceKm || 0) / 2);
+    if (bucketA !== bucketB) return bucketA - bucketB;
+    const createdDiff = Date.parse(b.createdAt || b.updatedAt) - Date.parse(a.createdAt || a.updatedAt);
+    if (Number.isFinite(createdDiff) && createdDiff !== 0) return createdDiff;
+    return a.distanceKm - b.distanceKm;
+  });
 
   const wholesalerCards = allWholesalers
     .filter((w) => isWholesalerPubliclyVisible(w))
