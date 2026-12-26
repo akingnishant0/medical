@@ -1,6 +1,6 @@
 /**
  * What MediList gives a business, and how to register. Plain statements about
- * the product only: no government-rule claims, no prices (plans are not final).
+ * the product only: no government-rule claims. Price: first month free, then ₹99/month.
  */
 export interface PlatformFeatureItem {
   id: "page" | "listing" | "qr" | "store-panel" | "health-panel" | "wholesale-panel";
@@ -108,10 +108,16 @@ export const REGISTRATION_STEPS: RegistrationStep[] = [
     descEn: "Licence number and photo, pharmacist details or GSTIN, whichever applies to your business.",
   },
   {
-    titleHi: "जाँच के बाद पेज लाइव",
-    titleEn: "Page goes live after the check",
-    descHi: "हमारी टीम जानकारी जाँचती है। इसके बाद आपका पेज सबको दिखता है और QR पोस्टर डाउनलोड कर सकते हैं।",
-    descEn: "Our team checks your details. Then your page is public and you can download the QR poster.",
+    titleHi: "जाँच के बाद पेज लाइव, पहला महीना फ़्री",
+    titleEn: "Page goes live after the check, first month free",
+    descHi: "हमारी टीम जानकारी जाँचती है। इसके बाद आपका पेज सबको दिखता है और QR पोस्टर डाउनलोड कर सकते हैं। अभी कोई भुगतान नहीं।",
+    descEn: "Our team checks your details. Then your page is public and you can download the QR poster. Nothing to pay yet.",
+  },
+  {
+    titleHi: "फ़्री महीने के बाद ₹99/माह",
+    titleEn: "₹99/month after the free month",
+    descHi: "महीना खत्म होने से पहले डैशबोर्ड याद दिलाता है। UPI से भुगतान करके UTR भेजें, पेज लाइव रहता है।",
+    descEn: "Your dashboard reminds you before the month ends. Pay by UPI and send the UTR, and your page stays live.",
   },
 ];
 

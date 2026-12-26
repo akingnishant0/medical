@@ -7,6 +7,8 @@ import {
   buildUpiPaymentLink,
   validateUtr,
   evaluateShopVisibility,
+  isPaidUntilCurrent,
+  pricingLine,
 } from "@/lib/compliance";
 import { getPrivateStorage } from "@/lib/storage";
 
@@ -29,6 +31,9 @@ export async function GET(req: NextRequest) {
     planStatus: shop.planStatus || (shop.status === "active" ? "active" : "pending_verification"),
     verificationRejectionReason: shop.verificationRejectionReason || null,
     paidUntil: shop.paidUntil || null,
+    freeTrialUntil:
+      ((shop.onboardingChecklist || {}) as unknown as { freeTrialUntil?: string }).freeTrialUntil || null,
+    pricingHi: pricingLine("hi"),
     visibility,
     monthlyFeeInr: upiConfig.monthlyFeeInr,
     gracePeriodDays: SUBSCRIPTION_CONFIG.gracePeriodDays,
@@ -109,10 +114,13 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const staysLive = shop.planStatus === "active" && isPaidUntilCurrent(shop.paidUntil);
   return NextResponse.json({
     ok: true,
     submission: created.submission,
-    planStatus: "payment_submitted",
-    messageHi: "आपका भुगतान विवरण (UTR) मिल गया। एडमिन जाँच के बाद दुकान लाइव हो जाएगी।",
+    planStatus: staysLive ? "active" : "payment_submitted",
+    messageHi: staysLive
+      ? "आपका भुगतान विवरण (UTR) मिल गया। दुकान लाइव रहेगी, जाँच के बाद अगला महीना जुड़ जाएगा।"
+      : "आपका भुगतान विवरण (UTR) मिल गया। एडमिन जाँच के बाद दुकान लाइव हो जाएगी।",
   });
 }

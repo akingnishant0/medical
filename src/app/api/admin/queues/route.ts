@@ -23,6 +23,7 @@ import {
 } from "@/lib/repo";
 import { getStore, saveStore, makeId } from "@/lib/store";
 import { verifySessionToken } from "@/lib/security";
+import { freeTrialEndDate, isPaidUntilCurrent } from "@/lib/compliance";
 import {
   emptyWholesalerCompliance,
   missingComplianceItems,
@@ -219,17 +220,39 @@ export async function POST(req: NextRequest) {
 
   const now = new Date().toISOString();
 
-  // 1) Shop Verification Queue (approve => verified_awaiting_payment; reject => rejected + reason)
+  // 1) Shop Verification Queue (approve => live on free trial; reject => rejected + reason)
   if (body.action === "verify_shop" && body.shopId) {
     const existing = await findShopById(body.shopId);
     if (!existing) return NextResponse.json({ error: "Shop not found" }, { status: 404 });
-    const updated = await updateShop(body.shopId, {
-      planStatus: body.decision === "approve" ? "verified_awaiting_payment" : "rejected",
-      verificationRejectionReason:
-        body.decision === "approve"
-          ? null
-          : body.reason || "दस्तावेज़ या जानकारी अपूर्ण है। कृपया सुधारकर दोबारा भेजें।",
-    });
+    let updated;
+    if (body.decision === "approve") {
+      // First approval: the shop goes live on a free trial (no payment up front).
+      // A shop that already used its trial or paid keeps its paid-until date.
+      const checklist = (existing.onboardingChecklist || {}) as unknown as Record<string, unknown>;
+      const trialUsed = Boolean(existing.paidUntil) || typeof checklist.freeTrialUntil === "string";
+      if (!trialUsed) {
+        const trialEnd = freeTrialEndDate();
+        updated = await updateShop(body.shopId, {
+          status: "active",
+          planStatus: "active",
+          paidUntil: trialEnd,
+          verificationRejectionReason: null,
+          onboardingChecklist: { ...checklist, freeTrialUntil: trialEnd } as unknown as typeof existing.onboardingChecklist,
+        });
+      } else {
+        const current = isPaidUntilCurrent(existing.paidUntil);
+        updated = await updateShop(body.shopId, {
+          ...(current ? { status: "active" as const } : {}),
+          planStatus: current ? "active" : "verified_awaiting_payment",
+          verificationRejectionReason: null,
+        });
+      }
+    } else {
+      updated = await updateShop(body.shopId, {
+        planStatus: "rejected",
+        verificationRejectionReason: body.reason || "दस्तावेज़ या जानकारी अपूर्ण है। कृपया सुधारकर दोबारा भेजें।",
+      });
+    }
     await recordAdminAuditLogRepo({
       adminId: session.userId,
       action: body.decision === "approve" ? "verification_approve" : "verification_reject",

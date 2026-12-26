@@ -1,16 +1,16 @@
 "use client";
 
 /**
- * Public gallery of the 10 page designs (/templates) and a compact strip
- * for the home page. Thumbnails are drawn with boxes (TemplateThumb), and
- * every card links to a full sample page at /templates/[id].
+ * Public gallery of the 10 page designs (/templates) and the same carousel
+ * for the home and features pages. Each card shows a small website-like
+ * preview (TemplateMiniSite) and links to a full sample page at /templates/[id].
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Eye, Hospital, Pill, Truck, RefreshCcw, ShieldCheck, Smartphone } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Eye, Hospital, Pill, Truck, RefreshCcw, ShieldCheck, Smartphone } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { SHOP_THEMES, type ShopThemeDef } from "@/lib/shop-themes";
-import { TemplateThumb } from "@/components/storefront/TemplatePicker";
+import { TemplateMiniSite } from "@/components/templates/TemplateMiniSite";
 import { DEMO_KINDS, type DemoKind } from "@/data/template-demo";
 
 const KIND_ICON = { pharmacy: Pill, hospital: Hospital, wholesaler: Truck } as const;
@@ -19,35 +19,71 @@ function cleanLabel(label: string): string {
   return label.replace(/^\d+\.\s*/, "");
 }
 
-function TemplateCard({ theme, kind, index }: { theme: ShopThemeDef; kind: DemoKind; index: number }) {
+function TemplateCard({ theme, kind, index }: { theme: ShopThemeDef; kind?: DemoKind; index: number }) {
   const { lang, t } = useI18n();
   return (
     <Link
-      href={`/templates/${theme.id}?kind=${kind}`}
-      className="group bg-white rounded-3xl border border-[var(--border)] p-2.5 shadow-card hover:shadow-lift hover:-translate-y-0.5 transition flex flex-col"
+      href={`/templates/${theme.id}${kind ? `?kind=${kind}` : ""}`}
+      className="group snap-start shrink-0 w-[80%] sm:w-[300px] bg-white rounded-3xl border border-[var(--border)] p-3 shadow-card hover:shadow-lift transition flex flex-col"
     >
-      <div className="relative aspect-[3/4] rounded-2xl overflow-hidden border border-black/5 bg-slate-50">
-        <TemplateThumb theme={theme} />
-        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/95 text-[11px] font-extrabold text-slate-800 shadow-sm tabular-nums">
-          {index + 1}
+      <div className="relative rounded-2xl border border-slate-200 bg-white overflow-hidden">
+        <div className="aspect-[16/11]">
+          <TemplateMiniSite theme={theme} />
+        </div>
+        <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-black/60 text-[10px] font-bold text-white tabular-nums">
+          {index + 1}/{SHOP_THEMES.length}
         </span>
         <span className="absolute inset-x-2 bottom-2 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition rounded-xl bg-slate-900/85 text-white text-xs font-bold py-2 inline-flex items-center justify-center gap-1.5">
           <Eye className="w-3.5 h-3.5" aria-hidden /> {t("पूरा नमूना देखें", "Open full sample")}
         </span>
       </div>
-      <div className="pt-2.5 px-1 pb-1 space-y-1 flex-1 flex flex-col">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-bold text-slate-900 leading-tight">{cleanLabel(lang === "hi" ? theme.labelHi : theme.labelEn)}</p>
-          <span className="flex items-center gap-0.5 shrink-0" aria-hidden>
-            {theme.swatches.map((c) => (
-              <span key={c} className="w-3 h-3 rounded-full border border-black/10" style={{ background: c }} />
-            ))}
-          </span>
-        </div>
-        <p className="text-xs text-slate-500 leading-snug line-clamp-2">{lang === "hi" ? theme.descHi : theme.descEn}</p>
-        <p className="mt-auto pt-1 text-[11px] font-semibold text-[var(--emerald-dark)]">{theme.bestForHi}</p>
+      <div className="pt-3 px-1 space-y-1 flex-1">
+        <p className="text-base font-bold text-[var(--navy)] leading-tight">{cleanLabel(lang === "hi" ? theme.labelHi : theme.labelEn)}</p>
+        <p className="text-sm text-slate-600 leading-snug line-clamp-2">{lang === "hi" ? theme.descHi : theme.descEn}</p>
       </div>
     </Link>
+  );
+}
+
+/** Swipe on phones, arrows on bigger screens. One row, no column grid. */
+export function TemplateCarousel({ kind }: { kind?: DemoKind }) {
+  const { t } = useI18n();
+  const rowRef = useRef<HTMLDivElement>(null);
+  const move = (dir: 1 | -1) => {
+    const row = rowRef.current;
+    if (!row) return;
+    const card = row.querySelector<HTMLElement>("a");
+    const step = card ? card.offsetWidth + 12 : row.clientWidth * 0.8;
+    row.scrollBy({ left: dir * step, behavior: "smooth" });
+  };
+  return (
+    <div className="relative">
+      <div
+        ref={rowRef}
+        className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth pb-2 -mx-1 px-1"
+        aria-label={t("पेज डिज़ाइन", "Page designs")}
+      >
+        {SHOP_THEMES.map((th, i) => (
+          <TemplateCard key={th.id} theme={th} kind={kind} index={i} />
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => move(-1)}
+        aria-label={t("पिछले डिज़ाइन", "Previous designs")}
+        className="hidden sm:flex absolute -left-3 top-[38%] w-10 h-10 rounded-full bg-white border border-[var(--border)] shadow-lift items-center justify-center text-slate-700 hover:bg-slate-50 cursor-pointer"
+      >
+        <ChevronLeft className="w-5 h-5" aria-hidden />
+      </button>
+      <button
+        type="button"
+        onClick={() => move(1)}
+        aria-label={t("अगले डिज़ाइन", "Next designs")}
+        className="hidden sm:flex absolute -right-3 top-[38%] w-10 h-10 rounded-full bg-white border border-[var(--border)] shadow-lift items-center justify-center text-slate-700 hover:bg-slate-50 cursor-pointer"
+      >
+        <ChevronRight className="w-5 h-5" aria-hidden />
+      </button>
+    </div>
   );
 }
 
@@ -113,11 +149,7 @@ export function TemplateGallery() {
             })}
           </div>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-          {SHOP_THEMES.map((th, i) => (
-            <TemplateCard key={th.id} theme={th} kind={kind} index={i} />
-          ))}
-        </div>
+        <TemplateCarousel kind={kind} />
       </div>
 
       <section className="rounded-3xl bg-white border border-[var(--border)] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-card">
@@ -135,27 +167,12 @@ export function TemplateGallery() {
   );
 }
 
-/** Small strip for the home page: 10 thumbnails that scroll sideways on phones. */
+/** Carousel plus a link to the full gallery, for the home and features pages. */
 export function TemplateStrip() {
-  const { lang, t } = useI18n();
+  const { t } = useI18n();
   return (
     <div className="space-y-3">
-      <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-1 px-1 lg:grid lg:grid-cols-5 lg:overflow-visible">
-        {SHOP_THEMES.map((th) => (
-          <Link
-            key={th.id}
-            href={`/templates/${th.id}`}
-            className="snap-start shrink-0 w-32 sm:w-36 lg:w-auto group rounded-2xl bg-white border border-[var(--border)] p-1.5 hover:shadow-lift transition"
-          >
-            <div className="aspect-[3/4] rounded-xl overflow-hidden border border-black/5">
-              <TemplateThumb theme={th} />
-            </div>
-            <p className="pt-1.5 px-0.5 text-[11px] font-bold text-slate-800 leading-tight truncate">
-              {cleanLabel(lang === "hi" ? th.labelHi : th.labelEn)}
-            </p>
-          </Link>
-        ))}
-      </div>
+      <TemplateCarousel />
       <Link href="/templates" className="text-sm font-bold text-[var(--navy)] inline-flex items-center gap-1 hover:underline">
         {t("सभी 10 डिज़ाइन बड़े में देखें", "See all 10 designs in full")} <ArrowRight className="w-4 h-4" aria-hidden />
       </Link>
