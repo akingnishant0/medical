@@ -162,33 +162,79 @@ async function insertUnclaimedRows(rows: UnclaimedRow[]): Promise<{ inserted: nu
   return { inserted, skipped };
 }
 
-function findCol(header: string[], aliases: string[]): number {
+export interface DirectoryMapping {
+  name: string;
+  address: string;
+  area: string;
+  state: string;
+  pincode: string;
+  lat: string;
+  lng: string;
+  code: string;
+  category: string;
+}
+
+function findColName(header: string[], aliases: string[]): string {
   const norm = header.map((h) => h.replace(/\s+/g, " ").trim().toLowerCase());
   for (const a of aliases) {
     const idx = norm.indexOf(a);
-    if (idx >= 0) return idx;
+    if (idx >= 0) return header[idx];
   }
   for (const a of aliases) {
     const idx = norm.findIndex((x) => x.includes(a));
-    if (idx >= 0) return idx;
+    if (idx >= 0) return header[idx];
   }
-  return -1;
+  return "";
 }
 
-function parseCsvDirectoryRows(csvText: string, preset: DirectoryPreset): UnclaimedRow[] {
+function autoGuessDirectoryMapping(header: string[]): DirectoryMapping {
+  return {
+    code: findColName(header, ["kendra code", "kendra_code", "store code", "code", "nin", "id", "sr no"]),
+    name: findColName(header, [
+      "kendra name", "store name", "hospital name", "facility name", "pharmacy name",
+      "clinic name", "firm name", "business name", "shop name", "outlet name", "title", "name", "pmbjk name",
+    ]) || header[0] || "",
+    address: findColName(header, ["address", "full address", "street", "location", "addr"]),
+    area: findColName(header, ["district", "city", "town", "area", "locality", "taluka", "block", "district name"]),
+    state: findColName(header, ["state", "state name", "pradesh"]),
+    pincode: findColName(header, ["pincode", "pin code", "pin", "postal code", "zip", "postcode"]),
+    lat: findColName(header, ["lat", "latitude", "y"]),
+    lng: findColName(header, ["lng", "lon", "long", "longitude", "x"]),
+    category: findColName(header, ["category", "type", "facility type", "vertical", "segment"]),
+  };
+}
+
+function parseCsvDirectoryRows(
+  csvText: string,
+  preset: DirectoryPreset,
+  customMapping?: Partial<DirectoryMapping>
+): UnclaimedRow[] {
   const records = parseCsvRecords(csvText).filter((r) => r.some((c) => c.trim() !== ""));
   if (records.length < 2) return [];
   const header = records[0];
+  const guessed = autoGuessDirectoryMapping(header);
+  const m: DirectoryMapping = {
+    code: customMapping?.code ?? guessed.code,
+    name: customMapping?.name ?? guessed.name,
+    address: customMapping?.address ?? guessed.address,
+    area: customMapping?.area ?? guessed.area,
+    state: customMapping?.state ?? guessed.state,
+    pincode: customMapping?.pincode ?? guessed.pincode,
+    lat: customMapping?.lat ?? guessed.lat,
+    lng: customMapping?.lng ?? guessed.lng,
+    category: customMapping?.category ?? guessed.category,
+  };
+  const colIdx = (colName: string) => (colName ? header.indexOf(colName) : -1);
 
-  const cCode = findCol(header, ["kendra code", "kendra_code", "store code", "code", "nin"]);
-  const cName = findCol(header, ["kendra name", "store name", "hospital name", "facility name", "name", "pmbjk name"]);
-  const cAddr = findCol(header, ["address", "full address", "location"]);
-  const cArea = findCol(header, ["district", "city", "area", "district name"]);
-  const cState = findCol(header, ["state", "state name"]);
-  const cPin = findCol(header, ["pincode", "pin code", "pin", "postal code"]);
-  const cLat = findCol(header, ["lat", "latitude"]);
-  const cLng = findCol(header, ["lng", "lon", "longitude"]);
-  const cCat = findCol(header, ["category", "type", "facility type"]);
+  const cCode = colIdx(m.code);
+  const cName = colIdx(m.name);
+  const cAddr = colIdx(m.address);
+  const cArea = colIdx(m.area);
+  const cState = colIdx(m.state);
+  const cPin = colIdx(m.pincode);
+  const cLat = colIdx(m.lat);
+  const cLng = colIdx(m.lng);
+  const cCat = colIdx(m.category);
 
   const out: UnclaimedRow[] = [];
   for (const r of records.slice(1).slice(0, 2000)) {
@@ -269,6 +315,7 @@ export async function POST(req: NextRequest) {
     action?: string;
     preset?: DirectoryPreset;
     csvText?: string;
+    mapping?: Partial<DirectoryMapping>;
     district?: string;
     lat?: number;
     lng?: number;
@@ -277,6 +324,29 @@ export async function POST(req: NextRequest) {
     body = (await req.json()) as typeof body;
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  if (body.action === "preview_csv") {
+    const records = parseCsvRecords(String(body.csvText || "")).filter((r) => r.some((c) => c.trim() !== ""));
+    if (records.length < 2) {
+      return NextResponse.json({ error: "CSV खाली है या हेडर के बाद कोई पंक्ति नहीं है।" }, { status: 400 });
+    }
+    const headers = records[0];
+    const mapping = autoGuessDirectoryMapping(headers);
+    const sampleRows = records.slice(1, 4).map((r) => {
+      const obj: Record<string, string> = {};
+      headers.forEach((h, i) => {
+        obj[h] = r[i] || "";
+      });
+      return obj;
+    });
+    return NextResponse.json({
+      ok: true,
+      headers,
+      mapping,
+      sampleRows,
+      totalRows: records.length - 1,
+    });
   }
 
   if (body.action === "import_csv") {
@@ -288,7 +358,7 @@ export async function POST(req: NextRequest) {
         ? body.preset
         : "medical";
     const csvText = String(body.csvText || "");
-    const rows = parseCsvDirectoryRows(csvText, preset);
+    const rows = parseCsvDirectoryRows(csvText, preset, body.mapping);
     if (rows.length === 0) {
       return NextResponse.json(
         { error: "CSV में कोई वैध पंक्ति नहीं मिली (कम से कम Name / District कॉलम ज़रूरी है)।" },

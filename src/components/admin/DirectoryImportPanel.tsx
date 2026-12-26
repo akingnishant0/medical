@@ -14,6 +14,12 @@ export function DirectoryImportPanel({
   const [districtSlug, setDistrictSlug] = useState(UP_DISTRICTS[0]?.slug || "lucknow");
   const [preset, setPreset] = useState<"janaushadhi" | "davaindia" | "hospital" | "medical">("janaushadhi");
   const [csvText, setCsvText] = useState("");
+  const [preview, setPreview] = useState<{
+    headers: string[];
+    mapping: Record<string, string>;
+    sampleRows: Array<Record<string, string>>;
+    totalRows: number;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [err, setErr] = useState("");
@@ -55,6 +61,27 @@ export function DirectoryImportPanel({
     }
   };
 
+  const handleCsvPreview = async (rawText: string) => {
+    setCsvText(rawText);
+    setPreview(null);
+    if (!rawText.trim()) return;
+    const res = await fetch("/api/admin/directory-import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "preview_csv", csvText: rawText }),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as {
+        ok?: boolean;
+        headers: string[];
+        mapping: Record<string, string>;
+        sampleRows: Array<Record<string, string>>;
+        totalRows: number;
+      };
+      if (data.ok) setPreview(data);
+    }
+  };
+
   const handleCsvImport = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!csvText.trim()) return;
@@ -65,7 +92,12 @@ export function DirectoryImportPanel({
       const res = await fetch("/api/admin/directory-import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "import_csv", preset, csvText }),
+        body: JSON.stringify({
+          action: "import_csv",
+          preset,
+          csvText,
+          mapping: preview?.mapping,
+        }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -82,6 +114,7 @@ export function DirectoryImportPanel({
         `CSV इम्पोर्ट पूरा: ${data.total ?? 0} पंक्तियाँ • ${data.inserted ?? 0} नए Unclaimed जोड़े गए • ${data.skipped ?? 0} स्किप।`
       );
       setCsvText("");
+      setPreview(null);
       await onImported();
     } finally {
       setBusy(false);
@@ -147,10 +180,10 @@ export function DirectoryImportPanel({
           </select>
           <input
             type="file"
-            accept=".csv,.txt"
+            accept=".csv,.txt,.tsv"
             onChange={async (e) => {
               const file = e.target.files?.[0];
-              if (file) setCsvText(await file.text());
+              if (file) await handleCsvPreview(await file.text());
             }}
             className="text-xs"
           />
@@ -162,14 +195,64 @@ export function DirectoryImportPanel({
           placeholder={"kendra_code,name,address,district,state,pincode,lat,lng\nPMBJK001,Jan Aushadhi Kendra Hazratganj,Station Road,Lucknow,Uttar Pradesh,226001,26.8467,80.9462"}
           className="w-full rounded-xl border border-slate-300 p-2.5 font-mono text-[11px]"
         />
-        <button
-          type="submit"
-          disabled={busy || !csvText.trim()}
-          className="px-4 py-2 rounded-lg bg-[#0FA67A] hover:bg-[#0B8763] text-white font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-        >
-          <Upload className="w-4 h-4" />
-          {t("Unclaimed डायरेक्टरी में इम्पोर्ट करें", "Import as Unclaimed Listings")}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={busy || !csvText.trim()}
+            onClick={() => void handleCsvPreview(csvText)}
+            className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer disabled:opacity-60"
+          >
+            {t("कॉलम ऑटो-मैप प्रीव्यू देखें", "Auto-Map Columns Preview")}
+          </button>
+          <button
+            type="submit"
+            disabled={busy || !csvText.trim()}
+            className="px-4 py-2 rounded-lg bg-[#0FA67A] hover:bg-[#0B8763] text-white font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+          >
+            <Upload className="w-4 h-4" />
+            {t("Unclaimed डायरेक्टरी में इम्पोर्ट करें", "Import as Unclaimed Listings")}
+          </button>
+        </div>
+
+        {preview && (
+          <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+            <div className="font-bold text-slate-800">
+              {t(`ऑटो-मैप प्रीव्यू (${preview.totalRows} पंक्तियाँ)`, `Auto-Map Preview (${preview.totalRows} rows)`)}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                { key: "name", label: "Name *" },
+                { key: "address", label: "Address" },
+                { key: "area", label: "District / City" },
+                { key: "pincode", label: "Pincode" },
+                { key: "state", label: "State" },
+                { key: "code", label: "Code" },
+                { key: "lat", label: "Lat" },
+                { key: "lng", label: "Lng" },
+              ].map((f) => (
+                <label key={f.key} className="space-y-0.5 block">
+                  <span className="text-[10px] font-bold text-slate-500">{f.label}</span>
+                  <select
+                    value={preview.mapping[f.key] || ""}
+                    onChange={(e) =>
+                      setPreview((p) =>
+                        p ? { ...p, mapping: { ...p.mapping, [f.key]: e.target.value } } : null
+                      )
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-2 py-1 bg-white text-[11px]"
+                  >
+                    <option value="">— {t("छोड़ें", "Ignore")} —</option>
+                    {preview.headers.map((h) => (
+                      <option key={h} value={h}>
+                        {h}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
       </form>
     </div>
   );
