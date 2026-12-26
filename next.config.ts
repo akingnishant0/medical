@@ -11,6 +11,19 @@ const nextConfig: NextConfig = {
       { source: "/guides/:slug", destination: "/features", permanent: true },
     ];
   },
+  // Security headers on every route. Nothing in the app is shown inside an
+  // iframe (custom domains use a rewrite in src/proxy.ts), so DENY is safe.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
+    ];
+  },
   partialPrefetching: true,
   images: {
     formats: ["image/avif", "image/webp"],
