@@ -689,7 +689,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
                 <div className="hidden sm:block font-bold text-white mb-1">{t("सुरक्षा और भरोसा", "Trust & Privacy")}</div>
                 <Link href="/doctors" className="py-1 hover:text-[var(--emerald)]">{t("डॉक्टर व क्लिनिक", "Doctors & Clinics")}</Link>
                 <Link href="/features" className="py-1 hover:text-[var(--emerald)]">{t("रजिस्ट्रेशन और फ़ीचर", "Registration & features")}</Link>
-                <Link href="/templates" className="py-1 hover:text-[var(--emerald)]">{t("10 पेज डिज़ाइन", "10 page designs")}</Link>
+                <Link href="/templates" className="py-1 hover:text-[var(--emerald)]">{t("15 पेज डिज़ाइन", "15 page designs")}</Link>
                 <Link href="/account" className="py-1 hover:text-[var(--emerald)]">{t("मरीज़ / ग्राहक लॉगिन", "Patient / Customer Login")}</Link>
                 <Link href="/support" className="py-1 hover:text-[var(--emerald)]">{t("सहायता / सपोर्ट फॉर्म", "Help & Support Form")}</Link>
                 <a

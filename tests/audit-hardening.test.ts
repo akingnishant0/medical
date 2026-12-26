@@ -422,9 +422,9 @@ describe("Security Hardening, Support & SEO", () => {
     }
   });
 
-  it("lists all 10 page designs in the sitemap for the public design gallery", async () => {
+  it("lists all 15 page designs in the sitemap for the public design gallery", async () => {
     const s = await sitemap();
-    assert.equal(SHOP_THEMES.length, 10);
+    assert.equal(SHOP_THEMES.length, 15);
     for (const th of SHOP_THEMES) {
       assert.ok(s.some((entry) => entry.url.endsWith(`/templates/${th.id}`)), th.id);
     }

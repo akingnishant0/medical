@@ -207,6 +207,122 @@ export function TemplateThumb({ theme }: { theme: ShopThemeDef }) {
           </div>
         </div>
       );
+    case "saffron":
+      return (
+        <div className="h-full bg-orange-50 flex flex-col">
+          <div className="bg-orange-700 p-2 space-y-1 bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.12)_0_6px,transparent_6px_12px)]">
+            <Bar cls="h-2.5 w-16 bg-white" />
+            <Bar cls="h-1 w-10 bg-white/60" />
+          </div>
+          <span className="block h-1 bg-[repeating-linear-gradient(90deg,#FDBA74_0_8px,#C2410C_8px_16px)]" />
+          <div className="p-1.5 flex gap-1">
+            <span className="h-2.5 w-8 rounded bg-orange-700" />
+            <span className="h-2.5 w-7 rounded border border-orange-200 bg-white" />
+          </div>
+          <div className="px-1.5 grid grid-cols-2 gap-1 flex-1 pb-1.5">
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className="rounded bg-white border border-orange-100" />
+            ))}
+          </div>
+        </div>
+      );
+    case "split":
+      return (
+        <div className="h-full bg-teal-50 p-1.5 flex flex-col gap-1">
+          <div className="grid grid-cols-[1.4fr_1fr] rounded-lg overflow-hidden border border-teal-100 bg-white">
+            <div className="p-1.5 space-y-1">
+              <Bar cls="h-1.5 w-10 bg-teal-900" />
+              <Bar cls="h-1 w-8 bg-slate-300" />
+              <span className="block h-2 w-7 rounded-full bg-emerald-700" />
+            </div>
+            <div className="bg-gradient-to-br from-emerald-700 to-teal-600 p-1 space-y-1">
+              <Bar cls="h-1 w-6 bg-white/80" />
+              <div className="grid grid-cols-3 gap-0.5">
+                {[0, 1, 2].map((i) => (
+                  <span key={i} className="h-2 rounded-sm bg-white/25" />
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="flex-1 space-y-1">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="flex items-center gap-1 bg-white rounded-md border border-teal-100 p-0.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-teal-100" />
+                <Bar cls="h-1 flex-1 bg-slate-300" />
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    case "maroon":
+      return (
+        <div className="h-full bg-[#FFFBF2] p-1.5 flex flex-col gap-1">
+          <div className="rounded bg-[#7F1D1D] p-0.5">
+            <div className="rounded-sm border border-[#D4A373] bg-[#FFFBF2] py-2 flex flex-col items-center gap-1">
+              <span className="w-4 h-4 rounded-full bg-[#7F1D1D]" />
+              <Bar cls="h-1.5 w-12 bg-[#7F1D1D]" />
+              <span className="block h-px w-8 bg-[#D4A373]" />
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-1 flex-1">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <span key={i} className="rounded-sm bg-white border border-[#EADBC8]" />
+            ))}
+          </div>
+        </div>
+      );
+    case "slate":
+      return (
+        <div className="h-full bg-slate-100 flex flex-col">
+          <div className="bg-slate-900 p-2 space-y-1">
+            <Bar cls="h-2 w-14 bg-white" />
+            <Bar cls="h-1 w-8 bg-sky-400" />
+          </div>
+          <div className="grid grid-cols-3 bg-slate-800">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="h-4 border-r last:border-0 border-slate-700 flex items-center px-1">
+                <Bar cls="h-1.5 w-4 bg-sky-300" />
+              </span>
+            ))}
+          </div>
+          <div className="p-1.5 space-y-1 flex-1">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="flex items-center gap-1 bg-white border border-slate-200 p-0.5">
+                <span className="w-2.5 h-2.5 bg-slate-200" />
+                <Bar cls="h-1 flex-1 bg-slate-300" />
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    case "token":
+      return (
+        <div className="h-full bg-[#FAF5FF] p-1.5 flex flex-col gap-1">
+          <div className="relative rounded-lg bg-violet-700 p-1.5 overflow-hidden">
+            <span className="absolute -left-1 top-1/2 w-2 h-2 rounded-full bg-[#FAF5FF]" />
+            <span className="absolute -right-1 top-1/2 w-2 h-2 rounded-full bg-[#FAF5FF]" />
+            <div className="flex justify-between items-start">
+              <Bar cls="h-1.5 w-10 bg-white" />
+              <span className="-rotate-6 border border-yellow-300 rounded px-0.5 text-[6px] font-black text-yellow-300">OPEN</span>
+            </div>
+            <span className="block border-t border-dashed border-white/40 my-1" />
+            <div className="grid grid-cols-3 gap-0.5">
+              {[0, 1, 2].map((i) => (
+                <span key={i} className="h-1.5 rounded-sm bg-white/30" />
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-1">
+            <span className="h-2.5 rounded bg-violet-700" />
+            <span className="h-2.5 rounded bg-yellow-300" />
+          </div>
+          <div className="flex gap-1 flex-1 overflow-hidden">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="w-8 shrink-0 rounded-lg bg-white border border-violet-100" />
+            ))}
+          </div>
+        </div>
+      );
     default:
       return (
         <div className="h-full bg-emerald-50 p-1.5 flex flex-col gap-1">

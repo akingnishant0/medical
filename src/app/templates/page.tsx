@@ -3,12 +3,12 @@ import { TemplateGallery } from "@/components/templates/TemplateGallery";
 import { buildBreadcrumbSchema, SITE_URL } from "@/lib/seo/schema";
 
 export const metadata: Metadata = {
-  title: "10 Page Designs for Medical Stores, Hospitals & Wholesalers | MediList",
+  title: "15 Page Designs for Medical Stores, Hospitals & Wholesalers | MediList",
   description:
-    "See all 10 MediList public page designs with full sample pages for medical stores, hospitals, clinics and medicine wholesalers. Switch designs any time.",
+    "See all 15 MediList public page designs with full sample pages for medical stores, hospitals, clinics and medicine wholesalers. Switch designs any time.",
   alternates: { canonical: "/templates" },
   openGraph: {
-    title: "MediList — 10 page designs",
+    title: "MediList — 15 page designs",
     description: "Full sample pages for every design. Pick one when you register.",
     url: `${SITE_URL}/templates`,
     type: "website",

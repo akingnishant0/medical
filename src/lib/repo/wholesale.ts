@@ -459,7 +459,7 @@ export async function updateWholesalerUiThemeRepo(wholesalerId: string, uiTheme:
       return true;
     } catch (err) {
       const code = (err as { code?: string }).code;
-      // 42703 undefined_column (first SQL not run), 23514 check_violation (10-design SQL not run)
+      // 42703 undefined_column (first SQL not run), 23514 check_violation (15-design SQL not run)
       if (code === "42703" || code === "23514") return false;
       throw err;
     }

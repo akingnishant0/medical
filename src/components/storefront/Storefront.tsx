@@ -1,5 +1,5 @@
 /**
- * Building blocks for the 10 public page templates (medical store, wholesaler, hospital, clinic, lab, ambulance).
+ * Building blocks for the 15 public page templates (medical store, wholesaler, hospital, clinic, lab, ambulance).
  * No hooks here, so these work in both server pages (/w/[id]) and client pages (/s/[slug]).
  */
 import type { ReactNode } from "react";
@@ -245,6 +245,16 @@ export function StoreHero(props: StoreHeroProps) {
       return <HeroBento {...props} />;
     case "editorial":
       return <HeroEditorial {...props} />;
+    case "saffron":
+      return <HeroSaffron {...props} />;
+    case "split":
+      return <HeroSplit {...props} />;
+    case "maroon":
+      return <HeroMaroon {...props} />;
+    case "slate":
+      return <HeroSlate {...props} />;
+    case "token":
+      return <HeroToken {...props} />;
     default:
       return <HeroCare {...props} />;
   }
@@ -953,6 +963,354 @@ function HeroEditorial(p: StoreHeroProps) {
         </div>
       </div>
       <div className="flex justify-end px-1">
+        <VerifiedLink theme={theme} count={p.verifiedCount} href={p.licenceHref} />
+      </div>
+      {p.search}
+    </section>
+  );
+}
+
+/** 11. Saffron Signboard: striped signboard banner, big uppercase name, pill buttons below. */
+function HeroSaffron(p: StoreHeroProps) {
+  const { theme } = p;
+  return (
+    <section className="space-y-3">
+      <div className="rounded-xl overflow-hidden shadow-lift border border-orange-200">
+        <div className="relative bg-orange-700 text-white px-4 sm:px-6 py-6 sm:py-8 bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.07)_0_14px,transparent_14px_28px)]">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <Monogram theme={theme} name={p.name} kind={p.kind} photoUrl={p.photoUrl} />
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-orange-100">{p.kindLabel}</p>
+                <h1 translate="no" className="text-2xl sm:text-4xl font-black uppercase leading-tight tracking-tight break-words">
+                  {p.name}
+                </h1>
+              </div>
+            </div>
+            {p.topRight}
+          </div>
+          <p className="mt-3 text-sm text-orange-50 max-w-xl">{p.tagline}</p>
+        </div>
+        <div className="h-2 bg-[repeating-linear-gradient(90deg,#FDBA74_0_18px,#C2410C_18px_36px)]" aria-hidden />
+        <div className="bg-white px-4 sm:px-6 py-3 flex flex-wrap items-center gap-2">
+          <span className={cx("px-3 py-1 rounded-full text-xs font-bold", p.open ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-600")}>
+            ● {p.openLabel}
+          </span>
+          <span className="text-xs font-semibold text-stone-600 inline-flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5 text-orange-600" aria-hidden /> {p.hoursLabel}
+          </span>
+          {p.badges.map((b) => (
+            <span key={b.label} className={cx("px-2.5 py-1 rounded-full text-[11px] font-bold", toneCls(theme, b.tone))}>
+              {b.label}
+            </span>
+          ))}
+          <RatingPill rating={p.rating} />
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {p.actions.map((a, i) => (
+          <ActionButton
+            key={a.key}
+            action={a}
+            className={cx(
+              "min-h-[46px] inline-flex items-center gap-2 px-5 rounded-lg text-sm font-bold transition tap-scale",
+              a.icon === "emergency"
+                ? "bg-red-600 text-white"
+                : i === 0
+                  ? "bg-orange-700 hover:bg-orange-800 text-white"
+                  : "bg-white border border-orange-200 text-orange-900 hover:bg-orange-50"
+            )}
+          />
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-stone-600">
+        <span className="inline-flex items-center gap-1.5">
+          <MapPin className="w-3.5 h-3.5 text-orange-600" aria-hidden /> {p.address}
+        </span>
+        <VerifiedLink theme={theme} count={p.verifiedCount} href={p.licenceHref} />
+      </div>
+      {p.search}
+    </section>
+  );
+}
+
+/** 12. Mint Split: two halves, name and actions left, hours / stats panel right. */
+function HeroSplit(p: StoreHeroProps) {
+  const { theme } = p;
+  return (
+    <section className="space-y-3">
+      <div className="grid grid-cols-1 md:grid-cols-[1.4fr_1fr] rounded-2xl overflow-hidden border border-teal-100 shadow-card bg-white">
+        <div className="p-5 sm:p-7 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <span className="px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-[11px] font-bold">{p.kindLabel}</span>
+            {p.topRight}
+          </div>
+          <div className="flex items-center gap-3">
+            <Monogram theme={theme} name={p.name} kind={p.kind} photoUrl={p.photoUrl} />
+            <h1 translate="no" className={cx("text-2xl sm:text-3xl font-extrabold text-teal-950 leading-tight break-words", theme.fontHeading)}>
+              {p.name}
+            </h1>
+          </div>
+          <p className="text-sm text-slate-600">{p.tagline}</p>
+          <div className="flex flex-wrap gap-2">
+            {p.actions.map((a, i) => (
+              <ActionButton
+                key={a.key}
+                action={a}
+                className={cx(
+                  "min-h-[46px] inline-flex items-center gap-2 px-5 rounded-full text-sm font-bold transition tap-scale",
+                  a.icon === "emergency"
+                    ? "bg-red-600 text-white"
+                    : i === 0
+                      ? "bg-emerald-700 hover:bg-emerald-800 text-white"
+                      : "bg-teal-50 hover:bg-teal-100 text-teal-900"
+                )}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="bg-gradient-to-br from-emerald-700 to-teal-600 text-white p-5 sm:p-7 flex flex-col gap-3 justify-center">
+          <div className="flex items-center gap-2">
+            <span className={cx("w-2.5 h-2.5 rounded-full", p.open ? "bg-emerald-300" : "bg-white/40")} aria-hidden />
+            <span className="text-sm font-bold">{p.openLabel}</span>
+          </div>
+          <div>
+            <p className="text-[11px] uppercase tracking-wider text-teal-100">समय</p>
+            <p className="text-base font-bold">{p.hoursLabel}</p>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {p.stats.slice(0, 3).map((s) => (
+              <div key={s.label} className="rounded-xl bg-white/12 border border-white/20 px-2 py-2 text-center">
+                <div className="text-sm font-extrabold leading-tight">{s.value}</div>
+                <div className="text-[10px] text-teal-100 mt-0.5">{s.label}</div>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {p.badges.map((b) => (
+              <span key={b.label} className="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold">
+                {b.label}
+              </span>
+            ))}
+            <RatingPill rating={p.rating} light />
+          </div>
+          <VerifiedLink theme={theme} count={p.verifiedCount} href={p.licenceHref} light />
+        </div>
+      </div>
+      <p className="px-1 text-xs text-slate-500 inline-flex items-center gap-1.5">
+        <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden /> {p.address}
+      </p>
+      {p.search}
+    </section>
+  );
+}
+
+/** 13. Royal Maroon: cream card inside a double maroon frame, centred serif name. */
+function HeroMaroon(p: StoreHeroProps) {
+  const { theme } = p;
+  return (
+    <section className="space-y-3">
+      <div className="rounded-lg bg-[#7F1D1D] p-1.5 shadow-lift">
+        <div className="rounded-md border-2 border-[#D4A373] bg-[#FFFBF2] px-5 py-7 sm:px-10 sm:py-9 text-center space-y-3 relative">
+          <div className="absolute right-3 top-3">{p.topRight}</div>
+          <div className="flex justify-center">
+            <Monogram theme={theme} name={p.name} kind={p.kind} photoUrl={p.photoUrl} size="lg" />
+          </div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#9A3412]">{p.kindLabel}</p>
+          <h1 translate="no" className={cx("text-3xl sm:text-4xl font-bold text-[#7F1D1D] leading-tight break-words", theme.fontHeading)}>
+            {p.name}
+          </h1>
+          <div className="flex items-center justify-center gap-2" aria-hidden>
+            <span className="h-px w-12 bg-[#D4A373]" />
+            <span className="w-1.5 h-1.5 rotate-45 bg-[#D4A373]" />
+            <span className="h-px w-12 bg-[#D4A373]" />
+          </div>
+          <p className="text-sm text-[#5B4A3F] max-w-lg mx-auto">{p.tagline}</p>
+          <div className="flex flex-wrap justify-center gap-2 text-[11px] font-semibold">
+            <span className={cx("px-3 py-1 rounded-md border", p.open ? "border-emerald-600/40 text-emerald-800" : "border-[#EADBC8] text-[#8B7A66]")}>
+              {p.openLabel} · {p.hoursLabel}
+            </span>
+            {p.badges.map((b) => (
+              <span key={b.label} className="px-3 py-1 rounded-md border border-[#D4A373] text-[#7F1D1D]">
+                {b.label}
+              </span>
+            ))}
+            <RatingPill rating={p.rating} />
+          </div>
+          <div className="flex flex-wrap justify-center gap-2 pt-1">
+            {p.actions.map((a, i) => (
+              <ActionButton
+                key={a.key}
+                action={a}
+                className={cx(
+                  "min-h-[46px] inline-flex items-center gap-2 px-5 rounded-md text-sm font-semibold transition tap-scale",
+                  a.icon === "emergency"
+                    ? "bg-red-600 text-white"
+                    : i === 0
+                      ? "bg-[#7F1D1D] hover:bg-[#6B1717] text-[#FFFBF2]"
+                      : "border border-[#D4A373] text-[#7F1D1D] hover:bg-[#FFF4E2]"
+                )}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#8B7A66]">
+        <span className="inline-flex items-center gap-1.5">
+          <MapPin className="w-3.5 h-3.5 text-[#9A3412]" aria-hidden /> {p.address}
+        </span>
+        <VerifiedLink theme={theme} count={p.verifiedCount} href={p.licenceHref} />
+      </div>
+      {p.search}
+    </section>
+  );
+}
+
+/** 14. Slate Pro: dark slate header bar, big-number stats strip, square corners. */
+function HeroSlate(p: StoreHeroProps) {
+  const { theme } = p;
+  return (
+    <section className="rounded-md overflow-hidden border border-slate-200 bg-white shadow-sm">
+      <div className="bg-slate-900 text-white px-4 sm:px-6 py-5 sm:py-6">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <Monogram theme={theme} name={p.name} kind={p.kind} photoUrl={p.photoUrl} />
+            <div className="min-w-0">
+              <h1 translate="no" className={cx("text-xl sm:text-3xl font-extrabold leading-tight tracking-tight break-words", theme.fontHeading)}>
+                {p.name}
+              </h1>
+              <p className="text-xs text-slate-300 mt-0.5 inline-flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-400" aria-hidden /> {p.kindLabel}
+              </p>
+            </div>
+          </div>
+          {p.topRight}
+        </div>
+        <p className="mt-3 text-sm text-slate-300 max-w-2xl">{p.tagline}</p>
+      </div>
+      <div className="grid grid-cols-3 bg-slate-800 text-white">
+        {p.stats.slice(0, 3).map((s) => (
+          <div key={s.label} className="px-3 py-3 border-r last:border-0 border-slate-700">
+            <div className="text-lg sm:text-2xl font-black leading-none text-sky-300">{s.value}</div>
+            <div className="text-[10px] uppercase tracking-wider text-slate-400 mt-1">{s.label}</div>
+          </div>
+        ))}
+      </div>
+      <div className="p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={cx("px-2.5 py-1 rounded text-[11px] font-bold", p.open ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600")}>
+            {p.openLabel}
+          </span>
+          <span className="text-xs text-slate-600 inline-flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5 text-slate-500" aria-hidden /> {p.hoursLabel}
+          </span>
+          {p.badges.map((b) => (
+            <span key={b.label} className={cx("px-2.5 py-1 rounded text-[11px] font-bold", toneCls(theme, b.tone))}>
+              {b.label}
+            </span>
+          ))}
+          <RatingPill rating={p.rating} />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {p.actions.map((a, i) => (
+            <ActionButton
+              key={a.key}
+              action={a}
+              className={cx(
+                "min-h-[44px] inline-flex items-center gap-2 px-4 rounded-md text-sm font-semibold transition tap-scale",
+                a.icon === "emergency"
+                  ? "bg-red-600 text-white"
+                  : i === 0
+                    ? "bg-slate-900 hover:bg-slate-800 text-white"
+                    : "border border-slate-300 text-slate-800 hover:bg-slate-50"
+              )}
+            />
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-sky-600" aria-hidden /> {p.address}
+          </span>
+          <VerifiedLink theme={theme} count={p.verifiedCount} href={p.licenceHref} />
+        </div>
+        {p.search}
+      </div>
+    </section>
+  );
+}
+
+/** 15. Token Card: OPD-token style card with notched edges and an open-now stamp. */
+function HeroToken(p: StoreHeroProps) {
+  const { theme } = p;
+  return (
+    <section className="space-y-3">
+      <div className="relative rounded-2xl bg-violet-700 text-white overflow-hidden shadow-lift">
+        <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#FAF5FF]" aria-hidden />
+        <span className="absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#FAF5FF]" aria-hidden />
+        <div className="px-5 sm:px-8 pt-5 pb-4 flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <Monogram theme={theme} name={p.name} kind={p.kind} photoUrl={p.photoUrl} />
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-violet-200">{p.kindLabel}</p>
+              <h1 translate="no" className={cx("text-2xl sm:text-3xl font-extrabold leading-tight break-words", theme.fontHeading)}>
+                {p.name}
+              </h1>
+            </div>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            {p.topRight}
+            <span
+              className={cx(
+                "rotate-[-8deg] border-2 rounded-lg px-2 py-0.5 text-xs font-black uppercase",
+                p.open ? "border-yellow-300 text-yellow-300" : "border-white/40 text-white/60"
+              )}
+            >
+              {p.openLabel}
+            </span>
+          </div>
+        </div>
+        <div className="mx-5 sm:mx-8 border-t-2 border-dashed border-white/30" aria-hidden />
+        <div className="px-5 sm:px-8 py-4 grid grid-cols-3 gap-2">
+          {p.stats.slice(0, 3).map((s) => (
+            <div key={s.label}>
+              <div className="text-[10px] uppercase tracking-wider text-violet-200">{s.label}</div>
+              <div className="text-base font-extrabold">{s.value}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="text-sm text-slate-600 px-1">{p.tagline}</p>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        {p.actions.map((a, i) => (
+          <ActionButton
+            key={a.key}
+            action={a}
+            className={cx(
+              "min-h-[48px] inline-flex items-center justify-center gap-2 px-3 rounded-xl text-sm font-bold transition tap-scale",
+              a.icon === "emergency"
+                ? "bg-red-600 text-white"
+                : i === 0
+                  ? "bg-violet-700 hover:bg-violet-800 text-white"
+                  : i === 1
+                    ? "bg-yellow-300 hover:bg-yellow-400 text-violet-950"
+                    : "bg-white border border-violet-200 text-violet-900"
+            )}
+          />
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 px-1 text-xs text-slate-600">
+        <span className="inline-flex items-center gap-1">
+          <Clock className="w-3.5 h-3.5 text-violet-600" aria-hidden /> {p.hoursLabel}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <MapPin className="w-3.5 h-3.5 text-violet-600" aria-hidden /> {p.address}
+        </span>
+        {p.badges.map((b) => (
+          <span key={b.label} className={cx("px-2.5 py-1 rounded-full text-[11px] font-bold", toneCls(theme, b.tone))}>
+            {b.label}
+          </span>
+        ))}
+        <RatingPill rating={p.rating} />
         <VerifiedLink theme={theme} count={p.verifiedCount} href={p.licenceHref} />
       </div>
       {p.search}

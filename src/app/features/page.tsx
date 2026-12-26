@@ -7,7 +7,7 @@ import { buildBreadcrumbSchema, SITE_URL } from "@/lib/seo/schema";
 export const metadata: Metadata = {
   title: "What MediList Offers & How to Register | MediList",
   description:
-    "What medical stores, hospitals, clinics and wholesalers get on MediList: a public page with 10 designs, listing in search, counter QR poster and business panels. Registration in 6 steps.",
+    "What medical stores, hospitals, clinics and wholesalers get on MediList: a public page with 15 designs, listing in search, counter QR poster and business panels. Registration in 6 steps.",
   alternates: { canonical: "/features" },
   openGraph: {
     title: "MediList — what you get and how to register",

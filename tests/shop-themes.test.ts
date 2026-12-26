@@ -8,19 +8,19 @@ import {
   getShopTheme,
 } from "../src/lib/shop-themes";
 
-test("there are exactly 10 templates and each has its own layout", () => {
-  assert.equal(SHOP_THEMES.length, 10);
+test("there are exactly 15 templates and each has its own hero layout", () => {
+  assert.equal(SHOP_THEMES.length, 15);
   assert.deepEqual(SHOP_THEMES.map((t) => t.id), [...SHOP_THEME_IDS]);
-  assert.equal(new Set(SHOP_THEMES.map((t) => t.hero)).size, 10);
+  assert.equal(new Set(SHOP_THEMES.map((t) => t.hero)).size, 15);
   assert.equal(new Set(SHOP_THEMES.map((t) => t.catalog)).size, 10);
   assert.equal(new Set(SHOP_THEMES.map((t) => t.fontHeading)).size >= 3, true);
 });
 
-test("every category gets all 10 templates with its best fit first", () => {
+test("every category gets all 15 templates with its best fit first", () => {
   for (const cat of ["Medical", "medical", "health", "ambulance", "wholesaler", "other", null]) {
     const list = getTemplatesForCategory(cat);
-    assert.equal(list.length, 10);
-    assert.equal(new Set(list.map((t) => t.id)).size, 10);
+    assert.equal(list.length, 15);
+    assert.equal(new Set(list.map((t) => t.id)).size, 15);
   }
   assert.equal(getTemplatesForCategory("medical")[0].id, "care");
   assert.equal(getTemplatesForCategory("health")[0].id, "clinic");
@@ -65,6 +65,6 @@ test("public profile never carries the OPD queue or other patient data", async (
 
 test("the wholesaler SQL allows every template id", async () => {
   const { readFileSync } = await import("node:fs");
-  const sql = readFileSync(new URL("../supabase/migrations/20261223000300_wholesaler_ui_theme_10.sql", import.meta.url), "utf8");
+  const sql = readFileSync(new URL("../supabase/migrations/20261226000200_wholesaler_ui_theme_15.sql", import.meta.url), "utf8");
   for (const id of SHOP_THEME_IDS) assert.match(sql, new RegExp(`'${id}'`));
 });
