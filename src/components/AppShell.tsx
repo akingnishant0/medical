@@ -702,6 +702,7 @@ function AppShellConnected({ children }: { children: React.ReactNode }) {
                   {t("WhatsApp सहायता: +91 85275 34903", "WhatsApp Help: +91 85275 34903")}
                 </a>
                 <Link href="/privacy" className="py-1 hover:text-[var(--emerald)]">{t("DPDP गोपनीयता / डेटा हटाएँ", "Privacy / Delete Data")}</Link>
+                <Link href="/terms" className="py-1 hover:text-[var(--emerald)]">{t("नियम और शर्तें (Terms)", "Terms & Conditions")}</Link>
               </div>
             </div>
           </div>

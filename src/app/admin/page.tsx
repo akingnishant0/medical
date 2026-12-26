@@ -223,7 +223,7 @@ export default function AdminPage() {
     name: "",
     ownerName: "",
     phone: "",
-    category: "Kirana",
+    category: "Medical",
     area: "Lucknow",
     address: "",
     pincode: "226001",
@@ -603,7 +603,7 @@ export default function AdminPage() {
                   name: "",
                   ownerName: "",
                   phone: "",
-                  category: "Kirana",
+                  category: "Medical",
                   area: "Lucknow",
                   address: "",
                   pincode: "226001",
@@ -627,25 +627,13 @@ export default function AdminPage() {
                 onChange={(e) => setNewShop({ ...newShop, category: e.target.value })}
                 className="rounded-lg border border-slate-300 px-3 py-2 bg-white"
               >
-                <option value="Kirana">🛒 किराना स्टोर</option>
-                <option value="Supermarket">🏬 सुपरमार्केट</option>
-                <option value="Medical">💊 मेडिकल / फ़ार्मेसी</option>
-                <option value="Hospital">🏥 अस्पताल / क्लिनिक</option>
-                <option value="Ambulance">🚑 एम्बुलेंस</option>
-                <option value="Petrol Pump / CNG">⛽ पेट्रोल पंप / CNG</option>
-                <option value="Restaurant">🍛 रेस्टोरेंट / ढाबा</option>
-                <option value="Dairy">🥛 डेयरी / बेकरी</option>
-                <option value="Fruits & Veg">🥬 सब्ज़ी / फल</option>
-                <option value="Jewellery">💎 ज्वैलरी</option>
-                <option value="Garments">👕 कपड़े / फ़ैशन</option>
-                <option value="Hardware">🔧 हार्डवेयर / इलेक्ट्रॉनिक्स</option>
-                <option value="School">🏫 स्कूल</option>
-                <option value="Coaching">🎓 कॉलेज / कोचिंग</option>
-                <option value="Gym">🏋️ जिम / फ़िटनेस</option>
-                <option value="Salon">💇 सैलून</option>
-                <option value="Mandir">🛕 मंदिर</option>
-                <option value="Electrician">⚡ लोकल सर्विस / कारीगर</option>
-                <option value="Other">📦 अन्य</option>
+                <option value="Medical">💊 मेडिकल / फ़ार्मेसी (Medical Store)</option>
+                <option value="Jan Aushadhi Kendra">💊 जन औषधि केंद्र (Jan Aushadhi)</option>
+                <option value="Hospital">🏥 अस्पताल (Hospital)</option>
+                <option value="Clinic">🩺 क्लिनिक / डॉक्टर (Clinic / Doctor)</option>
+                <option value="Pathology Lab">🧪 पैथोलॉजी लैब (Diagnostic Lab)</option>
+                <option value="Ambulance">🚑 एम्बुलेंस (Ambulance)</option>
+                <option value="Wholesale Pharmacy">🚛 दवा होलसेलर (Wholesale Pharmacy)</option>
               </select>
               <input placeholder={t("पता", "Address")} value={newShop.address} onChange={(e) => setNewShop({ ...newShop, address: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2" required />
               <select

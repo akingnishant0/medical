@@ -12,7 +12,7 @@ export function DirectoryImportPanel({
   t: (hi: string, en: string) => string;
 }) {
   const [districtSlug, setDistrictSlug] = useState(UP_DISTRICTS[0]?.slug || "lucknow");
-  const [preset, setPreset] = useState<"janaushadhi" | "davaindia" | "hospital" | "medical">("janaushadhi");
+  const [preset, setPreset] = useState<"janaushadhi" | "davaindia" | "medkart" | "hospital" | "medical">("janaushadhi");
   const [csvText, setCsvText] = useState("");
   const [preview, setPreview] = useState<{
     headers: string[];
@@ -175,6 +175,7 @@ export function DirectoryImportPanel({
           >
             <option value="janaushadhi">Jan Aushadhi Kendra (PMBJP)</option>
             <option value="davaindia">DavaIndia Generic Pharmacy</option>
+            <option value="medkart">Medkart Generic Pharmacy</option>
             <option value="hospital">District Hospital / CHC / PHC</option>
             <option value="medical">Medical Store / Pharmacy (FSDA)</option>
           </select>

@@ -14,7 +14,7 @@ import {
 } from "@/lib/osm";
 import { recordAdminAuditLogRepo } from "@/lib/repo";
 
-type DirectoryPreset = "janaushadhi" | "davaindia" | "hospital" | "medical";
+type DirectoryPreset = "janaushadhi" | "davaindia" | "medkart" | "hospital" | "medical";
 
 interface UnclaimedRow {
   slug: string;
@@ -246,7 +246,9 @@ function parseCsvDirectoryRows(
         ? `Pradhan Mantri Bhartiya Janaushadhi Kendra (${code})`
         : preset === "davaindia" && code
           ? `DavaIndia Generic Pharmacy (${code})`
-          : "");
+          : preset === "medkart" && code
+            ? `Medkart Pharmacy (${code})`
+            : "");
     if (!name) continue;
 
     const area = (cArea >= 0 ? r[cArea] : "").trim() || "Uttar Pradesh";
@@ -263,7 +265,7 @@ function parseCsvDirectoryRows(
       rawCategory ||
       (preset === "hospital"
         ? "Hospital"
-        : preset === "janaushadhi" || preset === "davaindia" || preset === "medical"
+        : preset === "janaushadhi" || preset === "davaindia" || preset === "medkart" || preset === "medical"
           ? "Medical"
           : "Medical");
     const categoryId = preset === "hospital" ? "health" : resolveCategoryId(category, name);
@@ -273,9 +275,11 @@ function parseCsvDirectoryRows(
         ? "pmbjk"
         : preset === "davaindia"
           ? "davaindia"
-          : preset === "hospital"
-            ? "gov_hosp"
-            : "csv";
+          : preset === "medkart"
+            ? "medkart"
+            : preset === "hospital"
+              ? "gov_hosp"
+              : "csv";
     const osmId = deterministicBigInt(`${osmType}|${code || name}|${area}|${pincode || ""}`);
 
     out.push({
@@ -286,9 +290,11 @@ function parseCsvDirectoryRows(
           ? "Jan Aushadhi Kendra"
           : preset === "davaindia"
             ? "DavaIndia Pharmacy"
-            : preset === "hospital"
-              ? "Hospital Administration"
-              : "Store Owner",
+            : preset === "medkart"
+              ? "Medkart Pharmacy"
+              : preset === "hospital"
+                ? "Hospital Administration"
+                : "Store Owner",
       phone: `unclaimed-${osmType}-${osmId}`,
       category,
       categoryId,
@@ -353,6 +359,7 @@ export async function POST(req: NextRequest) {
     const preset: DirectoryPreset =
       body.preset === "janaushadhi" ||
       body.preset === "davaindia" ||
+      body.preset === "medkart" ||
       body.preset === "hospital" ||
       body.preset === "medical"
         ? body.preset
